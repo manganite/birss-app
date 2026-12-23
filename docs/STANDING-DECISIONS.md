@@ -8,7 +8,7 @@ Moved from `STATUS.md` § 5 on 2026-12-23. Older documents that cite "`STATUS.md
 Paths in code spans are relative to the repository root unless they are links.
 
 **Update 2026-12-23 (maintainer):** the shared core named below is the Rust implementation
-`symcrys_rust`, which replaces the TypeScript `symcrys` and takes its name. This app is moved onto
+`manganite/symcrys`, which replaced the TypeScript one, now `symcrys-ts`. This app is moved onto
 it only after that (#138). The hold ends then: once the replacement and the renaming are done.
 
 Carried from `ROADMAP.md` and `ROADMAP-next.md`, plus later dated maintainer decisions. These
