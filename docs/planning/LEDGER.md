@@ -1073,7 +1073,7 @@ is not a check.
 ## Table 6 Shubnikov corrections — TBL6-S (2026-11-20)
 
 *A correction, not a series of planned work: found from outside the app, while Table 6 was taken
-over into `symcrys` (manganite/symcrys#42, #43) and compared again with the print. The maintainer
+over into `symcrys` (manganite/symcrys-ts#42, #43) and compared again with the print. The maintainer
 asked for it to be corrected here during the hold of `STATUS.md` § 5 (2026-11-20); it is neither
 feature nor calculation work.*
 
@@ -1109,7 +1109,7 @@ feature nor calculation work.*
 - **A print gate for the Shubnikov column** (observation point, not scheduled): symcrys holds a
   transcription of ITC Vol. D Table 1.5.2.3 and tests the Shubnikov symbols of Birss Table 6
   against it for all 90 groups. When the app moves onto symcrys (`STATUS.md` § 5), its Shubnikov
-  symbols should come under that gate instead of the closed loop above (manganite/symcrys#19).
+  symbols should come under that gate instead of the closed loop above (manganite/symcrys-ts#19).
 
 ---
 

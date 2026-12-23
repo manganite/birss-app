@@ -281,7 +281,7 @@ the "2026-06 pass 3" derivation above (which covers the same rows), that the tri
 correction.
 
 **2026-11 pass 6 (Shubnikov columns against the print and against ITC Vol. D; one further book
-misprint)**: While the table was taken over into `symcrys` (manganite/symcrys#42, #43), all 90 rows
+misprint)**: While the table was taken over into `symcrys` (manganite/symcrys-ts#42, #43), all 90 rows
 were compared column by column with the scanned pages (2026-11-19). The International symbols of
 the groups and of their classical subgroups and the operator lists agree with the print in content.
 Seven Shubnikov entries did not. Birss underlines the element that is combined with time reversal;
@@ -301,7 +301,7 @@ overbar was missing:
 Independent check: with these corrections the Shubnikov symbols of all 90 rows equal those of
 ITC Vol. D (2nd ed., 2013), Table 1.5.2.3 (printed pp. 111–112), and the Shubnikov symbol of every
 classical subgroup equals that of the subgroup's own row. The ITC table is not transcribed in this
-repository; the comparison uses the transcription from page images in `manganite/symcrys`
+repository; the comparison uses the transcription from page images in `manganite/symcrys-ts`
 (`references/itc/vol-d-table-1.5.2.3.md`), where a test repeats it. No operator and no generator changed, so
 no tensor form depends on these entries.
 
