@@ -1,8 +1,9 @@
-# Ledger — series records, append-only
+# Ledger — series records
 
-> **Content:** The running record of work series: what was decided, what shipped, what remains under observation.
-> **Status:** living (append-only)
-> **Authority:** authoritative for series closed on or after 2026-07-31.
+> **Content:** The running record of work series: what was decided, what shipped, what remained under observation.
+> **Status:** frozen
+> **Authority:** historical record. **Closed 2026-12-23:** reasons and decisions are
+> recorded in issues and pull requests. Its open observation points are in #138 and #143.
 
 Series closed **before** 2026-07-31 are recorded in `docs/planning/TODO-next.md`, which is frozen:
 the E-, T-, F-, R-, A- and Q-series and T7-BC all live there and stay there. This file forks that

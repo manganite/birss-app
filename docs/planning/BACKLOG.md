@@ -1,8 +1,9 @@
 # Backlog — the idea inventory
 
-> **Content:** Every deferred idea, residual sub-item and unscoped proposal, in one place.
-> **Status:** living
-> **Authority:** authoritative for the idea inventory. Not a commitment or a priority order.
+> **Content:** The deferred ideas, residual sub-items and unscoped proposals up to 2026-12-23.
+> **Status:** frozen
+> **Authority:** historical record. **Superseded 2026-12-23:** the open entries are now
+> issues #138–#155; the oblique-axis gate is in [`../STANDING-DECISIONS.md`](../STANDING-DECISIONS.md).
 
 Nothing here is scheduled. `STATUS.md` section 1 remains the single list of what is actually
 **open and in scope**; this file is where everything else waits so that section 1 can stay short.
