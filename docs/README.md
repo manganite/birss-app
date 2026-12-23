@@ -10,4 +10,5 @@
 | [`findings/`](findings/) | Dated investigation records. Frozen by default: a finding says what was true when it was written. |
 | [`references/`](references/) | The convention contracts and the transcribed ITC tables the reference tests parse. |
 
-`STATUS.md` and `CHANGELOG.md` live at the repository root, not here.
+[`STANDING-DECISIONS.md`](STANDING-DECISIONS.md) holds the decisions that constrain future work.
+`CHANGELOG.md` lives at the repository root, not here.

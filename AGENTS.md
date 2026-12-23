@@ -6,17 +6,14 @@
 
 Scientific React SPA that calculates non-zero susceptibility tensor components (ED, MD, EQ) and SHG source terms for all 32 crystallographic and 122 magnetic point groups.
 
-## Current work (next cycle)
+## Current work
 
-**Start with `STATUS.md` (root)** — the canonical index for the current cycle:
-what is done, what is open, and what the standing decisions are.
+Open work, ideas, bugs and questions are [GitHub issues](https://github.com/manganite/birss-app/issues);
+larger work is an issue labelled `epic`. **Before changing code, behaviour or process, read
+[`docs/STANDING-DECISIONS.md`](docs/STANDING-DECISIONS.md)** - among them: the app is on hold for
+feature and calculation work until it moves onto the shared core (#138).
 
-Its **section 1 is the only list of open, in-scope work.** Everything deferred lives in
-**`docs/planning/BACKLOG.md`**; the record of how past series were decided lives in
-**`docs/planning/LEDGER.md`** (from 2026-07-31) and **`docs/planning/TODO-next.md`** (frozen
-archive of everything before that). The full picture is in the documentation map below.
-
-Working rules for this cycle:
+Working rules:
 
 - **Orientation-(in)dependence split** is the organising principle: the Calculator
   owns crystal-frame, orientation-free results (tensor form, induced response, source
@@ -32,13 +29,11 @@ Working rules for this cycle:
   `shgUnification.pins.test.ts`) are captured from a known-good app revision and are
   regenerated only by re-capturing from a known-good base -- never edited to turn a
   red pin green.
-- **Resolve before coding.** An item tagged *Open decision* or *Derivation /
-  verification pending* must have that resolved (and its `Status:` updated) before its
-  implementation branch opens.
+- **Resolve before coding.** An open decision or a pending derivation in an issue is resolved there
+  before its implementation branch opens.
 - **Verify, don't guess.** Check claims against the code (or ask) before acting;
-  several `docs/planning/TODO-next.md` items are marked *provisional* for exactly this reason.
-- **Ask when in doubt.** If the intent, rationale, or scope of a TODO or ROADMAP
-  item is unclear, ask for clarification rather than interpreting on your own. The
+  older notes are often provisional.
+- **Ask when in doubt.** If the intent, rationale, or scope of an issue is unclear, ask for clarification rather than interpreting on your own. The
   items encode specific design decisions and physics reasoning — guessing risks
   implementing the wrong thing.
 
@@ -50,15 +45,13 @@ This section is the rule; the folder READMEs are descriptions of it. If they dis
 
 | file | role | status |
 | --- | --- | --- |
-| `STATUS.md` | Current release, **section 1 = the only open-work list**, and the standing decisions (§ 5). | living |
 | `CHANGELOG.md` | Per-release user-facing changes; correction entries say what was wrong and since when it is fixed. | living |
 | `README.md` | Public overview. | living |
 | `AGENTS.md` | This file: process, conventions, architecture, and this map. | living |
 | `SECURITY.md` | Vulnerability reporting. | living |
 | `CLAUDE.md` | Pointer to this file. Non-authoritative. | living |
-| `docs/planning/BACKLOG.md` | The idea inventory: everything deferred, tagged and with provenance. Nothing here is scheduled. | living |
-| `docs/planning/LEDGER.md` | Append-only series record from 2026-07-31 onward, plus standing observation points. | living |
-| `docs/planning/TODO-next.md` | The v0.12-era working draft and the completed series ledgers (E/T/F/R/A/Q/T7-BC). The process record. | frozen |
+| `docs/STANDING-DECISIONS.md` | Decisions that constrain future work. | living, authoritative |
+| `STATUS.md`, `docs/planning/BACKLOG.md`, `LEDGER.md`, `TODO-next.md` | Planning and series records up to 2026-12-23. | frozen |
 | `docs/planning/ROADMAP.md`, `ROADMAP-next.md`, `DESIGN-tables-feature.md` | Closed-out plans, kept for their reasoning. | frozen |
 | `docs/findings/*` | Dated investigation records. | frozen by default |
 | `docs/references/BIRSS-APP-CONVENTIONS-REFERENCE.md`, `BIRSS-ITC-CONVENTION-DIVERGENCES.md` | The app's convention contracts. | living, authoritative |
@@ -88,17 +81,15 @@ the generator and fails on drift.
 
 - **Convention or data-model decision** → `docs/references/DECISION-*.md`, dated. Superseded by a
   later dated decision, never edited in place.
-- **A constraint that binds future work** → `STATUS.md` § 5 (standing decisions).
-- **A decision made while executing a series** → the series entry in `LEDGER.md`. If it turns out
-  to bind work beyond that series, promote it to § 5 and leave a pointer.
+- **A constraint that binds future work** → `docs/STANDING-DECISIONS.md`.
+- **Any other decision and its reasons** → the issue or pull request.
 
 ### Freeze discipline
 
 - A **frozen** document changes only by a dated addendum or a supersession line in its banner.
   Its body is not rewritten — that is the whole point of freezing it.
-- **Open state lives in `STATUS.md` § 1 and nowhere else.** A live item inside a frozen file is a
-  bug; move it out (that is why T-obs moved to `LEDGER.md`).
-- **Ledgers are append-only.** Correct an entry with a dated follow-up beneath it.
+- **Open state lives in the issues and nowhere else.** A live item inside a frozen file is a
+  bug; file it as an issue.
 
 ### Maintenance rule
 
@@ -403,7 +394,7 @@ Use the merge method that fits the risk level of the change:
 |---|---|---|
 | Physics output (generators, tensor logic, group data) | **Pull request** | Gets an independent agent review, CodeQL runs pre-merge, creates auditable record for changes that affect calculated results |
 | New features, UI changes, refactors touching multiple files | **Pull request** | Benefits from an independent agent review and a visible diff summary |
-| Process or normative docs (`AGENTS.md`, `STATUS.md` § 5, `DECISION-*`, convention references) | **Pull request** | Changes the rules every later change is judged by; gets an independent agent review |
+| Process or normative docs (`AGENTS.md`, `docs/STANDING-DECISIONS.md`, `DECISION-*`, convention references) | **Pull request** | Changes the rules every later change is judged by; gets an independent agent review |
 | Chores (CI config, dependency bumps, doc formatting, typos) | **Local merge** | Low risk, no review needed, faster |
 
 **Pull request workflow:**
@@ -423,7 +414,7 @@ review, because Copilot runs into its usage limits too quickly to be practical).
 gets an independent agent review before the PR is handed to the maintainer or merged. Whoever did the work (agent or maintainer) starts a separate agent that does
 not know the work: it gets only the repository, the branch and the purpose of the change — not the
 author's reasoning or conclusions — and checks the diff for errors, edge cases, contradictions with
-this file, the standing decisions in `STATUS.md` § 5 and the convention references, and domain
+this file, the standing decisions in `docs/STANDING-DECISIONS.md` and the convention references, and domain
 claims (physics, conventions, provenance) against the code and the sources. Every finding is
 verified before acting on it, then fixed or answered, and the PR description lists the findings
 and their disposition under a **Review** heading.
@@ -479,9 +470,8 @@ git push origin main
 ### Cutting a release
 1. Bump `version` in `package.json`/`package-lock.json`.
 2. Move the `Unreleased` entries under a new `## [x.y.z] - YYYY-MM-DD` heading, and update the compare/release links at the bottom of `CHANGELOG.md`.
-3. Bump `STATUS.md`'s current-release block (the `## Current release: vX.Y.Z` heading, its one-line summary, the `_Last updated:_` date, and demote the previous release to a `### vX.Y.Z` past entry). Keeps the canonical cycle index from going stale.
-4. Commit, then on `main`: `git tag -a vX.Y.Z -m "..."` and `git push origin main --tags`.
-5. Pushing the tag triggers two workflows: `release.yml` creates the GitHub Release automatically, using the matching `## [x.y.z]` section of `CHANGELOG.md` as the release notes; `deploy.yml` builds and publishes the tagged commit to GitHub Pages — this is the point where the live site actually updates.
+3. Commit, then on `main`: `git tag -a vX.Y.Z -m "..."` and `git push origin main --tags`.
+4. Pushing the tag triggers two workflows: `release.yml` creates the GitHub Release automatically, using the matching `## [x.y.z]` section of `CHANGELOG.md` as the release notes; `deploy.yml` builds and publishes the tagged commit to GitHub Pages — this is the point where the live site actually updates.
 
 ### Commit messages
 - [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): lowercase summary`, e.g. `feat(simulator): add polarimetry tooltip`. Common types are `feat`, `fix`, `refactor`, `test`, `docs`, `chore`. Scope is optional and usually the affected component/module. Keep the summary line short (~72 chars); use the body for details.
@@ -496,7 +486,6 @@ git push origin main
 - [ ] `npm run lint && npm run test` pass
 - [ ] Version bumped per SemVer
 - [ ] `CHANGELOG.md` updated
-- [ ] `STATUS.md` current-release block bumped (heading, summary, `_Last updated:_`, previous release demoted)
 - [ ] Tag created and pushed with `--tags` (triggers the GitHub Release via `release.yml` and the live deploy via `deploy.yml`)
 
 ## Important Constraints

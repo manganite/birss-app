@@ -1,9 +1,10 @@
 # Roadmap Status
 
 > **Content:** What shipped, what is open right now, and which decisions still bind.
-> **Status:** living
-> **Authority:** authoritative for the current cycle. Section 1 is the ONLY list of open,
-> in-scope work; deferred ideas live in `docs/planning/BACKLOG.md`.
+> **Status:** frozen
+> **Authority:** historical record. **Superseded 2026-12-23:** open work is in the
+> [GitHub issues](https://github.com/manganite/birss-app/issues), the standing decisions of § 5 are in
+> [`docs/STANDING-DECISIONS.md`](docs/STANDING-DECISIONS.md), releases are in `CHANGELOG.md`.
 
 _Last updated: 2026-11-21. Synthesises open points from the planning documents in
 `docs/planning/` (`ROADMAP.md` and `ROADMAP-next.md` are closed out; `TODO-next.md` is the
