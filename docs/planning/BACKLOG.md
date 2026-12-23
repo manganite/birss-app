@@ -1,6 +1,6 @@
 # Backlog — the idea inventory
 
-> **Content:** Every deferred idea, residual sub-item and unscoped proposal, in one place.
+> **Content:** The deferred ideas, residual sub-items and unscoped proposals up to 2026-12-23.
 > **Status:** frozen
 > **Authority:** historical record. **Superseded 2026-12-23:** the open entries are now
 > issues #138–#155; the oblique-axis gate is in [`../STANDING-DECISIONS.md`](../STANDING-DECISIONS.md).

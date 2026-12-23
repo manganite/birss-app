@@ -1,6 +1,6 @@
 # Roadmap Status
 
-> **Content:** What shipped, what is open right now, and which decisions still bind.
+> **Content:** What had shipped, what was open and which decisions bound, up to 2026-12-23.
 > **Status:** frozen
 > **Authority:** historical record. **Superseded 2026-12-23:** open work is in the
 > [GitHub issues](https://github.com/manganite/birss-app/issues), the standing decisions of § 5 are in

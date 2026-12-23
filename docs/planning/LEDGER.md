@@ -1,7 +1,7 @@
-# Ledger — series records, append-only
+# Ledger — series records
 
-> **Content:** The running record of work series: what was decided, what shipped, what remains under observation.
-> **Status:** frozen (append-only)
+> **Content:** The running record of work series: what was decided, what shipped, what remained under observation.
+> **Status:** frozen
 > **Authority:** historical record. **Closed 2026-12-23:** reasons and decisions are
 > recorded in issues and pull requests. Its open observation points are in #138 and #143.
 

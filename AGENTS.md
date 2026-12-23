@@ -9,9 +9,10 @@ Scientific React SPA that calculates non-zero susceptibility tensor components (
 ## Current work
 
 Open work, ideas, bugs and questions are [GitHub issues](https://github.com/manganite/birss-app/issues);
-larger work is an issue labelled `epic`. **Before changing code, behaviour or process, read
+larger work is an issue labelled `epic`. **An issue labelled `idea` is not commissioned: implement it
+only on the maintainer's word.** **Before changing code, behaviour or process, read
 [`docs/STANDING-DECISIONS.md`](docs/STANDING-DECISIONS.md)** - among them: the app is on hold for
-feature and calculation work until it moves onto the shared core (#138).
+feature and calculation work until the shared core is ready to move onto (#138).
 
 Working rules:
 
@@ -33,9 +34,9 @@ Working rules:
   before its implementation branch opens.
 - **Verify, don't guess.** Check claims against the code (or ask) before acting;
   older notes are often provisional.
-- **Ask when in doubt.** If the intent, rationale, or scope of an issue is unclear, ask for clarification rather than interpreting on your own. The
-  items encode specific design decisions and physics reasoning — guessing risks
-  implementing the wrong thing.
+- **Ask when in doubt.** If the intent, rationale, or scope of an issue is unclear, ask for
+  clarification rather than interpreting on your own. Issues encode specific design decisions and
+  physics reasoning — guessing risks implementing the wrong thing.
 
 ## Documentation map (normative)
 
