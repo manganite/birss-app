@@ -4,6 +4,9 @@
 > (E, T, F, R, A, Q, T7-BC) written against it.
 > **Status:** frozen (2026-07-31)
 > **Authority:** historical record. Superseded for every live purpose — see below.
+>
+> **Since 2026-12-23:** open work and ideas are GitHub issues, standing decisions are in
+> [`../STANDING-DECISIONS.md`](../STANDING-DECISIONS.md); this supersedes the pointers below.
 
 **This file is frozen and is not maintained.** It is kept in full because it is the process record:
 how each item was scoped, argued and closed. Nothing here should be read as current.
