@@ -23,10 +23,13 @@ const tex = (html: string) => [...html.matchAll(/<annotation[^>]*>([^<]*)</g)].m
 const source = (name: string, convention: Convention) => {
   const html = section(name, convention);
   const line = html.slice(html.indexOf('text-[11px]'));
-  return line
-    .slice(line.indexOf('>') + 1, line.indexOf('</p>'))
-    .replace(/<span class="katex">[\s\S]*?<annotation[^>]*>([^<]*)<[\s\S]*?<\/span><\/span><\/span>/g, '$1')
-    .replace(/<[^>]*>/g, '')
+  const markup = line
+    .slice(line.indexOf('>'), line.indexOf('</p>'))
+    .replace(/<span class="katex">[\s\S]*?<annotation[^>]*>([^<]*)<[\s\S]*?<\/span><\/span><\/span>/g, '$1');
+  // The text between the tags.
+  return [...markup.matchAll(/>([^<]*)/g)]
+    .map((m) => m[1])
+    .join('')
     .replace(/&#x27;/g, "'");
 };
 
