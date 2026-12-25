@@ -72,6 +72,7 @@ export default function App() {
     setSelectedGroup(group);
     setSelectedSetting(getDefaultSetting(group.name, convention));
     setSearchQuery('');
+    setHighlightedIndex(-1);
     setIsSearchFocused(false);
     if (currentView === 'explorer' || currentView === 'help') {
       setCurrentView('calculator');
@@ -223,8 +224,11 @@ export default function App() {
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
                     setHighlightedIndex(-1);
+                    setIsSearchFocused(true);
                   }}
                   onFocus={() => setIsSearchFocused(true)}
+                  // The field keeps the focus when a group is chosen, so a second search brings no focus event.
+                  onClick={() => setIsSearchFocused(true)}
                   onBlur={() => setTimeout(() => setIsSearchFocused(false), 200)}
                   role="combobox"
                   aria-expanded={isSearchFocused}
@@ -236,6 +240,7 @@ export default function App() {
                   onKeyDown={(e) => {
                     if (e.key === 'ArrowDown') {
                       e.preventDefault();
+                      setIsSearchFocused(true);
                       setHighlightedIndex((i) => Math.min(i + 1, filteredGroups.length - 1));
                     } else if (e.key === 'ArrowUp') {
                       e.preventDefault();

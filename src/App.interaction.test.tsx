@@ -130,6 +130,35 @@ describe('App — group search combobox (jsdom)', () => {
   );
 
   it(
+    'opens again for a second search: by typing, by a click and by ArrowDown',
+    async () => {
+      const user = userEvent.setup();
+      render(<App />);
+      const combobox = screen.getByRole('combobox');
+      const expanded = () => combobox.getAttribute('aria-expanded');
+      const choose = async () => {
+        await user.click(document.getElementById('group-option-4mm')!);
+        expect(expanded()).toBe('false');
+        expect(document.activeElement).toBe(combobox);
+      };
+      await user.click(combobox);
+      await user.keyboard('4mm');
+      await choose();
+      await user.keyboard('4mm');
+      expect(expanded()).toBe('true');
+      await choose();
+      await user.click(combobox);
+      expect(expanded()).toBe('true');
+      await choose();
+      await user.keyboard('{ArrowDown}');
+      expect(expanded()).toBe('true');
+      const first = within(screen.getByRole('listbox')).getAllByRole('option')[0];
+      expect(combobox.getAttribute('aria-activedescendant')).toBe(first.id);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
     'selecting a result with Enter propagates the selection',
     async () => {
       const user = userEvent.setup();

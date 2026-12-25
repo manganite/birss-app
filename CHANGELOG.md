@@ -59,6 +59,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The **reference axes of `-3m` and `-6`** have `3//z`, as Birss prints them (Table 4a, p. 57), not `-3//z`; so
   have those of their magnetic groups. `-6` has no rotoinversion -3. Display only, in the operations dialog and
   on the Tables page.
+- The **list of the search opens for a second search in a row**. It stayed closed after a group had been chosen
+  from it, until one clicked elsewhere.
 
 ## [0.25.1] - 2026-11-21
 
