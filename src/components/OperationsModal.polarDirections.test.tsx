@@ -2,47 +2,73 @@ import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { OperationsModal } from './OperationsModal';
 import { POINT_GROUPS } from '../data/pointGroups';
+import type { Convention } from '../services/conventionMapping';
 
 /**
- * Render guard for the Explorer popup's new blocks (polar directions + lattice info), one group per
- * category. Expectations come from the vendored ITC references, not from component output. Rendered
- * without a DOM via renderToStaticMarkup (the dialog a11y/effects and portals are effect-only).
+ * The parts of the operations dialog that depend on the frame of the group: in either mode they are
+ * those of the frame that the title names. That the axes and directions belong to the operations is
+ * checked for all groups in `groupFrame.test.ts`. Rendered without a DOM (effects do not run).
  */
 
-const render = (name: string) => {
+const render = (name: string, convention: Convention = 'birss') => {
   const group = POINT_GROUPS.find((g) => g.name === name)!;
-  return renderToStaticMarkup(<OperationsModal group={group} convention="birss" onClose={() => {}} />);
+  return renderToStaticMarkup(<OperationsModal group={group} convention={convention} onClose={() => {}} />);
 };
 
-describe('OperationsModal -- polar directions + lattice info', () => {
-  it('classical noncentro (32): polar axes, nonpolar tertiary set, 30 deg divergence footnote, hP lattice', () => {
-    const html = render('32');
-    expect(html).toContain('Polar directions');
-    expect(html).toContain('120'); // polar axis [120] (312 row, app frame)
-    expect(html).toContain('tertiary'); // nonpolar set class label
-    expect(html).toContain('rotated 30'); // the divergence footnote
-    expect(html).not.toContain('No polar directions');
-    expect(html).toContain('hP'); // Bravais lattice (crystalSystems)
-    expect(html).toContain('Free parameters');
+/** The part of the dialog from one heading to the next. */
+const part = (html: string, from: string, to: string) => {
+  const start = html.indexOf(from);
+  expect(start, from).toBeGreaterThan(-1);
+  return html.slice(start, html.indexOf(to, start));
+};
+const formulas = (html: string) =>
+  [...html.matchAll(/<annotation[^>]*>([^<]*)</g)].map((m) => m[1].replace(/&#x27;/g, "'"));
+
+describe('OperationsModal -- the frame of the convention', () => {
+  it('3m: operations, reference axes and directions of 31m for Birss, of 3m1 for ITC', () => {
+    const operations = (convention: Convention) =>
+      formulas(render('3m', convention).split('Symmetry Operations')[1]).filter((s) => s.startsWith('m'));
+    expect(operations('birss')).toEqual(['m_{150^\\circ}', 'm_{30^\\circ}', 'm_{y}']);
+    expect(operations('itc')).toEqual(['m_{120^\\circ}', 'm_{60^\\circ}', 'm_{x}']);
+    const axes = (convention: Convention) =>
+      formulas(part(render('3m', convention), 'Reference axes', 'Cell restrictions')).join();
+    expect(axes('birss')).toContain('\\bar{2} \\parallel y');
+    expect(axes('itc')).toContain('\\bar{2} \\parallel x');
+    const nonpolar = (convention: Convention) => part(render('3m', convention), 'Nonpolar', 'Crystallographic');
+    expect(nonpolar('birss')).toContain('[120]');
+    expect(nonpolar('itc')).toContain('[100]');
+    expect(nonpolar('itc')).not.toContain('[120]');
   });
 
-  it('centrosymmetric (mmm): no polar directions', () => {
-    const html = render('mmm');
-    expect(html).toContain('No polar directions (centrosymmetric)');
-    expect(html).not.toContain('rotated 30');
+  it("2'/m: the halving subgroup and the cell have the unique axis of the convention", () => {
+    const halving = (convention: Convention) =>
+      formulas(part(render("2'/m", convention), 'Parent group', 'Settings')).slice(1);
+    expect(halving('birss')).toEqual(['1', 'm_{z}']);
+    expect(halving('itc')).toEqual(['1', 'm_{y}']);
+    expect(render("2'/m", 'birss')).toContain('α = β = 90° (c-unique setting)');
+    expect(render("2'/m", 'itc')).toContain('α = γ = 90° (b-unique setting)');
   });
 
-  it("magnetic (32'): skeleton-derived values with the spatial-action note", () => {
-    const html = render("32'");
-    expect(html).toContain('primes act spatially');
-    expect(html).toContain('120'); // skeleton (32) directions shown
-    expect(html).toContain('rotated 30'); // 32 skeleton is frame-divergent
+  it("2'm'm: the twofold axis along x is the polar axis, in both modes", () => {
+    for (const convention of ['birss', 'itc'] as const) {
+      const html = render("2'm'm", convention);
+      expect(part(html, 'Polar axes', 'Nonpolar')).toContain('[100]');
+      expect(html).toContain('Time reversal leaves a direction as it is');
+    }
+  });
+});
+
+describe('OperationsModal -- polar directions in words', () => {
+  it('none for a centrosymmetric class; no axis, but directions, for 1 and m', () => {
+    expect(render('mmm')).toContain('No polar directions (centrosymmetric)');
+    expect(render('1')).toContain('None (every direction is polar)');
+    expect(render('m')).toContain('None (every other direction is polar)');
+    expect(part(render('222'), 'Polar axes', 'Nonpolar')).toContain('>None<');
   });
 
-  it('622: the omitted [uv0] primary set is restored with the print-omission footnote', () => {
-    const html = render('622');
-    expect(html).toContain('uv0'); // restored primary set
-    expect(html).toContain('primary');
-    expect(html).toContain('Corrected: ITC Table 3.2.2.2'); // print-omission footnote
+  it('622: [uv0], with the note on the print', () => {
+    expect(part(render('622'), 'Nonpolar', 'Crystallographic')).toContain('[uv0]');
+    for (const { name } of POINT_GROUPS)
+      expect(render(name).includes('leaves out [uv0]'), name).toBe(['622', "6221'", "6'22'", "62'2'"].includes(name));
   });
 });

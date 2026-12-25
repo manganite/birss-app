@@ -14,9 +14,9 @@ passed (see below). No separate print read performed.
 Purpose in this project: Table 3.2.2.2 (polar axes) states that the
 sequence of its symmetry-equivalent nonpolar sets follows the sequence
 of symmetry directions in THIS table (primary; secondary; tertiary).
-This file is the ordering key for parsing/labelling those sets, and the
-basis of the strengthened 622 print-anomaly diagnosis in
-ITC-table-3.2.2.2-polar-axes.md.
+This file is the basis of the 622 print-anomaly diagnosis. Table 3.2.2.2
+itself is transcribed in the repository of `symcrys`, which computes the
+polar directions (`references/itc/vol-a-table-3.2.2.2.md`).
 
 Transcription conventions: a leading minus sign denotes an overbar.
 Directions in one brace set are symmetry-equivalent; the first entry is
@@ -48,5 +48,4 @@ directions, in primary -> secondary -> tertiary sequence:
 - 432: perp-primary [0vw] [u0w] [uv0]; perp-tertiary in two brace
   subsets [uuw] [uvv] [uvu] and [u-uw] [uv-v] [-uvu]. Matches.
 - 622 is the single deviation: the perp-primary set [uv0] and both
-  set-separating semicolons are absent in print -- see the anomaly note
-  in ITC-table-3.2.2.2-polar-axes.md.
+  set-separating semicolons are absent in print.

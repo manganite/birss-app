@@ -25,8 +25,7 @@ post-hoc by tests", and noted an asymmetry: `table7Data.ts` is generated
    authoring layer, so a mistyped key is a compile error.
 
 2. The per-facet data files are legitimate separation, not redundant
-   re-enumeration. `groupNotation.ts` (notation), `polarDirections.ts`
-   (directions), `table7Data.ts` (Table-7 rows), `crystalSystems.ts` /
+   re-enumeration. `groupNotation.ts` (notation), `table7Data.ts` (Table-7 rows), `crystalSystems.ts` /
    `crystalSystemInfo.ts`, `sharingPartitions.ts`, `tensorEffects.ts` each
    hold a distinct facet keyed by the same registry. A single mega-object
    holding all facets would be a monolith and would lose the per-facet

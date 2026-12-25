@@ -26,6 +26,7 @@ const source = (name: string, convention: Convention) => {
   return line
     .slice(line.indexOf('>') + 1, line.indexOf('</p>'))
     .replace(/<span class="katex">[\s\S]*?<annotation[^>]*>([^<]*)<[\s\S]*?<\/span><\/span><\/span>/g, '$1')
+    .replace(/<[^>]*>/g, '')
     .replace(/&#x27;/g, "'");
 };
 
@@ -47,19 +48,33 @@ describe('OperationsModal -- generators by convention', () => {
     expect(source("2221'", 'birss')).toBe('Birss, Table 6, for the group without time reversal, and time reversal.');
   });
 
-  it("ITC's source names the setting of the operations", () => {
-    expect(source('222', 'itc')).toContain('ITC Vol. A, Table 1.4.3.1, for ');
-    expect(source('222', 'itc')).not.toContain('setting');
-    expect(source('3m', 'itc')).toContain('31m');
-    expect(source('3m', 'itc')).toContain('This is the setting of the operations below, not the standard one of ITC.');
-    expect(source('2', 'itc')).toContain('with the unique axis c');
-    expect(source("2'2'2", 'itc')).toContain('each with time reversal where the group has it');
-    expect(source("2221'", 'itc')).toContain(', and time reversal');
-    expect(source("2'm'm", 'itc')).toContain('in the axes of');
+  it("Birss's source of a group with a fourfold axis alone says that the sense is not given", () => {
+    expect(source('4', 'birss')).toBe('Birss, Table 6. The sense of a rotation is not given.');
+    expect(source('-4', 'birss')).toBe('Birss, Table 6. The sense of a rotation is not given.');
   });
 
-  it("ITC's generators in the frame of the dialog, in their order, with the time reversal of the group", () => {
-    expect(getItcGeneratorSymbols('3m')).toEqual(['3_z⁺', 'm_150°']);
+  it("ITC's source names the class, in the frame of the operations", () => {
+    const table = 'ITC Vol. A, Table 1.4.3.1, for ';
+    const primes = ', each with time reversal where the group has it.';
+    expect(source('222', 'itc')).toBe(`${table}222.`);
+    expect(source('32', 'itc')).toBe(`${table}321.`);
+    expect(source('2', 'itc')).toBe(`${table}2 with the unique axis b.`);
+    expect(source("2'2'2", 'itc')).toBe(`${table}the crystal class 222${primes}`);
+    expect(source("2221'", 'itc')).toBe(`${table}the crystal class 222, and time reversal.`);
+    expect(source("2'm'm", 'itc')).toBe(`${table}the crystal class mm2 in the axes of 2mm${primes}`);
+    for (const { name, crystalSystem } of POINT_GROUPS)
+      expect(source(name, 'itc').includes('unique axis b'), name).toBe(crystalSystem === 'Monoclinic');
+  });
+
+  it("the generators of ITC mode are in ITC's frame: 3m1, unique axis b", () => {
+    expect(tex(section('3m', 'itc')).slice(0, 2)).toEqual(['3_{z}^{+}', 'm_{60^\\circ}']);
+    expect(tex(section('2', 'itc'))[0]).toBe('2_{y}');
+  });
+
+  it("ITC's generators in their order, with the time reversal of the group", () => {
+    expect(getItcGeneratorSymbols('3m', 1)).toEqual(['3_z⁺', 'm_150°']);
+    expect(getItcGeneratorSymbols('3m', 2)).toEqual(['3_z⁺', 'm_60°']);
+    expect(getItcGeneratorSymbols("2'", 2)).toEqual(["2_y'"]);
     expect(getItcGeneratorSymbols('m-3m')).toEqual(['2_z', '2_y', '3_[111]⁺', '2_45°', '-1']);
     expect(getItcGeneratorSymbols("4'mm'")).toEqual(['2_z', "4_z⁺'", 'm_y']);
     expect(getItcGeneratorSymbols("2'm'm")).toEqual(["2_x'", 'm_z']);

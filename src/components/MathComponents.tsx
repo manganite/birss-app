@@ -78,7 +78,7 @@ export function GroupIdentityHeader({
 }: GroupIdentityHeaderProps) {
   const centro = isCentrosymmetric(group.name);
   const parent = getParentGroup(group.name);
-  const halvingOps = getHalvingSubgroup(group.name);
+  const halvingOps = getHalvingSubgroup(group.name, setting);
   const shgConsequenceShort = getSHGConsequenceShort(group.name);
   const settings = getAlternateSettings(group.name);
   const settingCount = settings ? settings.length + 1 : 1;
