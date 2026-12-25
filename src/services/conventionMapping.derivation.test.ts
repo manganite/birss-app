@@ -83,6 +83,14 @@ describe('conventionMapping.derivation — classification re-derived from group 
     }
   });
 
+  it('for every other group with settings the labels are the same in both conventions', () => {
+    const others = Object.keys(ALTERNATE_SETTINGS).filter((group) => !NAME_SWAP_GROUPS.has(group));
+    expect(others.length).toBeGreaterThan(0);
+    for (const group of others) {
+      expect(getSettingLabels(group, 'itc'), group).toEqual(getSettingLabels(group, 'birss'));
+    }
+  });
+
   it('getFrameDisplayName is consistent with getSettingLabels for every ALTERNATE_SETTINGS (group, setting, convention) triple', () => {
     for (const group of Object.keys(ALTERNATE_SETTINGS)) {
       for (const convention of ['birss', 'itc'] as const) {

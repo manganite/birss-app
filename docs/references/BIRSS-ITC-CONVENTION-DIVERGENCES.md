@@ -259,9 +259,9 @@ not a 6-fold, relates the basal directions.
 | D3d(D3) | `-3'm'` | `-3' 2/m' 1` |
 | D3d(C3v) | `-3'm` | `-3' 2'/m 1` |
 
-In ITC mode the setting buttons show the short symbol with the `1` that fixes the orientation, for the grey
-groups too: `321`/`312`, `3m'1`/`31m'`, `3211'`/`3121'`. In lists and headings the group keeps its name (`32`,
-`3m'`, `321'`), since that does not name an orientation.
+In ITC mode the setting buttons and the operations dialog name a setting by the short symbol with the `1`
+that fixes the orientation, for the grey groups too: `321`/`312`, `3m'1`/`31m'`, `3211'`/`3121'`. In lists
+and headings the group keeps its name (`32`, `3m'`, `321'`), since that does not name an orientation.
 
 *(D3d(D3) = `-3'm'` is the canonical Cr2O3 magneto-electric group; its two independent components sit
 on different Cartesian axes than an ITC reader would expect.)*

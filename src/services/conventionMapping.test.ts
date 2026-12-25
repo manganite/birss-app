@@ -21,8 +21,9 @@ describe('conventionMapping — label behaviour for representative groups', () =
     expect(getConventionNote('32')).toBe('naming-conflict');
   });
 
-  // The full symbols of ITC Vol. D, Table 1.5.2.3 (BIRSS-ITC-CONVENTION-DIVERGENCES.md, Sec. 7C), with 2/m
-  // written m; those of the grey groups with the 1' behind the symbol of the class.
+  // Second label: of the eight groups that are not grey the full symbol of ITC Vol. D, Table 1.5.2.3
+  // (BIRSS-ITC-CONVENTION-DIVERGENCES.md, Sec. 7C), with 2/m written m. First label: the same with the second
+  // and the third position exchanged. A grey group has the 1' behind the symbols of its class.
   it.each([
     ['32', '312', '321'],
     ['3m', '31m', '3m1'],

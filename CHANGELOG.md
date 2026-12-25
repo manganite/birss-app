@@ -26,9 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   formulas of the Simulator, `3/16` instead of 0.187 or 0.188. They occur at special angles and lie midway
   between two values of three decimals, so that the last digit depended on the rounding error of the computed
   value.
-- In ITC mode the **setting buttons of the trigonal groups** carry the `1` that fixes the orientation: `321` and
-  `312` instead of `32` and `312`, likewise for the families of `3m` and `-3m` and for their magnetic groups
-  (`32'1`, `3211'`). The names of the groups in lists and headings stay as they were. Display only.
+- In ITC mode the **settings of the trigonal groups**, on the buttons and in the operations dialog, carry the
+  `1` that fixes the orientation: `321` and `312` instead of `32` and `312`, likewise for the families of `3m`
+  and `-3m` and for their magnetic groups (`32'1`, `3211'`). The names of the groups in lists and headings
+  stay as they were. Display only.
 - The first visit loads about 1.2 MB more (compressed), the WebAssembly module of `symcrys`; after that
   the app starts from its offline copy as before. It needs a browser with WebAssembly, and at least
   Chrome or Edge 111, Firefox 128 or Safari 16.4. While the app loads, and where a browser cannot run it,

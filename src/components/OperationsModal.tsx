@@ -196,7 +196,7 @@ export const OperationsModal = ({
   onOpenInSimulator,
   onOpenInTables,
 }: OperationsModalProps) => {
-  // Everything below is in the frame that the title names.
+  // Everything below is in the standard frame of the convention.
   const setting = getDefaultSetting(group.name, convention);
   const operations = getSymmetryOperations(group.name, setting);
   const generators = convention === 'itc' ? getItcGeneratorSymbols(group.name, setting) : BIRSS_GENERATORS[group.name];
@@ -217,8 +217,8 @@ export const OperationsModal = ({
   const birssStandard = getStandardSetting(group.name, 'birss');
   const itcStandard = getStandardSetting(group.name, 'itc');
   const conventionAffected = getConventionNote(group.name) !== null;
-  // List the active convention's standard frame first, so the first setting always matches the
-  // popup title. Non-affected groups have no standard setting -> activeStandard = 1 -> order 1..N.
+  // List the active convention's standard frame first, so the first setting is the
+  // frame shown. Non-affected groups have no standard setting -> activeStandard = 1 -> order 1..N.
   const activeStandard = getStandardSetting(group.name, convention) ?? 1;
   const orderedSettingLabels = [...settingLabels].sort((a, b) =>
     a.setting === activeStandard ? -1 : b.setting === activeStandard ? 1 : a.setting - b.setting,

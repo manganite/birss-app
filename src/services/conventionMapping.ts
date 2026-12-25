@@ -114,8 +114,8 @@ export const ORTHO_FRAME_HM: Record<string, [string, string, string]> = {
  * Mechanically re-derives a group's 3 orthorhombic frame HM strings by permuting its key's
  * position tokens: a-unique = [t_z, t_x, t_y], b-unique = [t_y, t_z, t_x] (the token at position i
  * names the symmetry element parallel/perpendicular to axis i = x,y,z respectively). Exported
- * solely for the derivation-guard test -- `ORTHO_FRAME_HM` above is the source of truth used at
- * runtime.
+ * solely for the derivation-guard test -- `ORTHO_FRAME_HM` above is what Birss mode
+ * shows; ITC mode shows the package's symbols, which are the same.
  */
 export function deriveOrthoFrameHM(group: string): [string, string, string] {
   const suffix = group.endsWith("1'") ? "1'" : '';
