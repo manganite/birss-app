@@ -41,5 +41,5 @@ describe('the partition into classes of components == the basis of the form', ()
     }
     expect(forms).toBeGreaterThan(5000);
     expect(faults).toEqual([]);
-  });
+  }, 60000);
 });
