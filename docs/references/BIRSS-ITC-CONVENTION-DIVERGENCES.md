@@ -386,10 +386,10 @@ D3d(D3) form.
 
 ## Changelog
 
+- **2026-12-26:** Sec. 7C: `m'2'm`, not `m'2m`, as ITC Table 1.5.7.1 prints for C2v(Cs).
 - **2026-12-25 (Revision 3):** Sec. 3 says where "x along a" comes from (Birss, Fig. 1.1b and p. 6) and how
   the symmetry `-6m2` of the cell of that figure (p. 32) goes with it. Sec. 7C: the labels of the trigonal
-  settings in ITC mode, and `m'2'm`, not `m'2m`, as ITC Table 1.5.7.1 prints for C2v(Cs). ITC Vol. A cited
-  by the section numbers of the 2016 edition. Sec. 10: `birss-itc-comparison.md` no longer has the
+  settings in ITC mode. ITC Vol. A cited by the section numbers of the 2016 edition. Sec. 10: `birss-itc-comparison.md` no longer has the
   superseded reading.
 - **2026-07-04 (Revision 2b):** Added a C2v(Cs) footnote in Sec. 7C recording that ITC Table
   1.5.2.3 (`2'm'm`) and Table 1.5.7.1 (`m'2'm [2'm'm]`) use different primary settings for this group

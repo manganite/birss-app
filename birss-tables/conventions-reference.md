@@ -434,8 +434,9 @@ each with its own Table 7 column (columns 5–12):
 | 11 | c-tensor, polar, odd rank *n* |
 | 12 | c-tensor, axial, odd rank *n* |
 
-For the **non-magnetic groups** (𝒢′, grey, type II — time-reversal itself a symmetry) all c-tensors vanish
-identically, so that the distinction matters only for magnetically ordered crystals. These are described by the
+For the **non-magnetic groups** (𝒢′, grey, type II — time-reversal itself a symmetry) all c-tensors of
+static properties vanish identically, so that for these the distinction matters only in magnetically ordered
+crystals, which are described by the
 **magnetic groups**: the classical groups without time-reversal (𝒢, type I) and the additional ones (𝓜,
 type III). For 𝒢, too, c-tensors need not vanish: without an operation that contains `R` they have the form of
 the i-tensors (Birss pp. 122–123; Table 7, rows of 𝒢). The full treatment — how to read i-/c-tensor symbol
@@ -1036,6 +1037,6 @@ materials).
 - **2026-11-20** (PR #4): Added the sixth documented book error, the operator
   ±4̲_z printed for `4/m'mm` in Table 6 (correct: `±-4'_z`).
 - **2026-12-25** (issue #6): The entry of `-3m` in Table 4a quoted as printed, `3//z, 2//y`.
-- **2026-12-26**: §5 said that all c-tensors vanish for the classical groups 𝒢 (type I) as well; by Birss
-  pp. 122–123 that holds for the non-magnetic groups 𝒢′ only. The magnetic susceptibility was given as an
+- **2026-12-26** (PR #11): §5 said that all c-tensors vanish for the classical groups 𝒢 (type I) as well; by
+  Birss pp. 122–123 that holds for the non-magnetic groups 𝒢′ only, and for static properties. The magnetic susceptibility was given as an
   example of a c-tensor; it relates two quantities that both change sign, so that it is an i-tensor.
