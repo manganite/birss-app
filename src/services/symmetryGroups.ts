@@ -28,8 +28,6 @@ export interface Matrix3x3 {
   isAntiUnitary?: boolean; // Combined with time reversal 1'
 }
 
-// Rotation matrices
-
 export function multiply(a: Matrix3x3, b: Matrix3x3): Matrix3x3 {
   const res = [
     [0, 0, 0],

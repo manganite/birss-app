@@ -91,10 +91,9 @@ export function ConventionsHelp() {
           apart.
         </p>
         <p className="text-sm opacity-70 leading-relaxed">
-          The app implements all settings via the similarity transform <InlineMath math="G' = S \cdot G \cdot S^{-1}" />{' '}
-          applied to the base generators. A setting selector appears in the group info header, shared by the Calculator
-          and the Simulator, whenever a group has multiple settings, and the choice persists between the two views. No
-          group has more than 3 settings.
+          Each setting is the similarity transform <InlineMath math="G' = S \cdot G \cdot S^{-1}" /> of the default one.
+          A setting selector appears in the group info header, shared by the Calculator and the Simulator, whenever a
+          group has multiple settings, and the choice persists between the two views. No group has more than 3 settings.
         </p>
         <p className="text-sm opacity-70 leading-relaxed">
           Buttons are labelled with the distinct HM symbol wherever the setting changes it

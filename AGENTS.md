@@ -175,7 +175,7 @@ second failure is the sharper one, because it happened inside the fix for the fi
 
 Tests for `tensorCalculator.ts` live in `src/services/tensorCalculator.test.ts` and cover: group-order sanity for all 122 point groups, parity invariants (e.g. ED vanishes for centrosymmetric groups, EQ never vanishes, grey groups `G1'` reproduce `G` for i-type), and `formatCoeff`/`isCentrosymmetric` unit tests, plus the convention-audit guardrails: the ~150 golden fixtures of `goldenTensors.fixtures.ts` (provenance classes below), the two reference tests (`nomenclature.reference.test.ts`, `operatorSet.reference.test.ts` — parse `birss-tables/table-nomenclature.md` at test time), the grey-c≡0 and particularization checks, and three hand-Birss end-to-end tests (`handBirss.e2e.test.ts`); see `docs/findings/AUDIT-convention-references.md` for the full coverage matrix.
 
-`src/services/goldenTensors.fixtures.ts` + `goldenTensors.test.ts` extend this with golden component-relation fixtures for **every Type-III crystal family**, c-type ED (incl. the canonical Cr2O3 `-3'm'` magnetoelectric SHG tensor), and the axial (MD) `det(g)` branch — each pinning down the *identity* of a hand-curated `GENERATORS` entry, not just its order or invariants.
+`src/services/goldenTensors.fixtures.ts` + `goldenTensors.test.ts` extend this with golden component-relation fixtures for **every Type-III crystal family**, c-type ED (incl. the canonical Cr2O3 `-3'm'` magnetoelectric SHG tensor), and the axial (MD) `det(g)` branch — each pinning down the *identity* of a group in its frame, not just its order or invariants.
 
 ### Fixture provenance classes
 
@@ -198,7 +198,7 @@ src/
     tensorCalculator.ts          # Thin barrel re-exporting the public API below
     tolerances.ts                # Shared numeric epsilons (COEFF_EPSILON, ROOT_MATCH_EPSILON, …)
     symmetryGroups.ts            # The groups from the symcrys package (ITC_SETTINGS), matrix algebra, getSymmetryOperations
-    linalg.ts                    # rref/spanRank/isIndependentOf, 3x3 rotations, and the symbolic TrigMat3 helpers
+    linalg.ts                    # rref/spanRank, 3x3 rotations, and the symbolic TrigMat3 helpers
     tensorProjection.ts          # SHG channel bases from symcrys, SHG polynomials, lab-frame vectors, the Q0 constraint partition
     tensorForms.ts               # computeTensorForm — rank 0-4 x parity x i/c x intrinsic symmetry, the form from symcrys (the Tables engine)
     nyeScheme.ts                 # Dot-diagram view model over the Q0 constraint partition
@@ -268,7 +268,7 @@ What each module is for, and the constraints that are not visible in the graph:
   subgroups, `getSymmetryOperations`, and the re-exported
   `EPSILON`/`AXIS_EPSILON` (kept re-exported so the many existing import sites stay unchanged —
   the definitions moved to `tolerances`).
-- **`linalg.ts`** — `rref`, `spanRank`, `isIndependentOf` and the pivot epsilons, the numeric 3×3
+- **`linalg.ts`** — `rref`, `spanRank` and the pivot epsilons, the numeric 3×3
   rotations, and the symbolic `TrigMat3` helpers. The `trigPoly` dependency comes from that last
   group only; the numeric half is independent of it.
 - **`orientationScene.ts`** — the scene model behind the Simulator's sample-orientation widget:

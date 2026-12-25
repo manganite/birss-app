@@ -4,7 +4,7 @@
  * Independent re-typing of the Birss σ(0)-σ(9) generating-matrix pool, transcribed
  * directly from docs/references/BIRSS-APP-CONVENTIONS-REFERENCE.md Step 3 (itself
  * mirroring birss-tables/conventions-reference.md §4) — NOT imported from
- * symmetryGroups.ts, so a bug in that module's GENERATORS constants cannot cancel
+ * symmetryGroups.ts, so a wrong frame in that module's ITC_SETTINGS cannot cancel
  * out in the Phase-2 operator-set comparison (operatorSet.reference.test.ts).
  * Own multiply/closure primitives for the same reason.
  */
