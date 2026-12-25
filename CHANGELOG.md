@@ -11,8 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-26
+
 ### Changed
 
+- **The app needs a newer browser**: one with WebAssembly, and at least Chrome or Edge 111, Firefox 128 or
+  Safari 16.4. While the app loads, and where a browser cannot run it, the page says so. The first visit loads
+  about 1.2 MB more (compressed), the WebAssembly module of `symcrys`; after that the app starts from its
+  offline copy as before.
 - The operations dialog lists the **generators of the convention chosen** and says where they are from:
   Birss's (Table 6, with the one misprint among its generators corrected, in `6'/m'mm'`) or those that ITC
   select (Vol. A, Table 1.4.3.1). Before, the lists were a choice of the app: for 87 of the 122 groups not
@@ -32,10 +38,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stay as they were. Display only.
 - The **search finds a group also by the symbols of its settings**, those shown in the chosen convention: `2mm`
   finds `mm2`, `312` finds `32`, and so does `321` in ITC mode. The list goes on showing the names of the groups.
-- The first visit loads about 1.2 MB more (compressed), the WebAssembly module of `symcrys`; after that
-  the app starts from its offline copy as before. It needs a browser with WebAssembly, and at least
-  Chrome or Edge 111, Firefox 128 or Safari 16.4. While the app loads, and where a browser cannot run it,
-  the page says so.
 - The full symbols of the operations dialog are written with their positions separated, `4 2 2` instead of
   `422`.
 
@@ -53,14 +55,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The **reference axes and polar directions of `2'm'm`, `-4'm2'` and `-6'2m'`** did not fit their operations,
   in either mode: they were those of the class in its standard axes, to which the book does not refer these
   groups. The polar axis of `2'm'm` is `[100]`, not `[001]`.
-- The operations dialog shows the **parent group and the halving subgroup** of `-1'`, `2'm'm`, `-4'm2'` and
-  `-6'2m'`; it did not show them before. The operations of a halving subgroup are listed in the order of the
-  operations list.
+- The operations dialog and the header of a group show the **parent group and the halving subgroup** of `-1'`,
+  `2'm'm`, `-4'm2'` and `-6'2m'`; they did not show them before. The operations of a halving subgroup are listed
+  in the order of the operations list.
+- **Polar directions** in the operations dialog, two wrong statements in every version from v0.21.0. For `m`,
+  `m1'` and `m'` it said that every direction is polar; the normal of the mirror plane is not. The labels
+  "⊥ primary axis", "⊥ secondary axes" and "⊥ tertiary axes" are gone; for `m`, `-4`, `-6`, `3m` and their
+  magnetic groups they were wrong.
 - The **reference axes of `-3m` and `-6`** have `3//z`, as Birss prints them (Table 4a, p. 57), not `-3//z`; so
   have those of their magnetic groups. `-6` has no rotoinversion -3. Display only, in the operations dialog and
   on the Tables page.
 - The **list of the search opens for a second search in a row**. It stayed closed after a group had been chosen
   from it, until one clicked elsewhere.
+- Reference tables (`birss-tables/`): the two entries of Table 4a above; the comparison with ITC now says that
+  the same symbol stands for orientations 30° apart in 15 of the 90 groups, where it had called them the same;
+  the notes on c-tensors now say that those of static properties all vanish for the non-magnetic groups only,
+  not for type I.
 
 ## [0.25.1] - 2026-11-21
 
@@ -982,7 +992,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Help & Documentation page covering physics background, math derivations, and usage instructions.
 - MIT license, repository description, topics, and homepage link.
 
-[Unreleased]: https://github.com/manganite/birss-app/compare/v0.25.1...HEAD
+[Unreleased]: https://github.com/manganite/birss-app/compare/v0.26.0...HEAD
+[0.26.0]: https://github.com/manganite/birss-app/compare/v0.25.1...v0.26.0
 [0.25.1]: https://github.com/manganite/birss-app/compare/v0.25.0...v0.25.1
 [0.25.0]: https://github.com/manganite/birss-app/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/manganite/birss-app/compare/v0.23.1...v0.24.0
