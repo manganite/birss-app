@@ -43,7 +43,8 @@
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "react-katex": "3.1.0",
-    "recharts": "3.8.1"
+    "recharts": "3.8.1",
+    "symcrys": "0.19.0"
   },
   "devDependencies": {
     "@testing-library/dom": "10.4.1",
@@ -67,7 +68,7 @@
     "vitest": "4.1.12"
   },
   "engines": {
-    "node": "^20.19.0 || ^22.13.0 || >=24.0.0"
+    "node": "^22.13.0 || >=24.0.0"
   },
   "overrides": {
     "workbox-build": {

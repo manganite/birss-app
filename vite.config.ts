@@ -36,6 +36,8 @@ export default defineConfig({
           },
         ],
       },
+      // The WebAssembly module of symcrys has 3.5 MB; the default limit of 2 MiB fails the build.
+      workbox: { maximumFileSizeToCacheInBytes: 4 * 1024 * 1024 },
     }),
   ],
   resolve: {
@@ -43,13 +45,18 @@ export default defineConfig({
       '@': path.resolve(__dirname, 'src'),
     },
   },
+  // symcrys finds its WebAssembly module next to its own files, so the dev server must not bundle it.
+  optimizeDeps: { exclude: ['symcrys'] },
   build: {
+    // symcrys initialises itself with a top-level await.
+    target: 'es2022',
     rollupOptions: {
       output: {
         manualChunks: {
           'vendor-katex': ['katex', 'react-katex'],
           'vendor-motion': ['motion'],
           'vendor-recharts': ['recharts'],
+          'vendor-symcrys': ['symcrys'],
         },
       },
     },

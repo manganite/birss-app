@@ -112,57 +112,9 @@ export function symRotZ(): TrigMat3 {
   ];
 }
 
-/**
- * Independent-basis test for the symmetry-averaged projectors: `true` iff `candidate` is NOT a
- * scalar multiple of any vector already in `basis` (i.e. it spans a new direction). Two vectors are
- * parallel when their nonzero-support ratios all agree within `eps` and neither has support where
- * the other is zero. Callers pre-screen the all-zero candidate separately. No per-candidate
- * allocation. Shared verbatim by `calculateTensorBasisResults` (number[]) and `computeBasis`
- * (Float64Array) -- hence the `ArrayLike<number>` signature (Wave-2 E4).
- *
- * NB: extracted from the two original hand-written reducers (Wave-2 E4), which used `ratio === 0`
- * as an "unset" sentinel. That sentinel could not distinguish an as-yet-unset ratio from a
- * genuinely zero one (candidate[k]==0, existing[k]!=0), so the first such component silently
- * skipped the consistency check — see the [0,0,1] vs [[1,0,1]] counterexample in linalg.test.ts.
- * The production callers feed columns of the SYMMETRIC group-average projector, whose zero-pattern
- * blocks that case, so it was unreachable in production (all ~150 golden fixtures pass either way);
- * E28 nonetheless replaced the sentinel with an explicit `locked` flag now that this is a public
- * utility future non-projector callers could hit. The independent-component identity the golden
- * fixtures pin is unchanged.
- */
-export function isIndependentOf(
-  candidate: ArrayLike<number>,
-  basis: ReadonlyArray<ArrayLike<number>>,
-  dim: number,
-  eps: number,
-): boolean {
-  for (const existing of basis) {
-    let ratio = 0;
-    let locked = false;
-    let match = true;
-    for (let k = 0; k < dim; k++) {
-      if (Math.abs(existing[k]) > eps) {
-        const r = candidate[k] / existing[k];
-        if (!locked) {
-          ratio = r;
-          locked = true;
-        } else if (Math.abs(r - ratio) > eps) {
-          match = false;
-          break;
-        }
-      } else if (Math.abs(candidate[k]) > eps) {
-        match = false;
-        break;
-      }
-    }
-    if (match) return false; // candidate is parallel to `existing` -> not a new direction
-  }
-  return true;
-}
-
 // Gaussian-elimination tolerances (distinct from the display EPS): looser pivot cutoff so float
 // noise is never counted as an independent direction, tighter elimination cutoff. Same values as
-// the validated Table-4f guard's rank helper. Engine bases are exact group averages (~1e-16 noise).
+// the validated Table-4f guard's rank helper. The bases of the engine are exact to about 1e-16.
 export const RANK_PIVOT_EPS = 1e-7;
 export const RANK_ELIM_EPS = 1e-12;
 

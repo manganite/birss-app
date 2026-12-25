@@ -11,6 +11,10 @@ Paths in code spans are relative to the repository root unless they are links.
 `manganite/symcrys`, which replaced the TypeScript one, now `symcrys-ts`. This app is moved onto
 it only after that (#138). The hold ends then: once the replacement and the renaming are done.
 
+**Update 2026-12-25 (maintainer): the hold has ended.** `symcrys` 0.19.0 is published and has what the
+app needs; the calculations move onto it in steps (#138). What `symcrys` can calculate, the app does
+not calculate itself; what is missing there becomes an issue there.
+
 Carried from `ROADMAP.md` and `ROADMAP-next.md`, plus later dated maintainer decisions. These
 constrain future work.
 

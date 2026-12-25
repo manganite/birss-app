@@ -4,7 +4,6 @@ import { InlineMath } from 'react-katex';
 import { X, Calculator, Activity, Table2, Check, Minus, BookOpen } from 'lucide-react';
 import {
   getSymmetryOperations,
-  getGeneratorSymbols,
   getAlternateSettings,
   getParentGroup,
   getHalvingSubgroup,
@@ -23,6 +22,7 @@ import { FormatPointGroup, FormatSchoenflies, SymmetryOperation } from './notati
 import { ConventionNote } from './axisConventions';
 import { TermInfo } from './TermInfo';
 import { PointGroupData } from '../data/pointGroups';
+import { GENERATOR_SYMBOLS } from '../data/generatorSymbols';
 import { SHUBNIKOV, FULL_HM, REFERENCE_AXES, getFamilyClass } from '../data/groupNotation';
 import { CHIP_TO_EFFECT } from '../data/tensorEffects';
 import { POLAR_DIRECTIONS, type SymDirClass } from '../data/polarDirections';
@@ -155,7 +155,7 @@ export const OperationsModal = ({
   onOpenInTables,
 }: OperationsModalProps) => {
   const operations = getSymmetryOperations(group.name);
-  const generators = getGeneratorSymbols(group.name);
+  const generators = GENERATOR_SYMBOLS[group.name] ?? [];
   const altSettings = getAlternateSettings(group.name);
   const groupTitle = getGroupDisplayName(group.name, convention);
 

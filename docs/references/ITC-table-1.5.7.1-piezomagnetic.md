@@ -86,10 +86,10 @@ L31 L32 L33 0   0   0
 ```
 > Note on C2v(Cs): unlike this file's other bracketed entries (where the app key precedes the
 > bracket, e.g. `-42m [-4m2]`), here **`m'2m` is ITC's own primary-listed form and does not exist
-> in the app's `GENERATORS`; `2'm'm` (in brackets) is both ITC's same-form alternative and the
+> in the app's `ITC_SETTINGS`; `2'm'm` (in brackets) is both ITC's same-form alternative and the
 > app's actual key** -- confirmed against the ITC p. 135 scan (maintainer, 2026-07-04). Bracket
 > order is left exactly as ITC prints it (not normalised) so this file stays a faithful
-> transcription; the reference test resolves the app key by `GENERATORS` membership, not by
+> transcription; the reference test resolves the app key by `ITC_SETTINGS` membership, not by
 > position relative to the bracket.
 
 ## Block 6 -- tetragonal/hexagonal 4-/6-fold, all-unitary
@@ -199,7 +199,7 @@ Groups: T, Th (`23`, `m-3`); O(T) (`4'32'`); Td(T) (`-4'3m'`); Oh(Th) (`m-3m'`)
   `m'2m [2'm'm]` is not a bracket-order slip: ITC's own primary-listed form (`m'2m`) is not an
   app key, while the bracketed same-form alternative (`2'm'm`) is -- confirmed against the ITC
   p. 135 scan. Bracket order left as printed; the reference test resolves app keys by
-  `GENERATORS` membership rather than position relative to the bracket.
+  `ITC_SETTINGS` membership rather than position relative to the bracket.
 - **2026-07-04** (later same day): **Upgraded VERIFY -> VERIFIED.** All sign glyphs and x2 factors
   image-verified against maintainer scans of the p. 135 matrix column (blocks 6, 7, 11-15 -- zero
   deviations from the text-layer transcription). Added the monoclinic z-unique matrices (1)/(2)

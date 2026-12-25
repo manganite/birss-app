@@ -5,8 +5,7 @@ import { calculateTensorComponents } from './tensorCalculator';
  * Audit Phase 4 (WORKORDER-audit-close-out.md Part 2): named end-to-end acceptance checks for
  * the app's three risk-surface groups, asserted through `calculateTensorComponents` -- the same
  * public entry point the UI calls (SimulatorPage -> calculateTensorComponents), not any internal
- * projection helper (transformTensor / averageTensor / calculateTensorBasisResults in
- * tensorProjection.ts).
+ * projection helper (calculateTensorBasisResults in tensorProjection.ts).
  *
  * `goldenTensors.test.ts` already asserts every fixture in `goldenTensors.fixtures.ts`,
  * including the three below, through this exact same entry point

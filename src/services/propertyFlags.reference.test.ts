@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 import path from 'path';
 import { POINT_GROUPS } from '../data/pointGroups';
 import { getFamilyClass } from '../data/groupNotation';
-import { GENERATORS, isCentrosymmetric } from './symmetryGroups';
+import { ITC_SETTINGS, isCentrosymmetric } from './symmetryGroups';
 import { tableRows, stripBackticks, sliceBetween } from './testUtils/birssTableParsers';
 import {
   isPolar,
@@ -33,7 +33,7 @@ const computedSet = (pred: (g: string) => boolean) => new Set(ALL.filter(pred));
 // Under full-suite contention the flag computations in this file can exceed vitest's 5 s default
 // per-test timeout (observed as an intermittent full-run flake that passes in ~1 s in isolation)
 // -- the same flake class fixed for the agreement sweep (E29). The flag predicates build the
-// process-wide closed-operator-set caches (propertyFlags.ts -> getCachedFullGroup), so whichever
+// process-wide closed-operator-set caches (propertyFlags.ts, getGroup), so whichever
 // test in this file runs first pays that cost; the explicit timeout therefore applies uniformly
 // to every test here. It changes no assertion, input, or tolerance.
 const REF_TIMEOUT_MS = 30000;
@@ -51,7 +51,7 @@ describe('Ferromagnetic == ITC Table 1.5.2.4 (31 groups)', () => {
     'lists exactly 31 groups',
     () => {
       expect(expected.size).toBe(31);
-      for (const k of expected) expect(GENERATORS[k], `unknown app key ${k}`).toBeDefined();
+      for (const k of expected) expect(ITC_SETTINGS[k], `unknown app key ${k}`).toBeDefined();
     },
     REF_TIMEOUT_MS,
   );
@@ -106,7 +106,7 @@ describe('Magnetoelectric == ITC Table 1.5.8.1 (58 groups)', () => {
 });
 
 describe('Piezomagnetic == ITC Table 1.5.7.1 (nonzero forms, non-grey groups)', () => {
-  // Reuse the reference's group-key parsing (bracket-alternate resolved by GENERATORS membership;
+  // Reuse the reference's group-key parsing (bracket-alternate resolved by ITC_SETTINGS membership;
   // "A = B" cross-references keep the first span) -- see itcPiezomagnetic.reference.test.ts.
   const content = ref('ITC-table-1.5.7.1-piezomagnetic.md');
   function keysFromEntry(entry: string): string[] {
@@ -116,7 +116,7 @@ describe('Piezomagnetic == ITC Table 1.5.7.1 (nonzero forms, non-grey groups)', 
       const bracket = span.match(/^(.*?)\s*\[([^\]]+)\]\s*$/);
       if (!bracket) return span.trim();
       const candidates = [bracket[1].trim(), ...bracket[2].split(/[;,]/).map((s) => s.trim())];
-      const resolved = candidates.filter((c) => GENERATORS[c]);
+      const resolved = candidates.filter((c) => ITC_SETTINGS[c]);
       return resolved.includes(bracket[1].trim()) ? bracket[1].trim() : (resolved[0] ?? bracket[1].trim());
     });
   }
@@ -135,7 +135,7 @@ describe('Piezomagnetic == ITC Table 1.5.7.1 (nonzero forms, non-grey groups)', 
       .split(';')
       .map((s) => s.trim())
       .filter(Boolean)) {
-      for (const k of keysFromEntry(entry)) if (GENERATORS[k]) expected.add(k);
+      for (const k of keysFromEntry(entry)) if (ITC_SETTINGS[k]) expected.add(k);
     }
   }
 

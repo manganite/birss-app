@@ -11,8 +11,8 @@ Scientific React SPA that calculates non-zero susceptibility tensor components (
 Open work, ideas, bugs and questions are [GitHub issues](https://github.com/manganite/birss-app/issues);
 larger work is an issue labelled `epic`. **An issue labelled `idea` is not commissioned: implement it
 only on the maintainer's word.** **Before changing code, behaviour or process, read
-[`docs/STANDING-DECISIONS.md`](docs/STANDING-DECISIONS.md)** - among them: the app is on hold for
-feature and calculation work until the shared core is ready to move onto (#138).
+[`docs/STANDING-DECISIONS.md`](docs/STANDING-DECISIONS.md)** - among them: the calculations move onto
+the shared core, the npm package `symcrys` (#138), and what it can calculate is not calculated here.
 
 Working rules:
 
@@ -175,7 +175,7 @@ second failure is the sharper one, because it happened inside the fix for the fi
 
 Tests for `tensorCalculator.ts` live in `src/services/tensorCalculator.test.ts` and cover: group-order sanity for all 122 point groups, parity invariants (e.g. ED vanishes for centrosymmetric groups, EQ never vanishes, grey groups `G1'` reproduce `G` for i-type), and `formatCoeff`/`isCentrosymmetric` unit tests, plus the convention-audit guardrails: the ~150 golden fixtures of `goldenTensors.fixtures.ts` (provenance classes below), the two reference tests (`nomenclature.reference.test.ts`, `operatorSet.reference.test.ts` — parse `birss-tables/table-nomenclature.md` at test time), the grey-c≡0 and particularization checks, and three hand-Birss end-to-end tests (`handBirss.e2e.test.ts`); see `docs/findings/AUDIT-convention-references.md` for the full coverage matrix.
 
-`src/services/goldenTensors.fixtures.ts` + `goldenTensors.test.ts` extend this with golden component-relation fixtures for **every Type-III crystal family**, c-type ED (incl. the canonical Cr2O3 `-3'm'` magnetoelectric SHG tensor), and the axial (MD) `det(g)` branch — each pinning down the *identity* of a hand-curated `GENERATORS` entry, not just its order or invariants.
+`src/services/goldenTensors.fixtures.ts` + `goldenTensors.test.ts` extend this with golden component-relation fixtures for **every Type-III crystal family**, c-type ED (incl. the canonical Cr2O3 `-3'm'` magnetoelectric SHG tensor), and the axial (MD) `det(g)` branch — each pinning down the *identity* of a group in its frame, not just its order or invariants.
 
 ### Fixture provenance classes
 
@@ -197,10 +197,10 @@ src/
   services/                      # 17 non-test modules; the dependency direction is spelled out below
     tensorCalculator.ts          # Thin barrel re-exporting the public API below
     tolerances.ts                # Shared numeric epsilons (COEFF_EPSILON, ROOT_MATCH_EPSILON, …)
-    symmetryGroups.ts            # Matrix algebra, GENERATORS table, group closure, getSymmetryOperations
-    linalg.ts                    # rref/spanRank/isIndependentOf, 3x3 rotations, and the symbolic TrigMat3 helpers
-    tensorProjection.ts          # Numeric tensor projection (transform/average/basis), SHG polynomials, lab-frame vectors, the Q0 constraint partition
-    tensorForms.ts               # computeTensorForm — rank 0-4 x parity x i/c x intrinsic symmetry (the Tables engine)
+    symmetryGroups.ts            # The groups from the symcrys package (ITC_SETTINGS), matrix algebra, getSymmetryOperations
+    linalg.ts                    # rref/spanRank, 3x3 rotations, and the symbolic TrigMat3 helpers
+    tensorProjection.ts          # SHG channel bases from symcrys, SHG polynomials, lab-frame vectors, the Q0 constraint partition
+    tensorForms.ts               # computeTensorForm — rank 0-4 x parity x i/c x intrinsic symmetry, the form from symcrys (the Tables engine)
     nyeScheme.ts                 # Dot-diagram view model over the Q0 constraint partition
     propertyFlags.ts             # isPolar / isChiral / isFerromagnetic / isMagnetoelectric
     conventionMapping.ts         # App ↔ Birss ↔ ITC group-symbol mapping and display names
@@ -242,14 +242,14 @@ are both consequences of that layering rather than separate conventions.
 | layer | modules | imports from |
 | --- | --- | --- |
 | 0 | `tolerances`, `trigPoly`, `simulatorEngine` | nothing in `src` |
-| 1 | `symmetryGroups` | `tolerances` |
+| 1 | `symmetryGroups` | `tolerances` (and the package `symcrys`) |
 | 1 | `linalg` | `trigPoly` |
-| 2 | `tensorProjection` | `symmetryGroups`, `linalg`, `tolerances` |
+| 2 | `tensorProjection` | `symmetryGroups`, `linalg`, `tolerances` (and `symcrys`) |
 | 2 | `conventionMapping` | `symmetryGroups` |
-| 3 | `tensorForms` | `symmetryGroups`, `tensorProjection`, `linalg` |
-| 3 | `symbolicProjection` | `trigPoly`, `tensorProjection`, `linalg`, `symmetryGroups` |
+| 2 | `propertyFlags` | `symmetryGroups` (and `symcrys`) |
+| 3 | `tensorForms` | `symmetryGroups`, `tensorProjection` (and `symcrys`) |
+| 3 | `symbolicProjection` | `trigPoly`, `tensorProjection`, `linalg` |
 | 3 | `latexFormatting` | `symmetryGroups`, `tensorProjection` |
-| 3 | `propertyFlags` | `symmetryGroups`, `tensorProjection`, `data/` |
 | 3 | `orientation` | `tensorProjection` |
 | 3 | `orientationScene` | `tensorProjection`, `tolerances` |
 | 3 | `groupSearch` | `conventionMapping`, `data/` |
@@ -261,11 +261,14 @@ What each module is for, and the constraints that are not visible in the graph:
 
 - **`tolerances.ts`** — the shared numeric epsilons. Layer 0 by design: an epsilon that lives
   next to one of its users drifts from the others.
-- **`symmetryGroups.ts`** — `Matrix3x3`, the `GENERATORS` table, matrix algebra
-  (`multiply`/`det`), group closure + caching, `isCentrosymmetric`, `getSymmetryOperations`, and
-  the re-exported `EPSILON`/`AXIS_EPSILON` (kept re-exported so the many existing import sites
-  stay unchanged — the definitions moved to `tolerances`).
-- **`linalg.ts`** — `rref`, `spanRank`, `isIndependentOf` and the pivot epsilons, the numeric 3×3
+- **`symmetryGroups.ts`** — the groups of the app as the npm package `symcrys` gives them:
+  `ITC_SETTINGS` names, for each app key and setting, the ITC setting with the same Cartesian
+  operations (`itcSetting`, `getGroup`), so that the Birss frames need no rotation of their own;
+  `Matrix3x3`, matrix algebra (`multiply`/`det`), `isCentrosymmetric`, the parent and halving
+  subgroups, `getSymmetryOperations`, and the re-exported
+  `EPSILON`/`AXIS_EPSILON` (kept re-exported so the many existing import sites stay unchanged —
+  the definitions moved to `tolerances`).
+- **`linalg.ts`** — `rref`, `spanRank` and the pivot epsilons, the numeric 3×3
   rotations, and the symbolic `TrigMat3` helpers. The `trigPoly` dependency comes from that last
   group only; the numeric half is independent of it.
 - **`orientationScene.ts`** — the scene model behind the Simulator's sample-orientation widget:
@@ -273,15 +276,16 @@ What each module is for, and the constraints that are not visible in the graph:
   SVG units. Like `nyeScheme` it is a VIEW over an existing derivation, not a second one — its
   rotation matrix is `tensorProjection.composeOrientationMatrix`, so the picture and the
   crystal-axes equation box cannot disagree.
-- **`tensorProjection.ts`** — the numeric projection core (`calculateTensorBasisResults`,
-  `calculateSHGExpressions`, `getLabFrameVectors`, `transformTensor`/`averageTensor`), the Q0
+- **`tensorProjection.ts`** — the SHG core (`calculateTensorBasisResults` and `channelBasis`, the
+  ED/MD/EQ forms from the package; `calculateSHGExpressions`, `getLabFrameVectors`), the Q0
   constraint partition (`reducedPartition`, `formatReducedRelations`,
   `formatCompositeConstraint`), plus the dependency-free leaf helpers (`getIndices`, `getLabel`,
   `formatCoeff`, `cleanupExpressionSigns`). Those leaves are needed both here and by
   `latexFormatting`; per the "shared utilities live in the lower module" rule they are defined
   here, so `latexFormatting` can depend on `tensorProjection` without a reverse edge.
-- **`tensorForms.ts`** — `computeTensorForm`, the rank-parametrized generalization of
-  `calculateTensorBasisResults`, plus the form signatures behind the sharing partitions.
+- **`tensorForms.ts`** — `computeTensorForm`, the form of any rank, parity, time parity and
+  intrinsic symmetry from the package (`Setting.tensorForm`), with the app's relation strings,
+  plus the form signatures behind the sharing partitions.
 - **`nyeScheme.ts`** — the dot-diagram view model. A view over `reducedPartition`, deliberately
   not a second derivation of it, so the diagram and the relation list cannot disagree.
 - **`trigPoly.ts`** — trigonometric polynomial representation (`TrigPoly`) and algebra

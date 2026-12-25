@@ -1,87 +1,31 @@
 /**
  * symmetryGroups.ts
  *
- * Group theory: 3x3 matrix algebra, the hand-curated GENERATORS table for all 122
- * magnetic point groups, group closure (with caching), and centrosymmetry / symmetry
- * operation queries derived from the closed groups.
+ * The magnetic point groups of the app as the `symcrys` package gives them: each app group key and
+ * setting names one setting of a magnetic point group of the International Tables (`ITC_SETTINGS`),
+ * and its operations are that setting's Cartesian operations, with their time reversal. Also 3x3
+ * matrix algebra and the symbols of operations for display.
+ *
+ * The app's frames are Birss's (monoclinic z-unique, the trigonal/hexagonal secondary directions
+ * 30° from ITC's): `ITC_SETTINGS` names, for each frame, the ITC setting with the same Cartesian
+ * operations (x ∥ a, z ∥ c; hexagonal b at 120° from a), so that no frame is rotated here.
  *
  * @see docs/references/BIRSS-APP-CONVENTIONS-REFERENCE.md — axis / generator conventions
  *      (Steps 2–4) and birss-tables/table-nomenclature.md — per-group operators &
  *      generators σ(N)/σ'(N). Birss wins over ITC where they diverge.
  */
 
+import { MagneticPointGroup, Setting } from 'symcrys';
 // Comparison tolerances now live in one module (Wave-2 E6). EPSILON and AXIS_EPSILON are re-exported
 // here so the many `import { EPSILON } from './symmetryGroups'` sites stay unchanged.
 import { EPSILON, AXIS_EPSILON, CARDINAL_AXIS_EPSILON } from './tolerances';
 export { EPSILON, AXIS_EPSILON };
 /** Max per-component error when snapping a normalized axis to integer Miller indices. */
 const MILLER_ERROR_THRESHOLD = 0.1;
-/** Matrix-entry values every group element is expected to be an exact combination of. */
-const SNAP_VALUES = [0, 1, -1, 0.5, -0.5, Math.SQRT2 / 2, -Math.SQRT2 / 2, Math.sqrt(3) / 2, -Math.sqrt(3) / 2];
-/** Tolerance for snapping a matrix entry to one of SNAP_VALUES during group closure. */
-const SNAP_EPSILON = 1e-9;
-/** Safety cap on closure size -- no magnetic point group exceeds 96 elements (e.g. m-3m1'). */
-const MAX_GROUP_SIZE = 200;
 
 export interface Matrix3x3 {
   m: number[][];
   isAntiUnitary?: boolean; // Combined with time reversal 1'
-}
-
-export const identity: Matrix3x3 = {
-  m: [
-    [1, 0, 0],
-    [0, 1, 0],
-    [0, 0, 1],
-  ],
-};
-
-export const inversion: Matrix3x3 = {
-  m: [
-    [-1, 0, 0],
-    [0, -1, 0],
-    [0, 0, -1],
-  ],
-};
-
-// Rotation matrices
-export function getRotationZ(angleDeg: number): Matrix3x3 {
-  const rad = (angleDeg * Math.PI) / 180;
-  const c = Math.cos(rad);
-  const s = Math.sin(rad);
-  return {
-    m: [
-      [c, -s, 0],
-      [s, c, 0],
-      [0, 0, 1],
-    ],
-  };
-}
-
-export function getRotationX(angleDeg: number): Matrix3x3 {
-  const rad = (angleDeg * Math.PI) / 180;
-  const c = Math.cos(rad);
-  const s = Math.sin(rad);
-  return {
-    m: [
-      [1, 0, 0],
-      [0, c, -s],
-      [0, s, c],
-    ],
-  };
-}
-
-export function getRotationY(angleDeg: number): Matrix3x3 {
-  const rad = (angleDeg * Math.PI) / 180;
-  const c = Math.cos(rad);
-  const s = Math.sin(rad);
-  return {
-    m: [
-      [c, 0, s],
-      [0, 1, 0],
-      [-s, 0, c],
-    ],
-  };
 }
 
 export function multiply(a: Matrix3x3, b: Matrix3x3): Matrix3x3 {
@@ -111,639 +55,183 @@ export function det(a: Matrix3x3): number {
   );
 }
 
-export const timeReversal: Matrix3x3 = { ...identity, isAntiUnitary: true };
-
-// Point Group Generators
-export const GENERATORS: Record<string, Matrix3x3[]> = {
-  // Type I: Standard Point Groups
-  '1': [identity],
-  '-1': [inversion],
-  '2': [getRotationZ(180)],
-  m: [
-    {
-      m: [
-        [1, 0, 0],
-        [0, 1, 0],
-        [0, 0, -1],
-      ],
-    },
-  ],
-  '2/m': [getRotationZ(180), inversion],
-  '222': [getRotationZ(180), getRotationX(180)],
-  mm2: [
-    getRotationZ(180),
-    {
-      m: [
-        [-1, 0, 0],
-        [0, 1, 0],
-        [0, 0, 1],
-      ],
-    },
-  ],
-  mmm: [getRotationZ(180), getRotationX(180), inversion],
-  '4': [getRotationZ(90)],
-  '-4': [multiply(getRotationZ(90), inversion)],
-  '4/m': [getRotationZ(90), inversion],
-  '422': [getRotationZ(90), getRotationX(180)],
-  '4mm': [
-    getRotationZ(90),
-    {
-      m: [
-        [-1, 0, 0],
-        [0, 1, 0],
-        [0, 0, 1],
-      ],
-    },
-  ],
-  '-42m': [multiply(getRotationZ(90), inversion), getRotationX(180)],
-  '4/mmm': [getRotationZ(90), getRotationX(180), inversion],
-  '3': [getRotationZ(120)],
-  '-3': [multiply(getRotationZ(120), inversion)],
-  '32': [getRotationZ(120), getRotationY(180)],
-  '3m': [
-    getRotationZ(120),
-    {
-      m: [
-        [1, 0, 0],
-        [0, -1, 0],
-        [0, 0, 1],
-      ],
-    },
-  ],
-  '-3m': [getRotationZ(120), getRotationY(180), inversion],
-  '6': [getRotationZ(60)],
-  '-6': [multiply(getRotationZ(60), inversion)],
-  '6/m': [getRotationZ(60), inversion],
-  '622': [getRotationZ(60), getRotationY(180)],
-  '6mm': [
-    getRotationZ(60),
-    {
-      m: [
-        [1, 0, 0],
-        [0, -1, 0],
-        [0, 0, 1],
-      ],
-    },
-  ],
-  '-6m2': [
-    multiply(getRotationZ(60), inversion),
-    {
-      m: [
-        [1, 0, 0],
-        [0, -1, 0],
-        [0, 0, 1],
-      ],
-    },
-  ],
-  '6/mmm': [getRotationZ(60), getRotationY(180), inversion],
-  '23': [
-    getRotationZ(180),
-    getRotationX(180),
-    {
-      m: [
-        [0, 0, 1],
-        [1, 0, 0],
-        [0, 1, 0],
-      ],
-    },
-  ],
-  'm-3': [
-    getRotationZ(180),
-    getRotationX(180),
-    {
-      m: [
-        [0, 0, 1],
-        [1, 0, 0],
-        [0, 1, 0],
-      ],
-    },
-    inversion,
-  ],
-  '432': [
-    getRotationZ(90),
-    getRotationX(90),
-    {
-      m: [
-        [0, 0, 1],
-        [1, 0, 0],
-        [0, 1, 0],
-      ],
-    },
-  ],
-  '-43m': [
-    multiply(getRotationZ(90), inversion),
-    {
-      m: [
-        [0, 0, 1],
-        [1, 0, 0],
-        [0, 1, 0],
-      ],
-    },
-    {
-      m: [
-        [0, 1, 0],
-        [1, 0, 0],
-        [0, 0, 1],
-      ],
-    },
-  ],
-  'm-3m': [
-    getRotationZ(90),
-    getRotationX(90),
-    {
-      m: [
-        [0, 0, 1],
-        [1, 0, 0],
-        [0, 1, 0],
-      ],
-    },
-    inversion,
-  ],
-
-  // Type II: Gray Groups (G + 1'G)
-  "11'": [timeReversal],
-  "-11'": [inversion, timeReversal],
-  "21'": [getRotationZ(180), timeReversal],
-  "m1'": [
-    {
-      m: [
-        [1, 0, 0],
-        [0, 1, 0],
-        [0, 0, -1],
-      ],
-    },
-    timeReversal,
-  ],
-  "2/m1'": [getRotationZ(180), inversion, timeReversal],
-  "2221'": [getRotationZ(180), getRotationX(180), timeReversal],
-  "mm21'": [
-    getRotationZ(180),
-    {
-      m: [
-        [-1, 0, 0],
-        [0, 1, 0],
-        [0, 0, 1],
-      ],
-    },
-    timeReversal,
-  ],
-  "mmm1'": [getRotationZ(180), getRotationX(180), inversion, timeReversal],
-  "41'": [getRotationZ(90), timeReversal],
-  "-41'": [multiply(getRotationZ(90), inversion), timeReversal],
-  "4/m1'": [getRotationZ(90), inversion, timeReversal],
-  "4221'": [getRotationZ(90), getRotationX(180), timeReversal],
-  "4mm1'": [
-    getRotationZ(90),
-    {
-      m: [
-        [-1, 0, 0],
-        [0, 1, 0],
-        [0, 0, 1],
-      ],
-    },
-    timeReversal,
-  ],
-  "-42m1'": [multiply(getRotationZ(90), inversion), getRotationX(180), timeReversal],
-  "4/mmm1'": [getRotationZ(90), getRotationX(180), inversion, timeReversal],
-  "31'": [getRotationZ(120), timeReversal],
-  "-31'": [multiply(getRotationZ(120), inversion), timeReversal],
-  "321'": [getRotationZ(120), getRotationY(180), timeReversal],
-  "3m1'": [
-    getRotationZ(120),
-    {
-      m: [
-        [1, 0, 0],
-        [0, -1, 0],
-        [0, 0, 1],
-      ],
-    },
-    timeReversal,
-  ],
-  "-3m1'": [getRotationZ(120), getRotationY(180), inversion, timeReversal],
-  "61'": [getRotationZ(60), timeReversal],
-  "-61'": [multiply(getRotationZ(60), inversion), timeReversal],
-  "6/m1'": [getRotationZ(60), inversion, timeReversal],
-  "6221'": [getRotationZ(60), getRotationY(180), timeReversal],
-  "6mm1'": [
-    getRotationZ(60),
-    {
-      m: [
-        [1, 0, 0],
-        [0, -1, 0],
-        [0, 0, 1],
-      ],
-    },
-    timeReversal,
-  ],
-  "-6m21'": [
-    multiply(getRotationZ(60), inversion),
-    {
-      m: [
-        [1, 0, 0],
-        [0, -1, 0],
-        [0, 0, 1],
-      ],
-    },
-    timeReversal,
-  ],
-  "6/mmm1'": [getRotationZ(60), getRotationY(180), inversion, timeReversal],
-  "231'": [
-    getRotationZ(180),
-    getRotationX(180),
-    {
-      m: [
-        [0, 0, 1],
-        [1, 0, 0],
-        [0, 1, 0],
-      ],
-    },
-    timeReversal,
-  ],
-  "m-31'": [
-    getRotationZ(180),
-    getRotationX(180),
-    {
-      m: [
-        [0, 0, 1],
-        [1, 0, 0],
-        [0, 1, 0],
-      ],
-    },
-    inversion,
-    timeReversal,
-  ],
-  "4321'": [
-    getRotationZ(90),
-    getRotationX(90),
-    {
-      m: [
-        [0, 0, 1],
-        [1, 0, 0],
-        [0, 1, 0],
-      ],
-    },
-    timeReversal,
-  ],
-  "-43m1'": [
-    multiply(getRotationZ(90), inversion),
-    {
-      m: [
-        [0, 0, 1],
-        [1, 0, 0],
-        [0, 1, 0],
-      ],
-    },
-    {
-      m: [
-        [0, 1, 0],
-        [1, 0, 0],
-        [0, 0, 1],
-      ],
-    },
-    timeReversal,
-  ],
-  "m-3m1'": [
-    getRotationZ(90),
-    getRotationX(90),
-    {
-      m: [
-        [0, 0, 1],
-        [1, 0, 0],
-        [0, 1, 0],
-      ],
-    },
-    inversion,
-    timeReversal,
-  ],
-
-  // Type III: Black-and-White Groups (H + 1'(G-H))
-  "-1'": [multiply(inversion, timeReversal)],
-  "2'": [multiply(getRotationZ(180), timeReversal)],
-  "m'": [
-    multiply(
-      {
-        m: [
-          [1, 0, 0],
-          [0, 1, 0],
-          [0, 0, -1],
-        ],
-      },
-      timeReversal,
-    ),
-  ],
-  "2'/m'": [multiply(getRotationZ(180), timeReversal), inversion],
-  "2/m'": [getRotationZ(180), multiply(inversion, timeReversal)],
-  "2'/m": [multiply(getRotationZ(180), timeReversal), multiply(inversion, timeReversal)],
-  "2'2'2": [getRotationZ(180), multiply(getRotationX(180), timeReversal)],
-  "m'm'2": [
-    getRotationZ(180),
-    multiply(
-      {
-        m: [
-          [-1, 0, 0],
-          [0, 1, 0],
-          [0, 0, 1],
-        ],
-      },
-      timeReversal,
-    ),
-  ],
-  "2'm'm": [
-    {
-      m: [
-        [1, 0, 0],
-        [0, 1, 0],
-        [0, 0, -1],
-      ],
-    },
-    multiply(getRotationX(180), timeReversal),
-  ],
-  "m'm'm'": [getRotationZ(180), getRotationX(180), multiply(inversion, timeReversal)],
-  "mmm'": [
-    getRotationZ(180),
-    {
-      m: [
-        [-1, 0, 0],
-        [0, 1, 0],
-        [0, 0, 1],
-      ],
-    },
-    multiply(inversion, timeReversal),
-  ],
-  "m'm'm": [getRotationZ(180), inversion, multiply(getRotationX(180), timeReversal)],
-  "4'": [multiply(getRotationZ(90), timeReversal)],
-  "-4'": [multiply(multiply(getRotationZ(90), inversion), timeReversal)],
-  "4'/m'": [multiply(getRotationZ(90), timeReversal), multiply(inversion, timeReversal)],
-  "4/m'": [getRotationZ(90), multiply(inversion, timeReversal)],
-  "4'/m": [multiply(getRotationZ(90), timeReversal), inversion],
-  "4'22'": [multiply(getRotationZ(90), timeReversal), getRotationX(180)],
-  "42'2'": [getRotationZ(90), multiply(getRotationX(180), timeReversal)],
-  "4'mm'": [
-    multiply(getRotationZ(90), timeReversal),
-    {
-      m: [
-        [-1, 0, 0],
-        [0, 1, 0],
-        [0, 0, 1],
-      ],
-    },
-  ],
-  "4m'm'": [
-    getRotationZ(90),
-    multiply(
-      {
-        m: [
-          [-1, 0, 0],
-          [0, 1, 0],
-          [0, 0, 1],
-        ],
-      },
-      timeReversal,
-    ),
-  ],
-  "-4'2m'": [multiply(multiply(getRotationZ(90), inversion), timeReversal), getRotationX(180)],
-  "-4'm2'": [
-    multiply(multiply(getRotationZ(90), inversion), timeReversal),
-    {
-      m: [
-        [1, 0, 0],
-        [0, -1, 0],
-        [0, 0, 1],
-      ],
-    },
-  ],
-  "-42'm'": [multiply(getRotationZ(90), inversion), multiply(getRotationX(180), timeReversal)],
-  "4/m'm'm'": [getRotationZ(90), getRotationX(180), multiply(inversion, timeReversal)],
-  "4/m'mm": [
-    getRotationZ(90),
-    {
-      m: [
-        [-1, 0, 0],
-        [0, 1, 0],
-        [0, 0, 1],
-      ],
-    },
-    multiply(inversion, timeReversal),
-  ],
-  "4'/mmm'": [multiply(getRotationZ(90), timeReversal), getRotationX(180), inversion],
-  "4'/m'm'm": [multiply(getRotationZ(90), inversion), getRotationY(180), multiply(inversion, timeReversal)],
-  "4/mm'm'": [getRotationZ(90), inversion, multiply(getRotationX(180), timeReversal)],
-  "-3'": [getRotationZ(120), multiply(inversion, timeReversal)],
-  "32'": [getRotationZ(120), multiply(getRotationY(180), timeReversal)],
-  "3m'": [
-    getRotationZ(120),
-    multiply(
-      {
-        m: [
-          [1, 0, 0],
-          [0, -1, 0],
-          [0, 0, 1],
-        ],
-      },
-      timeReversal,
-    ),
-  ],
-  "-3'm'": [getRotationZ(120), getRotationY(180), multiply(inversion, timeReversal)],
-  "-3'm": [
-    getRotationZ(120),
-    {
-      m: [
-        [1, 0, 0],
-        [0, -1, 0],
-        [0, 0, 1],
-      ],
-    },
-    multiply(inversion, timeReversal),
-  ],
-  "-3m'": [getRotationZ(120), inversion, multiply(getRotationY(180), timeReversal)],
-  "6'": [multiply(getRotationZ(60), timeReversal)],
-  "-6'": [multiply(multiply(getRotationZ(60), inversion), timeReversal)],
-  "6'/m'": [multiply(getRotationZ(60), timeReversal), inversion],
-  "6/m'": [getRotationZ(60), multiply(inversion, timeReversal)],
-  "6'/m": [multiply(getRotationZ(60), timeReversal), multiply(inversion, timeReversal)],
-  "6'22'": [multiply(getRotationZ(60), timeReversal), getRotationY(180)],
-  "62'2'": [getRotationZ(60), multiply(getRotationY(180), timeReversal)],
-  "6'mm'": [
-    multiply(getRotationZ(60), timeReversal),
-    {
-      m: [
-        [1, 0, 0],
-        [0, -1, 0],
-        [0, 0, 1],
-      ],
-    },
-  ],
-  "6m'm'": [
-    getRotationZ(60),
-    multiply(
-      {
-        m: [
-          [1, 0, 0],
-          [0, -1, 0],
-          [0, 0, 1],
-        ],
-      },
-      timeReversal,
-    ),
-  ],
-  "-6'2m'": [multiply(multiply(getRotationZ(60), inversion), timeReversal), getRotationY(180)],
-  "-6'm2'": [
-    multiply(multiply(getRotationZ(60), inversion), timeReversal),
-    {
-      m: [
-        [1, 0, 0],
-        [0, -1, 0],
-        [0, 0, 1],
-      ],
-    },
-  ],
-  "-6m'2'": [
-    multiply(getRotationZ(60), inversion),
-    multiply(
-      {
-        m: [
-          [1, 0, 0],
-          [0, -1, 0],
-          [0, 0, 1],
-        ],
-      },
-      timeReversal,
-    ),
-  ],
-  "6/m'm'm'": [getRotationZ(60), getRotationY(180), multiply(inversion, timeReversal)],
-  "6/m'mm": [
-    getRotationZ(60),
-    {
-      m: [
-        [1, 0, 0],
-        [0, -1, 0],
-        [0, 0, 1],
-      ],
-    },
-    multiply(inversion, timeReversal),
-  ],
-  "6'/m'mm'": [multiply(getRotationZ(60), timeReversal), getRotationY(180), inversion],
-  "6'/mm'm": [multiply(getRotationZ(60), timeReversal), getRotationY(180), multiply(inversion, timeReversal)],
-  "6/mm'm'": [getRotationZ(60), inversion, multiply(getRotationY(180), timeReversal)],
-  "m'-3'": [
-    getRotationZ(180),
-    getRotationX(180),
-    {
-      m: [
-        [0, 0, 1],
-        [1, 0, 0],
-        [0, 1, 0],
-      ],
-    },
-    multiply(inversion, timeReversal),
-  ],
-  "4'32'": [
-    getRotationZ(180),
-    getRotationX(180),
-    {
-      m: [
-        [0, 0, 1],
-        [1, 0, 0],
-        [0, 1, 0],
-      ],
-    },
-    multiply(getRotationZ(90), timeReversal),
-  ],
-  "-4'3m'": [
-    getRotationZ(180),
-    getRotationX(180),
-    {
-      m: [
-        [0, 0, 1],
-        [1, 0, 0],
-        [0, 1, 0],
-      ],
-    },
-    multiply(multiply(getRotationZ(90), inversion), timeReversal),
-  ],
-  "m'-3'm'": [
-    getRotationZ(90),
-    {
-      m: [
-        [0, 0, 1],
-        [1, 0, 0],
-        [0, 1, 0],
-      ],
-    },
-    multiply(inversion, timeReversal),
-  ],
-  "m'-3'm": [
-    multiply(getRotationZ(90), inversion),
-    {
-      m: [
-        [0, 0, 1],
-        [1, 0, 0],
-        [0, 1, 0],
-      ],
-    },
-    multiply(inversion, timeReversal),
-  ],
-  "m-3m'": [
-    inversion,
-    {
-      m: [
-        [0, 0, 1],
-        [1, 0, 0],
-        [0, 1, 0],
-      ],
-    },
-    multiply(getRotationZ(90), timeReversal),
-  ],
+/**
+ * The settings of each app group key, as the text form of the setting of `symcrys` with the same
+ * Cartesian operations: `[0]` is the app's default (Birss) frame, `[n]` its setting `n + 1`, in the
+ * order of `ALTERNATE_SETTINGS`. Read by `Setting.parse(MagneticPointGroup, text)`. Derived once
+ * by comparing the closure of the app's former hand-curated generators with every setting of the
+ * package (all 176 frames matched exactly); `operatorSet.reference.test.ts` holds the groups against
+ * Birss's printed generators.
+ */
+export const ITC_SETTINGS: Record<string, readonly string[]> = {
+  '1': ['1'],
+  '2': ['1 1 2', '1 2 1'],
+  '3': ['3'],
+  '4': ['4'],
+  '6': ['6'],
+  '23': ['2 3'],
+  '32': ['3 1 2', '3 2 1'],
+  '222': ['2 2 2'],
+  '422': ['4 2 2'],
+  '432': ['4 3 2'],
+  '622': ['6 2 2'],
+  '-1': ['-1'],
+  m: ['1 1 m', '1 m 1'],
+  '2/m': ['1 1 2/m', '1 2/m 1'],
+  mm2: ['m m 2', '2 m m', 'm 2 m'],
+  mmm: ['2/m 2/m 2/m'],
+  '-4': ['-4'],
+  '4/m': ['4/m'],
+  '4mm': ['4 m m'],
+  '-42m': ['-4 2 m', '-4 m 2'],
+  '4/mmm': ['4/m 2/m 2/m'],
+  '-3': ['-3'],
+  '3m': ['3 1 m', '3 m 1'],
+  '-3m': ['-3 1 2/m', '-3 2/m 1'],
+  '-6': ['-6'],
+  '6/m': ['6/m'],
+  '6mm': ['6 m m'],
+  '-6m2': ['-6 2 m', '-6 m 2'],
+  '6/mmm': ['6/m 2/m 2/m'],
+  'm-3': ['2/m -3'],
+  '-43m': ['-4 3 m'],
+  'm-3m': ['4/m -3 2/m'],
+  "11'": ["1 1'"],
+  "-11'": ["-1 1'"],
+  "21'": ["1 1 2 1'", "1 2 1 1'"],
+  "m1'": ["1 1 m 1'", "1 m 1 1'"],
+  "2/m1'": ["1 1 2/m 1'", "1 2/m 1 1'"],
+  "2221'": ["2 2 2 1'"],
+  "mm21'": ["m m 2 1'", "2 m m 1'", "m 2 m 1'"],
+  "mmm1'": ["2/m 2/m 2/m 1'"],
+  "41'": ["4 1'"],
+  "-41'": ["-4 1'"],
+  "4/m1'": ["4/m 1'"],
+  "4221'": ["4 2 2 1'"],
+  "4mm1'": ["4 m m 1'"],
+  "-42m1'": ["-4 2 m 1'", "-4 m 2 1'"],
+  "4/mmm1'": ["4/m 2/m 2/m 1'"],
+  "31'": ["3 1'"],
+  "-31'": ["-3 1'"],
+  "321'": ["3 1 2 1'", "3 2 1 1'"],
+  "3m1'": ["3 1 m 1'", "3 m 1 1'"],
+  "-3m1'": ["-3 1 2/m 1'", "-3 2/m 1 1'"],
+  "61'": ["6 1'"],
+  "-61'": ["-6 1'"],
+  "6/m1'": ["6/m 1'"],
+  "6221'": ["6 2 2 1'"],
+  "6mm1'": ["6 m m 1'"],
+  "-6m21'": ["-6 2 m 1'", "-6 m 2 1'"],
+  "6/mmm1'": ["6/m 2/m 2/m 1'"],
+  "231'": ["2 3 1'"],
+  "m-31'": ["2/m -3 1'"],
+  "4321'": ["4 3 2 1'"],
+  "-43m1'": ["-4 3 m 1'"],
+  "m-3m1'": ["4/m -3 2/m 1'"],
+  "-1'": ["-1'"],
+  "2'": ["1 1 2'", "1 2' 1"],
+  "m'": ["1 1 m'", "1 m' 1"],
+  "2'/m'": ["1 1 2'/m'", "1 2'/m' 1"],
+  "2/m'": ["1 1 2/m'", "1 2/m' 1"],
+  "2'/m": ["1 1 2'/m", "1 2'/m 1"],
+  "2'2'2": ["2' 2' 2", "2 2' 2'", "2' 2 2'"],
+  "m'm'2": ["m' m' 2", "2 m' m'", "m' 2 m'"],
+  "2'm'm": ["2' m' m", "m 2' m'", "m' m 2'"],
+  "m'm'm'": ["2/m' 2/m' 2/m'"],
+  "mmm'": ["2'/m 2'/m 2/m'", "2/m' 2'/m 2'/m", "2'/m 2/m' 2'/m"],
+  "m'm'm": ["2'/m' 2'/m' 2/m", "2/m 2'/m' 2'/m'", "2'/m' 2/m 2'/m'"],
+  "4'": ["4'"],
+  "-4'": ["-4'"],
+  "4'/m'": ["4'/m'"],
+  "4/m'": ["4/m'"],
+  "4'/m": ["4'/m"],
+  "4'22'": ["4' 2 2'", "4' 2' 2"],
+  "42'2'": ["4 2' 2'"],
+  "4'mm'": ["4' m m'", "4' m' m"],
+  "4m'm'": ["4 m' m'"],
+  "-4'2m'": ["-4' 2 m'", "-4' m' 2"],
+  "-4'm2'": ["-4' m 2'", "-4' 2' m"],
+  "-42'm'": ["-4 2' m'", "-4 m' 2'"],
+  "4/m'm'm'": ["4/m' 2/m' 2/m'"],
+  "4/m'mm": ["4/m' 2'/m 2'/m"],
+  "4'/mmm'": ["4'/m 2/m 2'/m'", "4'/m 2'/m' 2/m"],
+  "4'/m'm'm": ["4'/m' 2/m' 2'/m", "4'/m' 2'/m 2/m'"],
+  "4/mm'm'": ["4/m 2'/m' 2'/m'"],
+  "-3'": ["-3'"],
+  "32'": ["3 1 2'", "3 2' 1"],
+  "3m'": ["3 1 m'", "3 m' 1"],
+  "-3'm'": ["-3' 1 2/m'", "-3' 2/m' 1"],
+  "-3'm": ["-3' 1 2'/m", "-3' 2'/m 1"],
+  "-3m'": ["-3 1 2'/m'", "-3 2'/m' 1"],
+  "6'": ["6'"],
+  "-6'": ["-6'"],
+  "6'/m'": ["6'/m'"],
+  "6/m'": ["6/m'"],
+  "6'/m": ["6'/m"],
+  "6'22'": ["6' 2' 2", "6' 2 2'"],
+  "62'2'": ["6 2' 2'"],
+  "6'mm'": ["6' m' m", "6' m m'"],
+  "6m'm'": ["6 m' m'"],
+  "-6'2m'": ["-6' m' 2", "-6' 2 m'"],
+  "-6'm2'": ["-6' 2' m", "-6' m 2'"],
+  "-6m'2'": ["-6 2' m'", "-6 m' 2'"],
+  "6/m'm'm'": ["6/m' 2/m' 2/m'"],
+  "6/m'mm": ["6/m' 2'/m 2'/m"],
+  "6'/m'mm'": ["6'/m' 2'/m' 2/m", "6'/m' 2/m 2'/m'"],
+  "6'/mm'm": ["6'/m 2'/m 2/m'", "6'/m 2/m' 2'/m"],
+  "6/mm'm'": ["6/m 2'/m' 2'/m'"],
+  "m'-3'": ["2/m' -3'"],
+  "4'32'": ["4' 3 2'"],
+  "-4'3m'": ["-4' 3 m'"],
+  "m'-3'm'": ["4/m' -3' 2/m'"],
+  "m'-3'm": ["4'/m' -3' 2'/m"],
+  "m-3m'": ["4'/m -3 2'/m'"],
 };
 
-/** Snaps each matrix entry to the nearest SNAP_VALUES member (within SNAP_EPSILON), to stop floating-point drift from accumulating across repeated products during closure. */
-export function snapMatrix(a: Matrix3x3): Matrix3x3 {
-  return {
-    m: a.m.map((row) =>
-      row.map((v) => {
-        for (const snap of SNAP_VALUES) {
-          if (Math.abs(v - snap) < SNAP_EPSILON) return snap;
-        }
-        return v;
-      }),
-    ),
-    isAntiUnitary: a.isAntiUnitary,
-  };
-}
-
-export function getFullGroup(generators: Matrix3x3[], groupName = '<unknown>'): Matrix3x3[] {
-  const group = generators.map(snapMatrix);
-  let changed = true;
-  while (changed) {
-    changed = false;
-    const currentSize = group.length;
-    for (let i = 0; i < currentSize; i++) {
-      for (let j = 0; j < currentSize; j++) {
-        const prod = snapMatrix(multiply(group[i], group[j]));
-        if (!group.some((m) => isSameMatrix(m, prod))) {
-          if (group.length >= MAX_GROUP_SIZE) {
-            throw new Error(`Group closure failed to terminate for ${groupName} — check GENERATORS entry`);
-          }
-          group.push(prod);
-          changed = true;
-        }
-      }
-    }
+/** The setting of `symcrys` of an app group key and setting number (1-based), or null for an
+ * unknown key. A setting number the group does not have is its default frame, setting 1, as the
+ * app has always read it. Parsed once per frame. */
+const settingCache = new Map<string, Setting<MagneticPointGroup>>();
+export function itcSetting(groupName: string, setting = 1): Setting<MagneticPointGroup> | null {
+  const texts = ITC_SETTINGS[groupName];
+  if (!texts) return null;
+  const text = texts[setting - 1] ?? texts[0];
+  let parsed = settingCache.get(text);
+  if (!parsed) {
+    parsed = Setting.parse(MagneticPointGroup, text);
+    settingCache.set(text, parsed);
   }
-  return group;
+  return parsed;
 }
 
-const fullGroupCache = new Map<string, Matrix3x3[]>();
-/** Bench/test-only: clear the constructed-group cache so a cold run can be measured. Results unaffected. */
+/** The magnetic point group of an app group key, or null for an unknown key. */
+export function magneticGroup(groupName: string): MagneticPointGroup | null {
+  return itcSetting(groupName)?.key() ?? null;
+}
+
+const groupCache = new Map<string, Matrix3x3[]>();
+/** Bench/test-only: clear the group cache so a cold run can be measured. Results unaffected. */
 export function _clearGroupCache(): void {
-  fullGroupCache.clear();
+  groupCache.clear();
+  settingCache.clear();
 }
-export function getCachedFullGroup(groupName: string, generators: Matrix3x3[]): Matrix3x3[] {
-  let group = fullGroupCache.get(groupName);
-  if (!group) {
-    group = getFullGroup(generators, groupName);
-    fullGroupCache.set(groupName, group);
-  }
+
+/**
+ * The operations of an app group in a setting (1-based; setting 1 is the default frame), as
+ * Cartesian matrices with their time reversal, or null for an unknown key. The same array for the
+ * same frame, so that callers may key their own caches on it.
+ */
+export function getGroup(groupName: string, setting = 1): Matrix3x3[] | null {
+  const itc = itcSetting(groupName, setting);
+  if (!itc) return null;
+  const cacheKey = itc.toString();
+  const cached = groupCache.get(cacheKey);
+  if (cached) return cached;
+  const group = itc.cartesianOperations().map((op) => ({
+    m: op.matrix().map((row) => [...row]),
+    isAntiUnitary: op.timeReversal(),
+  }));
+  groupCache.set(cacheKey, group);
   return group;
 }
 
@@ -757,63 +245,36 @@ export function isSameMatrix(a: Matrix3x3, b: Matrix3x3): boolean {
   return true;
 }
 
+/** Whether the group contains the inversion without time reversal. */
 export function isCentrosymmetric(groupName: string): boolean {
-  const generators = GENERATORS[groupName];
-  if (!generators) return false;
-  const group = getCachedFullGroup(groupName, generators);
-  return group.some((m) => isSameMatrix(m, inversion));
+  return magneticGroup(groupName)?.isCentrosymmetric() ?? false;
 }
 
+/** The family group (the crystal class) of a black-and-white group; null for a white or grey
+ * group and for an unknown key. */
 export function getParentGroup(groupName: string): string | null {
-  if (groupName.endsWith("1'")) return null; // Type II (grey) — no parent distinction
-  if (!groupName.includes("'")) return null; // Type I — no parent
-  const parent = groupName.replace(/'/g, '');
-  return GENERATORS[parent] ? parent : null;
+  const g = magneticGroup(groupName);
+  return g?.kind === 'BlackWhite' ? g.crystalClass().toString() : null;
 }
 
+/** The symbols of the operations of the unitary subgroup of a black-and-white group, in the order
+ * of `getSymmetryOperations`; null for a white or grey group and for an unknown key. */
 export function getHalvingSubgroup(groupName: string): string[] | null {
-  if (!groupName.includes("'") || groupName.endsWith("1'")) return null;
-  const generators = GENERATORS[groupName];
-  if (!generators) return null;
-  const group = getCachedFullGroup(groupName, generators);
-  const unitary = group.filter((m) => !m.isAntiUnitary);
-  return unitary.map(formatMatrixSymbol).sort((a, b) => {
-    const order = ['1', '-1', '2', '3', '4', '6', '-3', '-4', '-6', 'm'];
-    const getBase = (s: string) => s.replace(/_.*$/, '').replace(/[⁺⁻']/g, '');
-    return order.indexOf(getBase(a)) - order.indexOf(getBase(b));
-  });
+  if (magneticGroup(groupName)?.kind !== 'BlackWhite') return null;
+  const group = getGroup(groupName);
+  if (!group) return null;
+  return sortSymbols(group.filter((m) => !m.isAntiUnitary).map(formatMatrixSymbol));
 }
 
 // The SHG-consequence text lives in `propertyFlags.ts`: for the `432` family the ED tensor
 // vanishes identically despite non-centrosymmetry, so the consequence is derived from the computed
 // ED i-type form, which requires `tensorProjection` (a higher layer than this module).
 
+/** An alternate setting of a group: its name in the app's (Birss) convention. Its frame is
+ * `ITC_SETTINGS[group][n]`. */
 export interface SettingDef {
   name: string;
-  rotation: Matrix3x3;
 }
-
-const ORTHO_CYCLIC: Matrix3x3 = {
-  m: [
-    [0, 0, 1],
-    [1, 0, 0],
-    [0, 1, 0],
-  ],
-};
-const ORTHO_REVERSE: Matrix3x3 = {
-  m: [
-    [0, 1, 0],
-    [0, 0, 1],
-    [1, 0, 0],
-  ],
-};
-const MONO_YZ_SWAP: Matrix3x3 = {
-  m: [
-    [-1, 0, 0],
-    [0, 0, 1],
-    [0, 1, 0],
-  ],
-};
 
 export const ALTERNATE_SETTINGS: Record<string, SettingDef[]> = {
   // Phase 1 — Mechanism B (time-reversal-broken equivalence)
@@ -821,131 +282,83 @@ export const ALTERNATE_SETTINGS: Record<string, SettingDef[]> = {
   // each entry's own computed operations (getSymmetryOperations) — see B2.3 derivation
   // in WORKORDER-close-open-items.md; cross-checked for name collisions against the
   // canonical 122-group list (pointGroups.ts).
-  "4'mm'": [{ name: "4'm'm", rotation: getRotationZ(45) }],
-  "4'22'": [{ name: "4'2'2", rotation: getRotationZ(45) }],
-  "4'/m'm'm": [{ name: "4'/m'mm'", rotation: getRotationZ(45) }],
-  "4'/mmm'": [{ name: "4'/mm'm", rotation: getRotationZ(45) }],
-  "6'mm'": [{ name: "6'm'm", rotation: getRotationZ(30) }],
-  "6'22'": [{ name: "6'2'2", rotation: getRotationZ(30) }],
-  "6'/m'mm'": [{ name: "6'/m'm'm", rotation: getRotationZ(30) }],
-  "6'/mm'm": [{ name: "6'/mmm'", rotation: getRotationZ(30) }],
+  "4'mm'": [{ name: "4'm'm" }],
+  "4'22'": [{ name: "4'2'2" }],
+  "4'/m'm'm": [{ name: "4'/m'mm'" }],
+  "4'/mmm'": [{ name: "4'/mm'm" }],
+  "6'mm'": [{ name: "6'm'm" }],
+  "6'22'": [{ name: "6'2'2" }],
+  "6'/m'mm'": [{ name: "6'/m'm'm" }],
+  "6'/mm'm": [{ name: "6'/mmm'" }],
 
   // Phase 2 — Mechanism A (classical setting ambiguity)
-  "-4'2m'": [{ name: "-4'm'2", rotation: getRotationZ(45) }],
-  "-4'm2'": [{ name: "-4'2'm", rotation: getRotationZ(45) }],
-  "-42'm'": [{ name: "-4m'2'", rotation: getRotationZ(45) }],
-  "32'": [{ name: "312'", rotation: getRotationZ(30) }],
-  "3m'": [{ name: "31m'", rotation: getRotationZ(30) }],
+  "-4'2m'": [{ name: "-4'm'2" }],
+  "-4'm2'": [{ name: "-4'2'm" }],
+  "-42'm'": [{ name: "-4m'2'" }],
+  "32'": [{ name: "312'" }],
+  "3m'": [{ name: "31m'" }],
   // -3'm, -3'm', -3m' (trigonal D3d family) — labels derived from each entry's own
   // operations, by the digit-insertion convention of the existing "-3m" -> "-31m"
   // pair: the mirror token's prime status is fixed per entry, only the disambiguating
   // digit changes (e.g. -3'm: mirror stays unprimed at both settings -> -3'1m).
-  "-3'm": [{ name: "-3'1m", rotation: getRotationZ(30) }],
-  "-3'm'": [{ name: "-3'1m'", rotation: getRotationZ(30) }],
-  "-3m'": [{ name: "-31m'", rotation: getRotationZ(30) }],
+  "-3'm": [{ name: "-3'1m" }],
+  "-3'm'": [{ name: "-3'1m'" }],
+  "-3m'": [{ name: "-31m'" }],
   // -6'2m', -6'm2', -6m'2' (hexagonal D3h family) — labels derived the same way,
   // using the slot convention confirmed against the existing "-6m2" -> "-62m" pair
   // (position 2 = the {150°,30°,y} mirror/2-fold family, position 3 = {120°,60°,x}).
-  "-6'2m'": [{ name: "-6'm'2", rotation: getRotationZ(30) }],
-  "-6'm2'": [{ name: "-6'2'm", rotation: getRotationZ(30) }],
-  "-6m'2'": [{ name: "-62'm'", rotation: getRotationZ(30) }],
+  "-6'2m'": [{ name: "-6'm'2" }],
+  "-6'm2'": [{ name: "-6'2'm" }],
+  "-6m'2'": [{ name: "-62'm'" }],
 
   // Phase 2 — Orthorhombic axis orientation (3 settings)
-  "2'2'2": [
-    { name: 'a-unique', rotation: ORTHO_CYCLIC },
-    { name: 'b-unique', rotation: ORTHO_REVERSE },
-  ],
-  "2'm'm": [
-    { name: 'a-unique', rotation: ORTHO_CYCLIC },
-    { name: 'b-unique', rotation: ORTHO_REVERSE },
-  ],
-  "m'm'2": [
-    { name: 'a-unique', rotation: ORTHO_CYCLIC },
-    { name: 'b-unique', rotation: ORTHO_REVERSE },
-  ],
-  "m'm'm": [
-    { name: 'a-unique', rotation: ORTHO_CYCLIC },
-    { name: 'b-unique', rotation: ORTHO_REVERSE },
-  ],
-  "mmm'": [
-    { name: 'a-unique', rotation: ORTHO_CYCLIC },
-    { name: 'b-unique', rotation: ORTHO_REVERSE },
-  ],
+  "2'2'2": [{ name: 'a-unique' }, { name: 'b-unique' }],
+  "2'm'm": [{ name: 'a-unique' }, { name: 'b-unique' }],
+  "m'm'2": [{ name: 'a-unique' }, { name: 'b-unique' }],
+  "m'm'm": [{ name: 'a-unique' }, { name: 'b-unique' }],
+  "mmm'": [{ name: 'a-unique' }, { name: 'b-unique' }],
 
   // Phase 2 — Monoclinic axis choice (z-unique Birss → b-unique ITC)
-  "2'": [{ name: 'Second (b-unique, ITC)', rotation: MONO_YZ_SWAP }],
-  "m'": [{ name: 'Second (b-unique, ITC)', rotation: MONO_YZ_SWAP }],
-  "2'/m": [{ name: 'Second (b-unique, ITC)', rotation: MONO_YZ_SWAP }],
-  "2'/m'": [{ name: 'Second (b-unique, ITC)', rotation: MONO_YZ_SWAP }],
-  "2/m'": [{ name: 'Second (b-unique, ITC)', rotation: MONO_YZ_SWAP }],
+  "2'": [{ name: 'Second (b-unique, ITC)' }],
+  "m'": [{ name: 'Second (b-unique, ITC)' }],
+  "2'/m": [{ name: 'Second (b-unique, ITC)' }],
+  "2'/m'": [{ name: 'Second (b-unique, ITC)' }],
+  "2/m'": [{ name: 'Second (b-unique, ITC)' }],
 
   // --- B1: Type I (colourless) ---
   // Orthorhombic axis orientation (3 settings). 222 and mmm have no entry: all three
   // axes are symmetry-equivalent for them, so the rotated "settings" are byte-identical
   // to the Default and the selector would be spurious.
-  mm2: [
-    { name: 'a-unique', rotation: ORTHO_CYCLIC },
-    { name: 'b-unique', rotation: ORTHO_REVERSE },
-  ],
+  mm2: [{ name: 'a-unique' }, { name: 'b-unique' }],
   // Monoclinic axis choice (z/c-unique Birss → b-unique ITC)
-  '2': [{ name: 'Second (b-unique, ITC)', rotation: MONO_YZ_SWAP }],
-  m: [{ name: 'Second (b-unique, ITC)', rotation: MONO_YZ_SWAP }],
-  '2/m': [{ name: 'Second (b-unique, ITC)', rotation: MONO_YZ_SWAP }],
+  '2': [{ name: 'Second (b-unique, ITC)' }],
+  m: [{ name: 'Second (b-unique, ITC)' }],
+  '2/m': [{ name: 'Second (b-unique, ITC)' }],
   // Mechanism A (classical setting ambiguity)
-  '-42m': [{ name: '-4m2', rotation: getRotationZ(45) }],
-  '32': [{ name: '312', rotation: getRotationZ(30) }],
-  '3m': [{ name: '31m', rotation: getRotationZ(30) }],
-  '-3m': [{ name: '-31m', rotation: getRotationZ(30) }],
-  '-6m2': [{ name: '-62m', rotation: getRotationZ(30) }],
+  '-42m': [{ name: '-4m2' }],
+  '32': [{ name: '312' }],
+  '3m': [{ name: '31m' }],
+  '-3m': [{ name: '-31m' }],
+  '-6m2': [{ name: '-62m' }],
 
   // --- B1: Type II (grey) — same transforms; ε preserved automatically ---
   // 2221' and mmm1' have no entry for the same reason as 222/mmm above.
-  "mm21'": [
-    { name: 'a-unique', rotation: ORTHO_CYCLIC },
-    { name: 'b-unique', rotation: ORTHO_REVERSE },
-  ],
-  "21'": [{ name: 'Second (b-unique, ITC)', rotation: MONO_YZ_SWAP }],
-  "m1'": [{ name: 'Second (b-unique, ITC)', rotation: MONO_YZ_SWAP }],
-  "2/m1'": [{ name: 'Second (b-unique, ITC)', rotation: MONO_YZ_SWAP }],
-  "-42m1'": [{ name: "-4m21'", rotation: getRotationZ(45) }],
-  "321'": [{ name: "3121'", rotation: getRotationZ(30) }],
-  "3m1'": [{ name: "31m1'", rotation: getRotationZ(30) }],
-  "-3m1'": [{ name: "-31m1'", rotation: getRotationZ(30) }],
-  "-6m21'": [{ name: "-62m1'", rotation: getRotationZ(30) }],
+  "mm21'": [{ name: 'a-unique' }, { name: 'b-unique' }],
+  "21'": [{ name: 'Second (b-unique, ITC)' }],
+  "m1'": [{ name: 'Second (b-unique, ITC)' }],
+  "2/m1'": [{ name: 'Second (b-unique, ITC)' }],
+  "-42m1'": [{ name: "-4m21'" }],
+  "321'": [{ name: "3121'" }],
+  "3m1'": [{ name: "31m1'" }],
+  "-3m1'": [{ name: "-31m1'" }],
+  "-6m21'": [{ name: "-62m1'" }],
 };
 
 export function getAlternateSettings(groupName: string): SettingDef[] | null {
   return ALTERNATE_SETTINGS[groupName] ?? null;
 }
 
-export function transpose(a: Matrix3x3): Matrix3x3 {
-  return {
-    m: [
-      [a.m[0][0], a.m[1][0], a.m[2][0]],
-      [a.m[0][1], a.m[1][1], a.m[2][1]],
-      [a.m[0][2], a.m[1][2], a.m[2][2]],
-    ],
-    isAntiUnitary: a.isAntiUnitary,
-  };
-}
-
-export function getTransformedGenerators(groupName: string, setting: number): Matrix3x3[] {
-  const baseGenerators = GENERATORS[groupName];
-  if (!baseGenerators || setting <= 1) return baseGenerators ?? [];
-
-  const settingDefs = ALTERNATE_SETTINGS[groupName];
-  if (!settingDefs || setting > settingDefs.length + 1) return baseGenerators;
-
-  const S = settingDefs[setting - 2].rotation;
-  const S_inv = transpose(S);
-
-  return baseGenerators.map((g) => {
-    const transformed = multiply(multiply(S, g), S_inv);
-    return snapMatrix({ ...transformed, isAntiUnitary: g.isAntiUnitary });
-  });
-}
-
-function formatMatrixSymbol(m: Matrix3x3): string {
+export function formatMatrixSymbol(m: Matrix3x3): string {
   const { m: mat, isAntiUnitary } = m;
   const tr = Math.round(mat[0][0] + mat[1][1] + mat[2][2]);
   const d = Math.round(det(m));
@@ -1103,21 +516,15 @@ function formatMatrixSymbol(m: Matrix3x3): string {
   return `${base}${axis ? '_' + axis : ''}${sign}${prime}`;
 }
 
-export function getSymmetryOperations(groupName: string, setting?: number): string[] {
-  const generators = setting && setting > 1 ? getTransformedGenerators(groupName, setting) : GENERATORS[groupName];
-  if (!generators || generators.length === 0) return [];
-  const cacheKey = setting && setting > 1 ? `${groupName}::setting${setting}` : groupName;
-  const group = getCachedFullGroup(cacheKey, generators);
+const SYMBOL_ORDER = ['1', '-1', '2', '3', '4', '6', '-3', '-4', '-6', 'm'];
 
-  const symbols = group.map(formatMatrixSymbol);
-
-  const order = ['1', '-1', '2', '3', '4', '6', '-3', '-4', '-6', 'm'];
+function sortSymbols(symbols: string[]): string[] {
   return symbols.sort((a, b) => {
     const getBase = (s: string) => s.replace(/_.*$/, '').replace(/[⁺⁻']/g, '');
     const baseA = getBase(a);
     const baseB = getBase(b);
-    const idxA = order.indexOf(baseA);
-    const idxB = order.indexOf(baseB);
+    const idxA = SYMBOL_ORDER.indexOf(baseA);
+    const idxB = SYMBOL_ORDER.indexOf(baseB);
     if (idxA !== idxB) return idxA - idxB;
 
     const getAxis = (s: string) => {
@@ -1143,8 +550,8 @@ export function getSymmetryOperations(groupName: string, setting?: number): stri
   });
 }
 
-export function getGeneratorSymbols(groupName: string, setting?: number): string[] {
-  const generators = setting && setting > 1 ? getTransformedGenerators(groupName, setting) : GENERATORS[groupName];
-  if (!generators || generators.length === 0) return [];
-  return generators.map(formatMatrixSymbol);
+export function getSymmetryOperations(groupName: string, setting?: number): string[] {
+  const group = getGroup(groupName, setting);
+  if (!group) return [];
+  return sortSymbols(group.map(formatMatrixSymbol));
 }

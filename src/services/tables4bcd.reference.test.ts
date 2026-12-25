@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { GENERATORS } from './symmetryGroups';
+import { ITC_SETTINGS } from './symmetryGroups';
 import { computeTensorForm, type TensorParity } from './tensorForms';
 import { POINT_GROUPS } from '../data/pointGroups';
 import {
@@ -35,7 +35,7 @@ describe('Part C -- Tables 4b/4c/4d guard (32 classical groups via Table 4a)', (
   it('Table 4a maps 32 classical groups, all Type I app keys', () => {
     expect(CLASS_ROWS).toHaveLength(32);
     for (const g of CLASSICAL) {
-      expect(GENERATORS[g], `unknown app key ${g}`).toBeDefined();
+      expect(ITC_SETTINGS[g], `unknown app key ${g}`).toBeDefined();
       expect(POINT_GROUPS.find((p) => p.name === g)?.type, g).toBe('I');
     }
   });

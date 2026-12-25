@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { GENERATORS } from './symmetryGroups';
+import { ITC_SETTINGS } from './symmetryGroups';
 import { computeTensorForm, type TensorParity } from './tensorForms';
 import { POINT_GROUPS } from '../data/pointGroups';
 import {
@@ -39,7 +39,7 @@ describe('Part C rank 4 -- Table 4f guard (32 classical groups, lockstep pairing
   it('Table 4a maps 32 classical (Type I) groups; Table 4f has two headers and 21 class rows', () => {
     expect(CLASS_ROWS).toHaveLength(32);
     for (const c of CLASS_ROWS) {
-      expect(GENERATORS[c.group], c.group).toBeDefined();
+      expect(ITC_SETTINGS[c.group], c.group).toBeDefined();
       expect(POINT_GROUPS.find((p) => p.name === c.group)?.type, c.group).toBe('I');
     }
     expect(FF_HEADERS).toHaveLength(2);

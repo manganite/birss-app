@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
-import { GENERATORS } from './symmetryGroups';
+import { ITC_SETTINGS } from './symmetryGroups';
 import { computeTensorForm, type TensorParity } from './tensorForms';
 import { POINT_GROUPS } from '../data/pointGroups';
 import { tableRows } from './testUtils/birssTableParsers';
@@ -184,7 +184,7 @@ describe('Part C rank 3 -- Table 4e guard (32 classical groups via Table 4a)', (
   it('Table 4a maps 32 classical (Type I) groups; Table 4e has 21 class rows', () => {
     expect(CLASS_ROWS).toHaveLength(32);
     for (const c of CLASS_ROWS) {
-      expect(GENERATORS[c.group], c.group).toBeDefined();
+      expect(ITC_SETTINGS[c.group], c.group).toBeDefined();
       expect(POINT_GROUPS.find((p) => p.name === c.group)?.type, c.group).toBe('I');
     }
     expect(Object.keys(FE_BY_LETTER)).toHaveLength(21);

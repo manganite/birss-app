@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 import path from 'path';
 import { computeTensorForm, type TensorSpec } from './tensorForms';
 import { matrixRank, splitRow } from './testUtils/birssTableParsers';
-import { GENERATORS, isCentrosymmetric } from './symmetryGroups';
+import { ITC_SETTINGS, isCentrosymmetric } from './symmetryGroups';
 import { isChiral } from './propertyFlags';
 import { POINT_GROUPS } from '../data/pointGroups';
 
@@ -98,7 +98,7 @@ function parseRows(): Row[] {
     out.push({
       symbol: group,
       key: toKey(group),
-      known: !!GENERATORS[toKey(group)],
+      known: !!ITC_SETTINGS[toKey(group)],
       r1: parseCount(f[4]),
       r3: parseCount(f[5]),
       a2: parseCount(f[7]),
