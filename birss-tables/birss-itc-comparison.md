@@ -104,8 +104,9 @@ orientations, 30° apart about z, in 15 of the 90 groups, and the tensor forms i
 
 ### 3.1 The rule
 
-Birss fixes the Cartesian axes by the symmetry elements: z is the main axis, and y a 2-fold axis or the
-normal of a mirror plane (p. 35; Table 4a, "Orientation of reference axes"). How they lie to the axes of
+Birss fixes the Cartesian axes by the symmetry elements: z is the main axis, and y a 2-fold axis or "a
+normal to a crystal surface" (p. 35), in Table 4a ("Orientation of reference axes") a 2-fold axis or the
+normal of a mirror plane. How they lie to the axes of
 the lattice the book shows by one example, Fig. 1.1b (p. 5, a hexagonal close-packed metal): x is along an
 a axis, antiparallel to **a**<sub>2</sub>. The text to it recommends to relate the coordinate axes to the
 crystallographic axes "in some simple way" (p. 6).
@@ -275,3 +276,4 @@ When using Birss's tensor forms (Tables 4b–4f) with ITC crystallographic data:
   trigonal groups in the same orientation; with x along **a** in both they are 30° apart, as the
   operations printed in ITC Vol. A, Table 3.2.3.2, show. §2.1 lists the second symbol that differs,
   mm'm' for m'm'm. §2.2, §4.4, §4.6 and §5 follow.
+- **2026-12-25**: §3.1 quotes p. 35 as printed; the normal of a mirror plane is from Table 4a.

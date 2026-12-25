@@ -136,7 +136,9 @@ export function ConventionsHelp() {
             <InlineMath math="6'm'm" />; the alternate setting is Birss's <InlineMath math="6'm'm" /> and ITC's{' '}
             <InlineMath math="6'mm'" />. The physics is identical (labels swap; ITC mode opens the group on the setting
             ITC would call by the group's key); this covers the trigonal <InlineMath math="32/3m/\bar{3}m" /> family and
-            the seven affected hexagonal groups.
+            the seven affected hexagonal groups. For the trigonal groups the ITC labels carry the 1 that fixes the
+            orientation: Birss's <InlineMath math="3m" /> and <InlineMath math="31m" /> are <InlineMath math="31m" />{' '}
+            and <InlineMath math="3m1" /> of ITC. The group itself is still called <InlineMath math="3m" />.
           </li>
           <li>
             <strong>Tetragonal Mechanism-A pairs are convention-neutral:</strong> for groups like{' '}

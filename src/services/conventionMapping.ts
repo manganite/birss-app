@@ -1,4 +1,4 @@
-import { ALTERNATE_SETTINGS, magneticGroup } from './symmetryGroups';
+import { ALTERNATE_SETTINGS, itcSetting, magneticGroup } from './symmetryGroups';
 
 /**
  * Birss/ITC symbol-convention mapping. Pure labelling/mapping layer -- see
@@ -25,7 +25,8 @@ function isRotZ30(group: string): boolean {
 
 /**
  * Groups whose displayed HM name swaps between setting 1 and setting 2 under the convention
- * toggle (Sec. 7C naming-conflict class, plus `6'/mm'm` from Sec. 7A -- same swap mechanism,
+ * toggle; a trigonal symbol then also gets the `1` of its orientation in ITC mode (`3m1` for `3m`)
+ * (Sec. 7C naming-conflict class, plus `6'/mm'm` from Sec. 7A -- same swap mechanism,
  * computed 2026-07-04 from the app's operator sets; its only difference from the other 19 is
  * standard-setting placement, not the name logic). Mechanically: every `ALTERNATE_SETTINGS` entry
  * using a 30 deg-about-z rotation (the trigonal/hexagonal secondary-family rotation) -- all 20
@@ -62,18 +63,6 @@ export const MONOCLINIC_GROUPS = new Set<string>([
   "m1'",
   "2/m1'",
 ]);
-
-/**
- * The residual `ALTERNATE_SETTINGS` entries: the tetragonal 45 deg-setting groups (Mechanism A/B).
- * These are NOT Birss<->ITC divergent (Birss's position-2 = y lies inside ITC's secondary
- * direction set for tetragonal, per the session findings), so their setting names are shown
- * as-is, identically in both conventions -- no swap, no axis word, just the setting's own HM name.
- */
-const OTHER_SETTING_GROUPS = new Set<string>(
-  Object.keys(ALTERNATE_SETTINGS).filter(
-    (group) => !NAME_SWAP_GROUPS.has(group) && !ORTHO_AXIS_GROUPS.has(group) && !MONOCLINIC_GROUPS.has(group),
-  ),
-);
 
 /** The sole Sec.-7A exception: the name swaps like any other NAME_SWAP_GROUPS member, but both
  * conventions' tabulated standard is the same physical frame (setting 1), so the standard setting
@@ -156,51 +145,40 @@ export function deriveOrthoFrameHM(group: string): [string, string, string] {
   return [setting1, setting2, setting3];
 }
 
-export interface FrameName {
-  primary: string;
-  synonym?: string;
-}
-
 /**
- * The HM name of the currently selected physical frame under the active convention.
- * - NAME_SWAP_GROUPS: the Birss/ITC names swap between setting 1 and setting 2 -- setting 1's ITC
- *   name is exactly setting 2's Birss name (`ALTERNATE_SETTINGS[group][0].name`), and vice versa.
- * - ORTHO_AXIS_GROUPS: the setting's frame HM string from `ORTHO_FRAME_HM`, convention-independent
- *   (no synonym).
- * - OTHER_SETTING_GROUPS (tetragonal 45 deg pairs): the setting's own HM name (setting 1 = group key,
- *   setting 2 = the alternate setting's name), convention-independent (no synonym).
- * - Every other group (monoclinic, and groups with no alternate settings): the group key at every
- *   setting (no synonym) -- monoclinic's short HM is identical at both settings (Sec. 7B).
+ * The ITC symbol of a frame, by the package. A trigonal symbol keeps the `1` that fixes the orientation
+ * (`321`, `3m'1`, `3121'`): the package leaves it out in the standard setting of a magnetic group, which it
+ * names by the short symbol of the group (`3m'`).
  */
-export function getFrameDisplayName(group: string, setting: number, convention: Convention): FrameName {
-  if (NAME_SWAP_GROUPS.has(group)) {
-    const altSettings = ALTERNATE_SETTINGS[group];
-    const birssName1 = group;
-    const birssName2 = altSettings[0].name;
-    const birssName = setting === 1 ? birssName1 : birssName2;
-    const itcName = setting === 1 ? birssName2 : birssName1;
-    const primary = convention === 'birss' ? birssName : itcName;
-    const synonym = convention === 'birss' ? itcName : birssName;
-    return primary === synonym ? { primary } : { primary, synonym };
-  }
-  if (ORTHO_AXIS_GROUPS.has(group)) {
-    return { primary: ORTHO_FRAME_HM[group][setting - 1] };
-  }
-  if (OTHER_SETTING_GROUPS.has(group)) {
-    const altSettings = ALTERNATE_SETTINGS[group];
-    return { primary: setting === 1 ? group : altSettings[setting - 2].name };
-  }
-  return { primary: group };
+function itcFrameSymbol(group: string, setting: number): string {
+  const itc = itcSetting(group, setting);
+  if (!itc) return group;
+  if (itc.key().crystalSystem() !== 'Trigonal') return itc.symbol();
+  return itc
+    .fullSymbol()
+    .replace(/2'?\/m/, 'm')
+    .replaceAll(' ', '');
 }
 
 /**
- * The setting-independent group-standard display name: the standard setting's frame name. No
- * per-group special-casing -- this yields a divergent name for EXACTLY `6'/mm'm` (`6'/mmm'` in
- * ITC) and `m'm'm` (`mm'm'` in ITC); every other group (incl. all Sec. 7C and all monoclinic
- * groups) returns the same string in both conventions.
+ * The HM symbol of a physical frame, a group in one of its settings, under the convention.
+ * - ITC: the package's symbol of the frame, see `itcFrameSymbol`.
+ * - Birss: the group key at setting 1, the frame of Birss's tables. At an alternate setting its symbol from
+ *   `ORTHO_FRAME_HM` or `ALTERNATE_SETTINGS`; the short symbol of a monoclinic group is the key there too.
+ */
+export function getFrameDisplayName(group: string, setting: number, convention: Convention): string {
+  if (convention === 'itc') return itcFrameSymbol(group, setting);
+  if (ORTHO_AXIS_GROUPS.has(group)) return ORTHO_FRAME_HM[group][setting - 1];
+  if (setting === 1 || MONOCLINIC_GROUPS.has(group)) return group;
+  return ALTERNATE_SETTINGS[group]?.[setting - 2]?.name ?? group;
+}
+
+/**
+ * The name of the group, whatever its setting: the app's key for Birss, for ITC the short symbol of the group.
+ * They differ for EXACTLY `6'/mm'm` (`6'/mmm'` in ITC) and `m'm'm` (`mm'm'` in ITC).
  */
 export function getGroupDisplayName(group: string, convention: Convention): string {
-  return getFrameDisplayName(group, getStandardSetting(group, convention) ?? 1, convention).primary;
+  return convention === 'birss' ? group : (magneticGroup(group)?.toString() ?? group);
 }
 
 const ORTHO_AXIS_WORDS = ['c-unique', 'a-unique', 'b-unique'];
@@ -236,7 +214,7 @@ export function getSettingLabels(group: string, convention: Convention): Setting
     labels.push({
       setting,
       axisWord: axisWords ? axisWords[setting - 1] : null,
-      hm: getFrameDisplayName(group, setting, convention).primary,
+      hm: getFrameDisplayName(group, setting, convention),
     });
   }
   return labels;
