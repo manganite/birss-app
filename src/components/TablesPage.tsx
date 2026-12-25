@@ -21,7 +21,6 @@ import {
   getTable7Chain,
 } from '../data/groupNotation';
 import { getGroupDisplayName } from '../services/conventionMapping';
-import { rref, spanRank } from '../services/linalg';
 import { TENSOR_EFFECTS, getEffect, effectBaseSymbol } from '../data/tensorEffects';
 import type { TensorConfig } from '../types';
 import { TablesEmptyState } from './tables/TablesEmptyState';
@@ -75,24 +74,20 @@ const compSymbol = (idx: number, rank: number, base: string) =>
 /**
  * Per-component display labels (length 3^rank): each is `0`, an independent symbol, or a linear
  * combination of the independent symbols, using `base` as the tensor letter (`T`, `\alpha`, ...).
- * Each basis vector is normalised to its lead component = 1 (that lead names a free parameter);
+ * Each vector of the reduced basis has its lead component = 1 (that lead names a free parameter);
  * a component's label ACCUMULATES its contribution from every basis vector, so genuine sums like the
  * hexagonal Voigt cell c_66 = (c_11 - c_12)/2 render correctly (not just monomial forms).
  */
-function buildLabels(rawBasis: number[][], rank: number, base: string): string[] {
+function buildLabels(basis: number[][], rank: number, base: string): string[] {
   const dim = 3 ** rank;
-  const basis = rref(rawBasis, dim);
-  const terms = basis
-    .map((b) => {
-      let lead = -1;
-      for (let i = 0; i < dim; i++)
-        if (Math.abs(b[i]) > EPS) {
-          lead = i;
-          break;
-        }
-      return lead < 0 ? null : { sym: compSymbol(lead, rank, base), vec: b.map((x) => x / b[lead]) };
-    })
-    .filter((t): t is { sym: string; vec: number[] } => t !== null);
+  const terms = basis.map((vec) => ({
+    sym: compSymbol(
+      vec.findIndex((x) => Math.abs(x) > EPS),
+      rank,
+      base,
+    ),
+    vec,
+  }));
 
   return Array.from({ length: dim }, (_, c) => {
     let s = '';
@@ -182,10 +177,8 @@ export function TablesPage({ selectedGroup, tensorConfig, onNavigate, effectId, 
   // existing display and are offered no toggle.
   const nyeScheme = deriveNyeScheme(form!, spec);
 
-  const nonzero = new Set<number>();
-  for (const b of basis) for (let i = 0; i < dim; i++) if (Math.abs(b[i]) > EPS) nonzero.add(i);
-  const vanishing = dim - nonzero.size;
-  const independentCount = spanRank(basis);
+  const vanishing = dim - form!.partition.memberOf.size;
+  const independentCount = basis.length;
 
   const familyClass = getFamilyClass(selectedGroup.name);
   const classLetter = getClassLetter(selectedGroup.name, aParity, aRank);

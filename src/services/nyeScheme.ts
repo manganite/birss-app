@@ -5,11 +5,10 @@
  * dot diagram draws: the geometry (which compressed matrix layout the spec calls for), and per grid
  * cell one of {zero, class representative, class member with a signed ratio, composite-bound}.
  *
- * This is a VIEW over the Q0 constraint-view partition (`tensorProjection.reducedPartition`), which
- * is the same partition the relation list renders. **No new group theory and no new derivation
- * happens here** -- the invariant subspace arrives already computed in `form.basisResults`, and the
- * partition of it arrives from the shared helper. A disagreement between the dot diagram and the
- * relation list is therefore not expressible.
+ * This is a VIEW over the partition of the form into classes of proportional components
+ * (`form.partition`, from the package), which is the same partition the relation list renders. **No
+ * new group theory and no new derivation happens here.** A disagreement between the dot diagram and
+ * the relation list is therefore not expressible.
  *
  * **i/c-agnosticism.** The renderer never sees the tensor's parity or time parity. Magnetic c-type
  * tensors reach the same class rows through Birss's Table 7; i/c and the magnetic lookup select
@@ -26,7 +25,7 @@
  */
 
 import type { TensorForm, TensorSpec } from './tensorForms';
-import { getIndices, getLabel, reducedPartition, formatCompositeConstraint } from './tensorProjection';
+import { getIndices, getLabel, formatCompositeConstraint } from './tensorProjection';
 
 /** The compressed-matrix layouts a scheme can take. Anything else has no scheme. */
 export type NyeGrid = '3x3' | '3x6' | '6x3' | '6x6';
@@ -160,7 +159,7 @@ export function deriveNyeScheme(form: TensorForm, spec: TensorSpec): NyeScheme |
   const { grid, rows, cols } = geometry;
   const rank = spec.rank;
 
-  const partition = reducedPartition(form.basisResults, rank);
+  const { partition } = form;
 
   const cells: NyeCell[] = [];
   const classes: NyeClass[] = [];

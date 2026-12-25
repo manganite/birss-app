@@ -198,7 +198,7 @@ src/
     tensorCalculator.ts          # Thin barrel re-exporting the public API below
     tolerances.ts                # Shared numeric epsilons (COEFF_EPSILON, ROOT_MATCH_EPSILON, …)
     symmetryGroups.ts            # The groups from the symcrys package (ITC_SETTINGS), matrix algebra, getSymmetryOperations
-    linalg.ts                    # rref/spanRank, 3x3 rotations, and the symbolic TrigMat3 helpers
+    linalg.ts                    # 3x3 rotations and the symbolic TrigMat3 helpers
     tensorProjection.ts          # SHG channel bases from symcrys, SHG polynomials, lab-frame vectors, the Q0 constraint partition
     tensorForms.ts               # computeTensorForm — rank 0-4 x parity x i/c x intrinsic symmetry, the form from symcrys (the Tables engine)
     nyeScheme.ts                 # Dot-diagram view model over the Q0 constraint partition
@@ -270,8 +270,7 @@ What each module is for, and the constraints that are not visible in the graph:
   subgroups, `getSymmetryOperations`, and the re-exported
   `EPSILON`/`AXIS_EPSILON` (kept re-exported so the many existing import sites stay unchanged —
   the definitions moved to `tolerances`).
-- **`linalg.ts`** — `rref`, `spanRank` and the pivot epsilons, the numeric 3×3
-  rotations, and the symbolic `TrigMat3` helpers. The `trigPoly` dependency comes from that last
+- **`linalg.ts`** — the numeric 3×3 rotations and the symbolic `TrigMat3` helpers. The `trigPoly` dependency comes from that last
   group only; the numeric half is independent of it.
 - **`orientationScene.ts`** — the scene model behind the Simulator's sample-orientation widget:
   slab corners, camera-facing faces, the two triads and the anchor corner, already projected into
@@ -280,7 +279,7 @@ What each module is for, and the constraints that are not visible in the graph:
   crystal-axes equation box cannot disagree.
 - **`tensorProjection.ts`** — the SHG core (`calculateTensorBasisResults` and `channelBasis`, the
   ED/MD/EQ forms from the package; `calculateSHGExpressions`, `getLabFrameVectors`), the Q0
-  constraint partition (`reducedPartition`, `formatReducedRelations`,
+  constraint partition (`componentPartition`, from the package's classes of components; `formatReducedRelations`,
   `formatCompositeConstraint`), plus the dependency-free leaf helpers (`getIndices`, `getLabel`,
   `formatCoeff`, `cleanupExpressionSigns`). Those leaves are needed both here and by
   `latexFormatting`; per the "shared utilities live in the lower module" rule they are defined
@@ -288,7 +287,7 @@ What each module is for, and the constraints that are not visible in the graph:
 - **`tensorForms.ts`** — `computeTensorForm`, the form of any rank, parity, time parity and
   intrinsic symmetry from the package (`Setting.tensorForm`), with the app's relation strings,
   plus the form signatures behind the sharing partitions.
-- **`nyeScheme.ts`** — the dot-diagram view model. A view over `reducedPartition`, deliberately
+- **`nyeScheme.ts`** — the dot-diagram view model. A view over the partition of the form, deliberately
   not a second derivation of it, so the diagram and the relation list cannot disagree.
 - **`groupFrame.ts`** — what the operations dialog says of a group that depends on the frame shown: the
   full symbol, the reference axes, and the polar directions (from the package).
