@@ -125,14 +125,19 @@ describe('formatCoeff', () => {
 /**
  * The intrinsic index symmetry of the SHG channels (Q1, 2026-07-29): ED/MD are symmetric in the
  * field pair alone; EQ adds the quadrupole's own leading pair (the `ij_kl` class). In the triclinic
- * group 1 every component allowed by the index symmetry is free, so the counts pin the symmetry:
- * 3 x 6 for the field pair, 6 x 6 for both pairs. A regression here silently changes every
+ * group 1 every component allowed by the index symmetry is free: 3 x 6 for the field pair, 6 x 6 for
+ * both pairs, and the pairs that are equal say which indices the symmetry exchanges. A regression here silently changes every
  * component count, hence the explicit pin.
  */
 describe('channel index symmetry', () => {
   it('rank 3 (ED/MD): the trailing field pair only -- 18 free components in group 1', () => {
     expect(calculateTensorBasisResults('1', 'ED', 'i')!.basisResults).toHaveLength(18);
     expect(calculateTensorBasisResults('1', 'MD', 'i')!.basisResults).toHaveLength(18);
+    for (const tensor of ['ED', 'MD'] as const) {
+      const relations = calculateTensorComponents('1', tensor, 'i').join(' ');
+      expect(relations).toContain('\\chi_{xxy} = \\chi_{xyx}');
+      expect(relations).not.toMatch(/\\chi_\{xyx\} = \\chi_\{yxx\}/);
+    }
   });
 
   it('rank 4 (EQ): the ij and kl pairs, no pair exchange -- 36 free components in group 1', () => {

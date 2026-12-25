@@ -28,61 +28,7 @@ export interface Matrix3x3 {
   isAntiUnitary?: boolean; // Combined with time reversal 1'
 }
 
-export const identity: Matrix3x3 = {
-  m: [
-    [1, 0, 0],
-    [0, 1, 0],
-    [0, 0, 1],
-  ],
-};
-
-export const inversion: Matrix3x3 = {
-  m: [
-    [-1, 0, 0],
-    [0, -1, 0],
-    [0, 0, -1],
-  ],
-};
-
 // Rotation matrices
-export function getRotationZ(angleDeg: number): Matrix3x3 {
-  const rad = (angleDeg * Math.PI) / 180;
-  const c = Math.cos(rad);
-  const s = Math.sin(rad);
-  return {
-    m: [
-      [c, -s, 0],
-      [s, c, 0],
-      [0, 0, 1],
-    ],
-  };
-}
-
-export function getRotationX(angleDeg: number): Matrix3x3 {
-  const rad = (angleDeg * Math.PI) / 180;
-  const c = Math.cos(rad);
-  const s = Math.sin(rad);
-  return {
-    m: [
-      [1, 0, 0],
-      [0, c, -s],
-      [0, s, c],
-    ],
-  };
-}
-
-export function getRotationY(angleDeg: number): Matrix3x3 {
-  const rad = (angleDeg * Math.PI) / 180;
-  const c = Math.cos(rad);
-  const s = Math.sin(rad);
-  return {
-    m: [
-      [c, 0, s],
-      [0, 1, 0],
-      [-s, 0, c],
-    ],
-  };
-}
 
 export function multiply(a: Matrix3x3, b: Matrix3x3): Matrix3x3 {
   const res = [
@@ -110,8 +56,6 @@ export function det(a: Matrix3x3): number {
     a.m[0][2] * (a.m[1][0] * a.m[2][1] - a.m[1][1] * a.m[2][0])
   );
 }
-
-export const timeReversal: Matrix3x3 = { ...identity, isAntiUnitary: true };
 
 /**
  * The settings of each app group key, as the text form of the setting of `symcrys` with the same

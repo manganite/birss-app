@@ -59,7 +59,7 @@ The app **must** carry `m'm'm` (2_z) and **must not** introduce `mm'm'`. This is
 - Full HM is given in the **app (Birss) setting** (monoclinic z∥c ⇒ `112`, not ITC b-unique `121`; D<sub>2h</sub>(C<sub>2h</sub>) ⇒ `2'/m' 2'/m' 2/m`); the ITC form is recorded per-row.
 
 ### Test
-Assert `keys(GENERATORS) ∪ grey-derived` == `symbols(table-3) ∪ symbols(table-6) ∪ (+1' rule)`, as sets, in the chosen variant. Explicitly assert `m'm'm ∈ keys` and `mm'm' ∉ keys`.
+Assert `keys(ITC_SETTINGS)`, the group keys of the app, == `symbols(table-3) ∪ symbols(table-6) ∪ (+1' rule)`, as sets, in the chosen variant. Explicitly assert `m'm'm ∈ keys` and `mm'm' ∉ keys`.
 
 ---
 
@@ -119,15 +119,15 @@ Explicit matrices, verbatim from eq. (2.17). They act on column coordinate vecto
 σ(9) = [[ 0, 1, 0], [ 0, 0, 1], [ 1, 0, 0]]              3-fold about [111]
 ```
 
-σ(7) (proper) and σ(8) (roto-inversion) are **distinct** matrices; swapping them, or marking σ(7) antiunitary, changes the group. The app's `getRotationZ(90)` = `[[0,-1,0],[1,0,0],[0,0,1]]` is `4_z` in the *opposite* sense — an equivalent generator that closes to the same group, so it will **not** match σ(7) by raw-matrix equality (verify by closure — see Test).
+σ(7) (proper) and σ(8) (roto-inversion) are **distinct** matrices; swapping them, or marking σ(7) antiunitary, changes the group. The active rotation by +90° about z, `[[0,-1,0],[1,0,0],[0,0,1]]`, is `4_z` in the *opposite* sense — an equivalent generator that closes to the same group (verify by closure — see Test).
 
 `σ'(N)` = the same matrix σ(N) with the time-reversal (antiunitary) flag set. Table 3's "Generating matrices" column and Table 6's σ(N)/σ'(N) columns give the per-group generator sets.
 
 - **Prefer** implementing generators as the Birss σ matrices verbatim; equivalent generators (e.g. a rotation of opposite sense) are acceptable — the correctness criterion is always **closure to the Table-6 operator column**, never the generator matrix itself.
-- Prefer building alternate settings (out of scope here) via similarity transforms `G' = S·G·S⁻¹` with the antiunitary flag preserved — never by hand-writing rotated generators.
+- The operations of the app come from `symcrys`: `ITC_SETTINGS` names, for each group and setting, the ITC setting with the same Cartesian operations. An alternate setting (out of scope here) is held against the similarity transform `G' = S·G·S⁻¹` of the Default group with the antiunitary flag preserved (`operatorSet.reference.test.ts`).
 
 ### Test
-For each group, assert the app's **closed operator set** (matrices *and* antiunitary flags) equals the Birss **Table-6 operator column** for that row — the authority, independent of generator choice and rotation sense. Do **not** assert raw generator-matrix equality against the `σ(N)` column: the app may use an equivalent generator of opposite handedness (e.g. `getRotationZ(90)` = `4_z` CCW vs Birss `σ(7)` = `4_z` CW) that closes to the same group. As a cross-check, also close the row's `σ(N)`/`σ'(N)` generators: if that closure disagrees with the operator column, one of the two was transcribed incorrectly — resolve against the printed book page before trusting either.
+For each group, assert the app's **closed operator set** (matrices *and* antiunitary flags) equals the Birss **Table-6 operator column** for that row — the authority, independent of generator choice and rotation sense. Do **not** assert raw generator-matrix equality against the `σ(N)` column: an equivalent generator of opposite handedness (`4_z` CCW vs Birss `σ(7)` = `4_z` CW) closes to the same group. As a cross-check, also close the row's `σ(N)`/`σ'(N)` generators: if that closure disagrees with the operator column, one of the two was transcribed incorrectly — resolve against the printed book page before trusting either.
 
 ---
 
@@ -185,7 +185,7 @@ Any Step-5 test must compare against this **particularized** form (ED/MD: symmet
 
 **(f) CANONICAL PRESENTATION (minimal basis, constraint view).** *Added 2026-07-30 (Q0).* Steps (a)–(d) fix the invariant *subspace*; this fixes how the app *presents and parametrizes* it. Two rules, both mandatory:
 
-1. **Bases are minimal.** The projector's own dedup only removes directions that are *proportional* to an existing one, which is not enough: for a fourth-rank tensor on a 3-/6-fold group the in-plane families satisfy a multi-vector dependency (`chain2 + chain4 + chain5 = 3·chain1`), so the spanning set can exceed the true independent-component count. The app therefore reduces every basis to **RREF** wherever it is not already minimal, so `basisResults.length` *is* the independent-component count, and the RREF **pivots name the free parameters** (RREF being unique for a given span, that naming is well-defined). Reduction is skipped when the set is already minimal, so those cells stay bit-identical; a permanent audit asserts `basisResults.length === spanRank(basisResults)` for every cell.
+1. **Bases are minimal.** Removing directions that are *proportional* to an existing one is not enough: for a fourth-rank tensor on a 3-/6-fold group the in-plane families satisfy a multi-vector dependency (`chain2 + chain4 + chain5 = 3·chain1`), so a spanning set can exceed the true independent-component count. Every basis is therefore in **RREF**, as `symcrys` gives it, so `basisResults.length` *is* the independent-component count, and the RREF **pivots name the free parameters** (RREF being unique for a given span, that naming is well-defined). A permanent audit asserts `basisResults.length === spanRank(basisResults)` for every cell.
 2. **Component relations are a consistent constraint set, and per-component expressions are sums over parameters.** A relation list of one chain per basis vector is only honest when each vector's support is a proportionality class. Where several parameters meet in the same components it is not, and chains then overlap and contradict each other. The display is therefore: (i) one chain per **proportionality class** (components whose columns across the reduced basis are proportional); (ii) the residual **composite relations** among class representatives, each on its own line, in **Birss's printed style** — Table 4f writes them as a sum cell, e.g. row **L4**'s `xxxx` cell `yyxx+xyyx+yxyx` giving `χ_xxxx = χ_yyxx + χ_xyyx + χ_yxyx`, alongside its separate `yyyy` cell `xxxx` giving `χ_yyyy = χ_xxxx`. Sums and equalities are never mixed into one chain. Correspondingly, an induced-response component is expressed as a **sum over the parameters it depends on** (`Q_xx = (χ_xxxx + ½χ_xxyy)E_x² + …`), never as a single parameter times a fixed ratio — that shortcut asserts a proportionality the subspace does not have, and the tensor it implies need not even be group-invariant.
 
 Worked reference: `3m`, rank 4, polar, i-type, `none` → 14 independent components, displayed as three pair equalities, `χ_xxxx = χ_yyyy`, eleven z-block chains, and the one composite above.
@@ -215,7 +215,7 @@ For each (group, tensor, i/c): (1) look up the class in Table 7 / 4a; (2) look u
 
 ## Scope & recorded decisions
 - **Canonical group key** = the short Hermann–Mauguin symbol in the app's notation (Step 1). The full HM and magnetic Schoenflies notation for all 122 groups are in [`table-nomenclature.md`](../../birss-tables/table-nomenclature.md).
-- **Alternative axis settings are out of scope here** — this document covers the Default (setting-1) group only. For reference, the orthorhombic setting scheme is: Default = c-unique, `ORTHO_CYCLIC` = a-unique, `ORTHO_REVERSE` = b-unique; 7 groups have three meaningful settings, 5 have none (maximum 3, never 4). Settings are realized via similarity transforms (Step 3), never hand-written generators.
+- **Alternative axis settings are out of scope here** — this document covers the Default (setting-1) group only. For reference, the orthorhombic setting scheme is: Default = c-unique, then a-unique (the cyclic permutation x→y→z→x) and b-unique (the reverse one); 7 groups have three meaningful settings, 5 have none (maximum 3, never 4). Each is the similarity transform of the Default group (Step 3).
 
 ## Changelog
 
@@ -223,3 +223,4 @@ For each (group, tensor, i/c): (1) look up the class in Table 7 / 4a; (2) look u
 - **2026-07-02**: Step 3 — explicit σ(0)–σ(9) matrices added verbatim from Birss eq. (2.17); Contract and Test re-anchored to **closure against the Table-6 operator column** (generator choice and rotation sense are free; raw generator-matrix equality against the σ(N) column is explicitly not a valid test).
 - **2026-07-02**: Step 3 Test — removed an earlier claim that `-4'm2'`'s σ-column disagrees with its own operator column; the disagreement was a transcription error in the *operator* column of `birss-tables/table-6.md` (wrong axis frame), fixed there in pass 5. With that fix, σ-closure and operator column agree for all 90 rows.
 - **2026-07-04**: Cross-referenced the new companion **`BIRSS-ITC-CONVENTION-DIVERGENCES.md`** in the "Central app references" paragraph, for Birss↔ITC symbol/orientation divergences and Table-7 bracket semantics.
+- **2026-12-25**: The operations and tensor forms come from the npm package `symcrys` (#138). Steps 1, 3 and 5(f) and the scope name what holds them against Birss now; the conventions themselves are unchanged.

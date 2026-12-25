@@ -18,19 +18,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   projection. Every operation, tensor form, relation and flag is the same for all 122 groups in every
   setting.
 - The first visit loads about 1.2 MB more (compressed), the WebAssembly module of `symcrys`; after that
-  the app starts from its offline copy as before. It needs Chrome or Edge 96, Firefox 93 or Safari 16.4,
-  or later.
+  the app starts from its offline copy as before. It needs a browser with WebAssembly, and at least
+  Chrome or Edge 111, Firefox 128 or Safari 16.4. While the app loads, and where a browser cannot run it,
+  the page says so.
 
 ### Fixed
 
-- **Data flag, rounding only:** a coefficient of a source term that lies exactly between two roundings
-  is rounded as its exact value. At special angles some coefficients of the EQ channel are exactly
-  ±3/16 or ±5/16; they are now shown as 0.188 and 0.313, where the app showed 0.187 and, in part, 0.312
-  because its value was off in the last binary digit. For example `-3'm` EQ i at φ_X = 30°, φ_Y = 45°,
-  ψ = 60°, `S_Y`: `\chi_{xxzz}` has `-0.188 E_X E_Y`.
-- The operations dialog shows the **parent group** and the halving subgroup of `-1'`, and the parent group
-  of `2'm'm`, `-4'm2'` and `-6'2m'` (`mm2`, `-42m`, `-6m2`); it did not show them before. The operations of
-  a halving subgroup are listed in the order of the operations list.
+- The operations dialog shows the **parent group and the halving subgroup** of `-1'`, `2'm'm`, `-4'm2'` and
+  `-6'2m'`; it did not show them before. The operations of a halving subgroup are listed in the order of the
+  operations list.
+
+### Known
+
+- **The last shown digit of some coefficients of source terms can change, in either direction.** A
+  coefficient that is exactly an odd multiple of 1/16, as at special angles, lies between two values of
+  three decimals: 3/16 = 0.1875 is shown as 0.187 or 0.188, by the last binary digit of the computed
+  value. That digit is another one now. The numbers themselves are the same to 9·10⁻¹⁶.
 
 ## [0.25.1] - 2026-11-21
 

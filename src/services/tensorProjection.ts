@@ -373,7 +373,7 @@ const CHANNEL_SPECS: Record<TensorType, TensorSpec> = {
 const basisCache = new Map<string, number[][] | null>();
 
 /** The minimal (RREF) basis of a channel's allowed tensors for an app group and setting, from the
- * package; null for an unknown key or setting. */
+ * package; null for an unknown key. A setting the group does not have is read as setting 1. */
 export function channelBasis(
   groupName: string,
   tensorType: TensorType,
@@ -396,7 +396,8 @@ export function channelBasis(
 
 /**
  * Computes the independent, symmetrized tensor-component basis vectors for a group.
- * Returns null for an unknown group key or setting (caller decides how to report that).
+ * Returns null for an unknown group key (caller decides how to report that); a setting the group does
+ * not have is read as setting 1.
  */
 export function calculateTensorBasisResults(
   groupName: string,

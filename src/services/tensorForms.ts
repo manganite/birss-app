@@ -104,7 +104,7 @@ const formCache = new Map<string, TensorForm | null>();
 
 /**
  * The symmetry-reduced form of an arbitrary property tensor for a magnetic point group.
- * Returns `null` for an unknown group key or setting.
+ * Returns `null` for an unknown group key; a setting the group does not have is read as setting 1.
  */
 export function computeTensorForm(groupName: string, setting: number, spec: TensorSpec): TensorForm | null {
   const cacheKey = `${groupName}::setting${setting}::${specKey(spec)}`;

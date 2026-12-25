@@ -33,7 +33,7 @@ const computedSet = (pred: (g: string) => boolean) => new Set(ALL.filter(pred));
 // Under full-suite contention the flag computations in this file can exceed vitest's 5 s default
 // per-test timeout (observed as an intermittent full-run flake that passes in ~1 s in isolation)
 // -- the same flake class fixed for the agreement sweep (E29). The flag predicates build the
-// process-wide closed-operator-set caches (propertyFlags.ts -> getCachedFullGroup), so whichever
+// process-wide closed-operator-set caches (propertyFlags.ts, getGroup), so whichever
 // test in this file runs first pays that cost; the explicit timeout therefore applies uniformly
 // to every test here. It changes no assertion, input, or tolerance.
 const REF_TIMEOUT_MS = 30000;

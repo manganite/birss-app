@@ -2,8 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { ALTERNATE_SETTINGS } from './symmetryGroups';
 import { GOLDEN_FIXTURES } from './goldenTensors.fixtures';
 
-// Groups with no table-anchored setting-2 fixture. Their setting-2 operators are correct by
-// construction (similarity transform of the print-verified default); this documents the absence
+// Groups with no table-anchored setting-2 fixture. Their setting-2 operators are held
+// against the similarity transform of the print-verified default (operatorSet.reference.test.ts); this
+// documents the absence
 // of an independent literature check, not a doubt about correctness.
 //
 // Shrunk from 8 to 2 by the ITC Table 1.5.7.1 piezomagnetic MD-c anchor (see
