@@ -44,7 +44,7 @@ export function getIndices(idx: number, rank: number): number[] {
 
 /** Inverse of getIndices: the flat index for a base-3 multi-index (most-significant digit first).
  * Satisfies toFlatIndex(getIndices(i, rank), rank) === i. */
-export function toFlatIndex(indices: number[], rank: number): number {
+export function toFlatIndex(indices: readonly number[], rank: number): number {
   let flat = 0;
   for (let r = 0; r < rank; r++) flat += indices[r] * Math.pow(3, rank - 1 - r);
   return flat;
@@ -208,7 +208,7 @@ export interface CompositeConstraint {
 /** The partition of a tensor form into classes of proportional components, as DATA. See
  * `componentPartition`. */
 export interface ConstraintPartition {
-  /** Class representatives (flat indices), ascending -- also the discovery order. */
+  /** Class representatives (flat indices), ascending. */
   reps: number[];
   /** Every NON-VANISHING component -> its class and ratio. A component absent from this map
    * vanishes identically for this group/spec. */
@@ -216,9 +216,6 @@ export interface ConstraintPartition {
   /** Residual relations among the representatives (empty for a disjoint-support cell). */
   composites: CompositeConstraint[];
 }
-
-/** Flat index of a component given by its indices, most-significant first. */
-const flatIndex = (indices: readonly number[]) => indices.reduce((flat, i) => flat * 3 + i, 0);
 
 /**
  * The partition of a tensor form into classes of proportional components, from the package
@@ -234,11 +231,12 @@ const flatIndex = (indices: readonly number[]) => indices.reduce((flat, i) => fl
  */
 export function componentPartition(form: PackageTensorForm): ConstraintPartition {
   const classes = form.componentClasses();
-  const reps = classes.map((cls) => flatIndex(cls.components()[0]));
+  const flat = (indices: readonly number[]) => toFlatIndex(indices, indices.length);
+  const reps = classes.map((cls) => flat(cls.components()[0]));
   const memberOf = new Map<number, ConstraintMembership>();
   classes.forEach((cls, k) => {
     const factors = cls.factors();
-    cls.components().forEach((indices, n) => memberOf.set(flatIndex(indices), { rep: reps[k], ratio: factors[n] }));
+    cls.components().forEach((indices, n) => memberOf.set(flat(indices), { rep: reps[k], ratio: factors[n] }));
   });
 
   const composites = classes.flatMap((cls, k): CompositeConstraint[] => {
