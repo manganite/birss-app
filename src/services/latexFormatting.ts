@@ -137,8 +137,8 @@ export function calculateTensorComponentsView(
   const result = calculateTensorBasisResults(groupName, tensorType, trType, setting);
   if (!result) return { isNull: true, display: ['Point group not supported.'], relations: [] };
 
-  // Q0: proportionality chains plus any residual composite relation, over the minimal (RREF) basis.
-  const relations = formatReducedRelations(result.basisResults, result.rank);
+  // Q0: proportionality chains plus any residual composite relation.
+  const relations = formatReducedRelations(result.partition, result.rank);
   if (relations.length === 0) return { isNull: true, display: ['All components are zero.'], relations: [] };
   return { isNull: false, display: relations, relations: relations.map(parseRelation) };
 }

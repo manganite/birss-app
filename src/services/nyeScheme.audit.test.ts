@@ -4,8 +4,7 @@ import { enumerateUiSpecs } from '../data/uiTensorSpecs';
 import { getAlternateSettings } from './symmetryGroups';
 import { computeTensorForm, type TensorSpec } from './tensorForms';
 import { deriveNyeScheme, type NyeScheme } from './nyeScheme';
-import { reducedPartition } from './tensorProjection';
-import { spanRank } from './linalg';
+import { spanRank } from './testUtils/rowReduction';
 
 /**
  * Exhaustive coverage contract for the Nye view model (NYE-F, audit finding 3).
@@ -142,7 +141,7 @@ describe('Nye view model — exhaustive sweep over the diagram-capable surface',
       const mismatches: string[] = [];
       for (const c of COMBINATIONS) {
         const form = computeTensorForm(c.group, c.setting, c.spec)!;
-        const partition = reducedPartition(form.basisResults, c.spec.rank);
+        const { partition } = form;
 
         // Every composite the engine derives is present in the scheme...
         if (partition.composites.length !== c.scheme.composites.length) {

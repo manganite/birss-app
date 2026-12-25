@@ -16,12 +16,12 @@
  *      Step 5(f) covers the canonical presentation: minimal bases, constraint-view display.
  */
 
-import { MagneticTensorSpec, TensorSpec } from 'symcrys';
+import { MagneticTensorSpec, TensorSpec, type TensorForm as PackageTensorForm } from 'symcrys';
 import { EPSILON, AXIS_EPSILON, itcSetting } from './symmetryGroups';
 // Shared linear-algebra primitives (Wave-2 E3). rotX/rotY/rotZ/mat3mul are re-exported below so
 // existing importers (orientation.ts, the projection/azimuth tests, symbolicProjection) keep their
 // `from './tensorProjection'` import site unchanged.
-import { rotX, rotY, rotZ, mat3mul, rref, RANK_PIVOT_EPS } from './linalg';
+import { rotX, rotY, rotZ, mat3mul } from './linalg';
 import { COEFF_EPSILON, ROOT_MATCH_EPSILON, SIXTEENTH_EPSILON } from './tolerances';
 
 export { rotX, rotY, rotZ, mat3mul };
@@ -200,12 +200,13 @@ export interface CompositeConstraint {
   lhs: number;
   /** Right-hand side, in ascending representative order. */
   terms: { rep: number; coeff: number }[];
-  /** The representative this relation DETERMINES -- the non-pivot class of the representative-column
-   * RREF. This, not `lhs`, is the class that stops being a free parameter. */
+  /** The representative this relation DETERMINES: the class that is not independent. This, not `lhs`,
+   * is the class that stops being a free parameter. */
   determined: number;
 }
 
-/** The Q0 constraint-view partition of a minimal basis, as DATA. See `reducedPartition`. */
+/** The partition of a tensor form into classes of proportional components, as DATA. See
+ * `componentPartition`. */
 export interface ConstraintPartition {
   /** Class representatives (flat indices), ascending -- also the discovery order. */
   reps: number[];
@@ -216,99 +217,53 @@ export interface ConstraintPartition {
   composites: CompositeConstraint[];
 }
 
+/** Flat index of a component given by its indices, most-significant first. */
+const flatIndex = (indices: readonly number[]) => indices.reduce((flat, i) => flat * 3 + i, 0);
+
 /**
- * The Q0 constraint-view partition of a MINIMAL (RREF-reduced) basis: per component one of
- * {vanishing, class representative, class member with a signed ratio}, plus the residual composite
- * relations among the representatives.
+ * The partition of a tensor form into classes of proportional components, from the package
+ * (`TensorForm.componentClasses`): per component one of {vanishing, class representative, class member
+ * with a signed ratio}, plus the residual composite relations among the representatives.
  *
  * This is the DATA behind `formatReducedRelations`, which is the same partition rendered as display
- * strings. It is extracted so the Nye dot-diagram view (`nyeScheme.ts`) is a view over exactly the
- * partition the relation list shows, rather than a second, independently drifting derivation of it.
- * No group theory happens here -- the invariant subspace arrives already computed in `basis`.
+ * strings, and behind the Nye dot-diagram view (`nyeScheme.ts`), so that the two cannot disagree. The
+ * package gives a composite relation as the class that a sum of independent classes determines; here it
+ * is solved for its lowest-index representative, as Birss prints it.
  *
  * @see docs/references/BIRSS-APP-CONVENTIONS-REFERENCE.md § (f) (canonical presentation)
  */
-export function reducedPartition(basis: number[][], rank: number): ConstraintPartition {
-  const dim = Math.pow(3, rank);
-  const empty: ConstraintPartition = { reps: [], memberOf: new Map(), composites: [] };
-  if (basis.length === 0) return empty;
-
-  // Column c of the reduced basis: the coordinate vector of component c in the pivot parameters.
-  const col = (c: number): number[] => basis.map((row) => row[c]);
-  const isZeroVec = (v: number[]) => v.every((x) => Math.abs(x) <= EPSILON);
-  /** Ratio v/u if the two are proportional (u nonzero), else null. */
-  const ratioOf = (v: number[], u: number[]): number | null => {
-    let ratio: number | null = null;
-    for (let k = 0; k < u.length; k++) {
-      if (Math.abs(u[k]) > EPSILON) {
-        const q = v[k] / u[k];
-        if (ratio === null) ratio = q;
-        else if (Math.abs(q - ratio) > EPSILON) return null;
-      } else if (Math.abs(v[k]) > EPSILON) return null;
-    }
-    return ratio;
-  };
-
-  // (1) proportionality classes, discovered in ascending component order so the representative of
-  // each class is its lowest index and the class order matches the old per-vector order.
-  const reps: number[] = [];
+export function componentPartition(form: PackageTensorForm): ConstraintPartition {
+  const classes = form.componentClasses();
+  const reps = classes.map((cls) => flatIndex(cls.components()[0]));
   const memberOf = new Map<number, ConstraintMembership>();
-  for (let c = 0; c < dim; c++) {
-    const vc = col(c);
-    if (isZeroVec(vc)) continue;
-    let placed = false;
-    for (const r of reps) {
-      const ratio = ratioOf(vc, col(r));
-      if (ratio !== null) {
-        memberOf.set(c, { rep: r, ratio });
-        placed = true;
-        break;
-      }
-    }
-    if (!placed) {
-      reps.push(c);
-      memberOf.set(c, { rep: c, ratio: 1 });
-    }
-  }
+  classes.forEach((cls, k) => {
+    const factors = cls.factors();
+    cls.components().forEach((indices, n) => memberOf.set(flatIndex(indices), { rep: reps[k], ratio: factors[n] }));
+  });
 
-  // (2) residual composite relations: reduce the representative-column matrix; every non-pivot
-  // representative is a combination of the pivot ones, which is a relation the point group forces.
-  const repCols = reps.map(col);
-  const M = basis.map((_, k) => repCols.map((v) => v[k]));
-  const R = rref(M, reps.length);
-  const pivotOf = R.map((row) => row.findIndex((x) => Math.abs(x) > RANK_PIVOT_EPS));
-  const isPivot = new Set(pivotOf.filter((p) => p >= 0));
-
-  const composites: CompositeConstraint[] = [];
-  for (let j = 0; j < reps.length; j++) {
-    if (isPivot.has(j)) continue;
-    // Nullspace vector for free column j: a_j = 1, a_{pivot_k} = -R[k][j]. It states sum_i a_i T_i = 0.
-    const a = new Map<number, number>([[j, 1]]);
-    R.forEach((row, k) => {
-      if (pivotOf[k] < 0 || Math.abs(row[j]) <= RANK_PIVOT_EPS) return;
-      a.set(pivotOf[k], -row[j]);
-    });
-    const involved = [...a.keys()].sort((p, q) => reps[p] - reps[q]);
-    if (involved.length < 2) continue;
-
+  const composites = classes.flatMap((cls, k): CompositeConstraint[] => {
+    if (cls.isIndependent()) return [];
+    // The relation as a sum that vanishes: sum_i a_i T_i = 0.
+    const a = [{ rep: reps[k], coeff: 1 }, ...cls.terms().map(([i, coeff]) => ({ rep: reps[i], coeff: -coeff }))];
+    a.sort((p, q) => p.rep - q.rep);
     // Birss prints these with the SUM CELL's own component on the left and a plain sum on the right
-    // (Table 4f row L4: `xxxx = yyxx+xyyx+yxyx`). Normalizing on the lowest-index involved
-    // representative reproduces that shape, with each partner the canonical member of its class.
-    const [lhs, ...rhs] = involved;
-    const scale = -a.get(lhs)!;
-    composites.push({
-      involved: involved.map((p) => reps[p]),
-      lhs: reps[lhs],
-      terms: rhs.map((p) => ({ rep: reps[p], coeff: a.get(p)! / scale })),
-      determined: reps[j],
-    });
-  }
-
+    // (Table 4f row L4: `xxxx = yyxx+xyyx+yxyx`). Normalizing on the lowest-index representative
+    // reproduces that shape, with each partner the canonical member of its class.
+    const [lhs, ...rhs] = a;
+    return [
+      {
+        involved: a.map(({ rep }) => rep),
+        lhs: lhs.rep,
+        terms: rhs.map(({ rep, coeff }) => ({ rep, coeff: -coeff / lhs.coeff })),
+        determined: reps[k],
+      },
+    ];
+  });
   return { reps, memberOf, composites };
 }
 
 /**
- * The relation set of a MINIMAL (RREF-reduced) basis, as display strings (Q0, 2026-07-30).
+ * The relation set of a tensor form, as display strings (Q0, 2026-07-30).
  *
  * A relation list built one-string-per-basis-vector is only honest when each basis vector's support
  * is a proportionality class, i.e. when no component is touched by two basis vectors. That holds for
@@ -328,14 +283,12 @@ export function reducedPartition(basis: number[][], rank: number): ConstraintPar
  * Vanishing components are not listed (callers report them separately). Rank 0 must be handled by
  * the caller, as for `formatBasisRelation`.
  *
- * The partition itself lives in `reducedPartition`; this function only renders it, so the Nye
+ * The partition itself comes from `componentPartition`; this function only renders it, so the Nye
  * dot-diagram view and this list cannot disagree about what a component is.
  */
-export function formatReducedRelations(basis: number[][], rank: number): string[] {
+export function formatReducedRelations(partition: ConstraintPartition, rank: number): string[] {
   const dim = Math.pow(3, rank);
-  if (basis.length === 0) return [];
-
-  const { reps, memberOf, composites } = reducedPartition(basis, rank);
+  const { reps, memberOf, composites } = partition;
 
   // Each class becomes a synthetic vector fed to the SAME builder the per-vector path used, so the
   // chain strings (ratios, signs, coefficient formatting) are produced by identical code.
@@ -373,46 +326,61 @@ const CHANNEL_SPECS: Record<TensorType, TensorSpec> = {
   EQ: new TensorSpec('Four', 'Polar', 'SymmetricPairs'),
 };
 
-/** Memoized channel bases per frame and channel: the Simulator re-derives the same basis at every
- * angle change. */
-const basisCache = new Map<string, number[][] | null>();
+/** The form of an SHG channel as this module uses it. */
+interface ChannelForm {
+  /** The minimal (RREF) basis of the allowed tensors, one row per free parameter. */
+  basis: number[][];
+  partition: ConstraintPartition;
+}
 
-/** The minimal (RREF) basis of a channel's allowed tensors for an app group and setting, from the
- * package; null for an unknown key. A setting the group does not have is read as setting 1. */
+/** Memoized channel forms per frame and channel: the Simulator re-derives the same form at every
+ * angle change. */
+const channelCache = new Map<string, ChannelForm | null>();
+
+/** The form of a channel for an app group and setting, from the package; null for an unknown key. A
+ * setting the group does not have is read as setting 1. */
+function channelForm(
+  groupName: string,
+  tensorType: TensorType,
+  trType: TensorTimeReversal,
+  setting: number,
+): ChannelForm | null {
+  const cacheKey = `${groupName}::setting${setting}::${tensorType}:${trType}`;
+  const cached = channelCache.get(cacheKey);
+  if (cached !== undefined) return cached;
+  const form = itcSetting(groupName, setting)?.tensorForm(
+    new MagneticTensorSpec(CHANNEL_SPECS[tensorType], trType === 'c' ? 'Odd' : 'Even'),
+  );
+  const channel = form ? { basis: form.basis().map((row) => [...row]), partition: componentPartition(form) } : null;
+  channelCache.set(cacheKey, channel);
+  return channel;
+}
+
+/** The minimal (RREF) basis of a channel's allowed tensors for an app group and setting; null for an
+ * unknown key. */
 export function channelBasis(
   groupName: string,
   tensorType: TensorType,
   trType: TensorTimeReversal,
   setting: number,
 ): number[][] | null {
-  const cacheKey = `${groupName}::setting${setting}::${tensorType}:${trType}`;
-  const cached = basisCache.get(cacheKey);
-  if (cached !== undefined) return cached;
-  const itc = itcSetting(groupName, setting);
-  const basis = itc
-    ? itc
-        .tensorForm(new MagneticTensorSpec(CHANNEL_SPECS[tensorType], trType === 'c' ? 'Odd' : 'Even'))
-        .basis()
-        .map((row) => [...row])
-    : null;
-  basisCache.set(cacheKey, basis);
-  return basis;
+  return channelForm(groupName, tensorType, trType, setting)?.basis ?? null;
 }
 
 /**
- * Computes the independent, symmetrized tensor-component basis vectors for a group.
- * Returns null for an unknown group key (caller decides how to report that); a setting the group does
- * not have is read as setting 1.
+ * The independent, symmetrized tensor-component basis vectors of a channel for a group, and the
+ * partition of its components. Returns null for an unknown group key (caller decides how to report
+ * that); a setting the group does not have is read as setting 1.
  */
 export function calculateTensorBasisResults(
   groupName: string,
   tensorType: TensorType,
   trType: TensorTimeReversal,
   setting: number = 1,
-): { basisResults: number[][]; rank: number } | null {
-  const basisResults = channelBasis(groupName, tensorType, trType, setting);
-  if (!basisResults) return null;
-  return { basisResults, rank: tensorType === 'EQ' ? 4 : 3 };
+): { basisResults: number[][]; partition: ConstraintPartition; rank: number } | null {
+  const form = channelForm(groupName, tensorType, trType, setting);
+  if (!form) return null;
+  return { basisResults: form.basis, partition: form.partition, rank: tensorType === 'EQ' ? 4 : 3 };
 }
 
 export interface SHGExpression {
@@ -623,8 +591,8 @@ export function computeShg<S>(
   const inducedLab: SPoly<S>[] = [];
   const inducedCrystal: SHGExpression[] = [];
 
-  // Parameter attribution over the MINIMAL basis (Q0, 2026-07-30). In RREF each row's pivot column
-  // is a unit vector, so the coordinate of a general invariant tensor T along row m is literally
+  // Parameter attribution over the MINIMAL basis (Q0, 2026-07-30). In RREF each row's pivot is 1
+  // and its column a unit vector, so the coordinate of a general invariant tensor T along row m is literally
   // T[pivot_m]: hence, exactly,
   //     T_ijkl = sum_m basis[m][ijkl] * chi_{pivot_m}
   // and every component is a SUM over the free parameters it actually depends on. The previous code
@@ -636,9 +604,9 @@ export function computeShg<S>(
   // evaluates these polynomials directly -- one amplitude/phase slider per chi key -- the fix also
   // makes its parametrization identifiable and its tensor invariant. The package's basis is in RREF
   // for every cell, so the coordinate form is the attribution everywhere.
-  const pivots = basis.map((row) => {
-    const p = row.findIndex((x) => Math.abs(x) > RANK_PIVOT_EPS);
-    return p < 0 ? null : { label: getLabel(getIndices(p, rank)), value: row[p] };
+  const pivotLabels = basis.map((row) => {
+    const pivot = row.findIndex((x) => Math.abs(x) > EPSILON);
+    return getLabel(getIndices(pivot, rank));
   });
 
   for (let outIdx = 0; outIdx < outputCount; outIdx++) {
@@ -658,10 +626,8 @@ export function computeShg<S>(
         // The free parameters this component genuinely depends on, with their coordinates.
         const terms: { label: string; weight: number }[] = [];
         for (let m = 0; m < basis.length; m++) {
-          const pivot = pivots[m];
-          if (pivot === null) continue;
-          const weight = basis[m][flatIdx] / pivot.value;
-          if (Math.abs(weight) > EPSILON) terms.push({ label: pivot.label, weight });
+          const weight = basis[m][flatIdx];
+          if (Math.abs(weight) > EPSILON) terms.push({ label: pivotLabels[m], weight });
         }
 
         for (const { label, weight } of terms) {

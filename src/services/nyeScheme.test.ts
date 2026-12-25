@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { computeTensorForm, type TensorSpec } from './tensorForms';
 import { deriveNyeScheme, type NyeScheme } from './nyeScheme';
-import { spanRank } from './linalg';
+import { spanRank } from './testUtils/rowReduction';
 
 /**
  * Unit anchors for the Nye dot-diagram view model (`deriveNyeScheme`).

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { computeTensorForm, type TensorSpec, type TensorIntrinsic, type TensorParity } from './tensorForms';
-import { spanRank } from './linalg';
+import { spanRank } from './testUtils/rowReduction';
 import { POINT_GROUPS } from '../data/pointGroups';
 
 /**

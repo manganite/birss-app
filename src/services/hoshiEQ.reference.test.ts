@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { calculateTensorBasisResults } from './tensorProjection';
-import { spanRank, rref, RANK_PIVOT_EPS } from './linalg';
+import { spanRank, rref, RANK_PIVOT_EPS } from './testUtils/rowReduction';
 import {
   HOSHI_GROUPS,
   HOSHI_EQ11_CHAINS,

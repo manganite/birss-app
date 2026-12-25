@@ -1,12 +1,12 @@
 /**
- * Unit tests for the reduced row echelon form and the rank of linalg: hand-derived textbook linear
+ * Unit tests for the reduced row echelon form and the rank: hand-derived textbook linear
  * algebra. Every expected value is computable by inspection and is NOT captured from the functions
  * under test.
  */
 import { describe, it, expect } from 'vitest';
-import { rref, spanRank } from './linalg';
+import { rref, spanRank } from './rowReduction';
 
-describe('rref / spanRank (moved from TablesPage, R1)', () => {
+describe('rref / spanRank', () => {
   it('rref of an identity-like basis is itself', () => {
     // Already reduced: two pivots in columns 0 and 1, nothing to eliminate.
     expect(

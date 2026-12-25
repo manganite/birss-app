@@ -24,7 +24,7 @@ import {
   TensorSpec as PackageTensorSpec,
 } from 'symcrys';
 import { EPSILON, getAlternateSettings, itcSetting } from './symmetryGroups';
-import { formatReducedRelations } from './tensorProjection';
+import { componentPartition, formatReducedRelations, type ConstraintPartition } from './tensorProjection';
 
 export type TensorRank = 0 | 1 | 2 | 3 | 4;
 export type TensorParity = 'polar' | 'axial';
@@ -47,6 +47,8 @@ export interface TensorForm {
    * `basisResults.length` is the true independent-component count. Empty when the tensor vanishes
    * identically. */
   basisResults: number[][];
+  /** The classes of proportional components, which the relations and the dot diagram render. */
+  partition: ConstraintPartition;
   rank: number;
   /** The symbolic relation strings: one proportionality chain per class
    * (`\chi_{xxx} = -\chi_{xyy}`, ...) followed by any residual composite relation
@@ -83,17 +85,15 @@ function packageSpec(spec: TensorSpec): MagneticTensorSpec {
 }
 
 /**
- * Formats a minimal basis into its relation set. The builder is shared with
- * `latexFormatting.calculateTensorComponentsView` via `tensorProjection.formatReducedRelations`
- * (Wave-2 E5; Q0 replaced the per-basis-vector builder with the proportionality-class + composite
- * one), so `{...,jk}` output equals `calculateTensorComponents` by construction.
+ * Formats a form into its relation set. The builder is shared with
+ * `latexFormatting.calculateTensorComponentsView` via `tensorProjection.formatReducedRelations`, so
+ * `{...,jk}` output equals `calculateTensorComponents` by construction.
  */
-function formatFormRelations(basisResults: number[][], rank: number): string[] {
-  if (basisResults.length === 0) return ['Identically zero.'];
+function formatFormRelations(partition: ConstraintPartition, rank: number): string[] {
+  if (partition.reps.length === 0) return ['Identically zero.'];
   // Rank 0 has no index label, so its single surviving scalar is the sentinel `\chi`.
-  if (rank === 0) return basisResults.map(() => '\\chi');
-  const output = formatReducedRelations(basisResults, rank);
-  return output.length > 0 ? output : ['Identically zero.'];
+  if (rank === 0) return ['\\chi'];
+  return formatReducedRelations(partition, rank);
 }
 
 function specKey(spec: TensorSpec): string {
@@ -117,14 +117,14 @@ export function computeTensorForm(groupName: string, setting: number, spec: Tens
     return null;
   }
 
-  const basisResults = itc
-    .tensorForm(packageSpec(spec))
-    .basis()
-    .map((row) => [...row]);
+  const packageForm = itc.tensorForm(packageSpec(spec));
+  const basisResults = packageForm.basis().map((row) => [...row]);
+  const partition = componentPartition(packageForm);
   const form: TensorForm = {
     basisResults,
+    partition,
     rank: spec.rank,
-    relations: formatFormRelations(basisResults, spec.rank),
+    relations: formatFormRelations(partition, spec.rank),
     isZero: basisResults.length === 0,
   };
   formCache.set(cacheKey, form);
