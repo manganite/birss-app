@@ -5,6 +5,7 @@
 > **Authority:** AUTHORITATIVE for Birss/ITC divergence questions. Supersedes the older comparison in `docs/findings/DISCREPANCIES.md`.
 
 **Status:** findings document -- the verified basis for the planned in-app transparency layer.
+**Revision 3 (2026-12-25):** where the relation of the Cartesian axes to the lattice comes from (Sec. 3).
 **Revision 2 (2026-07-04):** updated after the v0.14.1 `6'/mm'm` frame correction (PR #52) and the
 full 58-row Table-7 audit; see `SESSION-FINDINGS-2026-07-04-6pmmpm-and-table7.md` for the evidence
 record. All previously open verification caveats in Sec. 9 are now resolved.
@@ -71,6 +72,18 @@ Two facts about this frame drive everything below:
   gives 120 deg, 240 deg -- still a-axes. Rotating the tertiary y (90 deg) gives 210 deg, 330 deg -- still tertiary.
   So the basal plane carries two inequivalent sets of directions, and any symbol that names "one of
   them" must pick a convention.
+
+**Where "x along a" comes from.** Birss fixes the Cartesian axes by the symmetry elements (z the main
+axis, y a 2-fold axis or the normal of a mirror plane: p. 35 and Table 4a), not by the lattice. How they
+lie to the crystallographic axes the book shows by one example, Fig. 1.1b (p. 5): x is along an a-axis
+there (antiparallel to a2), and the text recommends to relate the two sets of axes "in some simple way"
+(p. 6). The app takes this example as the rule for all trigonal and hexagonal groups; the book has no
+remark to the contrary.
+
+One passage may seem to contradict this. On p. 32 the book gives the cell of Fig. 1.1b, taken as a finite object,
+the symmetry `-6m2`. The mirror planes of that cell have their normals along the a-axes, one of them along
+the x of the figure, while Table 4a refers `-6m2` to `-2//y`. The passage names no axes, and those of the
+figure belong to the crystal, whose class is `6/mmm`: there x and y both are normals of mirror planes.
 
 **Monoclinic:** the app uses the **first setting, z || c** (Birss). The unique 2-fold / mirror axis is
 **c**. ITC's standard is **b-unique** (unique axis b). With z || c the app takes `y || b*`, `x || a`
@@ -359,14 +372,17 @@ D3d(D3) form.
   first-hand-verified Birss book errors.
 - **App convention contract:** `docs/references/BIRSS-APP-CONVENTIONS-REFERENCE.md` and
   `birss-tables/table-nomenclature.md` (the two current, authoritative in-repo references). Note: the
-  older `docs/findings/DISCREPANCIES.md` and `birss-tables/birss-itc-comparison.md` predate the
-  current convention lock-in and contain a superseded "no swap" reading of `-6m2`; they should not be
-  relied on for the trigonal/hexagonal orientation question.
+  older `docs/findings/DISCREPANCIES.md` predates the current convention lock-in and contains a
+  superseded "no swap" reading of `-6m2`; it should not be relied on for the trigonal/hexagonal
+  orientation question. `birss-tables/birss-itc-comparison.md` agrees with this document.
 
 ---
 
 ## Changelog
 
+- **2026-12-25 (Revision 3):** Sec. 3 says where "x along a" comes from (Birss, Fig. 1.1b and p. 6) and how
+  the symmetry `-6m2` of the cell of that figure (p. 32) goes with it. Sec. 10: `birss-itc-comparison.md`
+  no longer has the superseded reading.
 - **2026-07-04 (Revision 2b):** Added a C2v(Cs) footnote in Sec. 7C recording that ITC Table
   1.5.2.3 (`2'm'm`) and Table 1.5.7.1 (`m'2m [2'm'm]`) use different primary settings for this group
   (same tensor form) -- both symbols scan/text-verified; surfaced during the ITC-1.5.7.1
