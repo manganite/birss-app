@@ -58,7 +58,7 @@ and a CI guard, so app results provably match a by-hand Birss derivation.
 
 - The tables: [`table-3`](birss-tables/table-3.md), [`table-4a`](birss-tables/table-4a.md)–[`table-4f`](birss-tables/table-4f.md), [`table-6`](birss-tables/table-6.md), [`table-7`](birss-tables/table-7.md), [`table-nomenclature`](birss-tables/table-nomenclature.md) ([regeneration guide](birss-tables/README.md#regenerating-table-nomenclaturemd) — CI-enforced against `table-6.md`).
 - **[`conventions-reference.md`](birss-tables/conventions-reference.md)** — axes, nomenclature, bracketed settings, z∥c.
-- **[`birss-itc-comparison.md`](birss-tables/birss-itc-comparison.md)** — divergences from the International Tables (S₆/C₃ᵢ, type numbering).
+- **[`birss-itc-comparison.md`](birss-tables/birss-itc-comparison.md)** — how Birss's tables differ from the International Tables: symbols, axes, and the orientations 30° apart.
 - The typeset **[`birss-tables.pdf`](birss-tables/birss-tables.pdf)**.
 
 These are the same tables the app is built on — see [`birss-tables/README.md`](birss-tables/README.md)

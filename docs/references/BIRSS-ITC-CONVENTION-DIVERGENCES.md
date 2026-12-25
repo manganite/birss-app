@@ -73,17 +73,19 @@ Two facts about this frame drive everything below:
   So the basal plane carries two inequivalent sets of directions, and any symbol that names "one of
   them" must pick a convention.
 
-**Where "x along a" comes from.** Birss fixes the Cartesian axes by the symmetry elements (z the main
-axis, y a 2-fold axis or the normal of a mirror plane: p. 35 and Table 4a), not by the lattice. How they
-lie to the crystallographic axes the book shows by one example, Fig. 1.1b (p. 5): x is along an a-axis
-there (antiparallel to a2), and the text recommends to relate the two sets of axes "in some simple way"
-(p. 6). The app takes this example as the rule for all trigonal and hexagonal groups; the book has no
-remark to the contrary.
+**Where "x along a" comes from.** Birss fixes the Cartesian axes by the symmetry elements, not by the
+lattice: z is the main axis, and y a 2-fold axis or "a normal to a crystal surface" (p. 35), in Table 4a a
+2-fold axis or the normal of a mirror plane. How they lie to the crystallographic axes the book shows by one
+example, Fig. 1.1b (p. 5): x is along an a-axis there (antiparallel to a2), and the text recommends to relate
+the two sets of axes "in some simple way" (p. 6). The app takes this example as the rule for all trigonal and
+hexagonal groups; the book states no other relation.
 
-One passage may seem to contradict this. On p. 32 the book gives the cell of Fig. 1.1b, taken as a finite object,
-the symmetry `-6m2`. The mirror planes of that cell have their normals along the a-axes, one of them along
-the x of the figure, while Table 4a refers `-6m2` to `-2//y`. The passage names no axes, and those of the
-figure belong to the crystal, whose class is `6/mmm`: there x and y both are normals of mirror planes.
+One passage may seem to contradict this. On p. 32 the book gives the cell of Fig. 1.1b, taken as a finite
+object, the symmetry `-6m2`. The mirror planes of that cell have their normals along the a-axes, one of them
+along the x of the figure, while Table 4a refers `-6m2` to `-2//y`. But the passage names no axes, and those of
+the figure are drawn for the metal, whose class is `6/mmm`: there x and y both are normals of mirror planes.
+A crystal that has only the symmetry of the cell (p. 34 mentions one with two kinds of atoms) is, with x along
+a, in the second frame of the app, `-62m` (Sec. 6).
 
 **Monoclinic:** the app uses the **first setting, z || c** (Birss). The unique 2-fold / mirror axis is
 **c**. ITC's standard is **b-unique** (unique axis b). With z || c the app takes `y || b*`, `x || a`
