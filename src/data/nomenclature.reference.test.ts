@@ -9,11 +9,12 @@ import { tableRows } from '../services/testUtils/birssTableParsers';
 
 /**
  * Step 1 of BIRSS-APP-CONVENTIONS-REFERENCE.md: the app's key set, per-group `type`,
- * `schoenflies`, full Hermann-Mauguin symbol (in Birss's reading) and Shubnikov symbol must equal birss-tables/table-nomenclature.md (Table A = 90
- * non-grey, Table C = 32 grey), parsed here at test time rather than hand-copied, so
- * the reference doc stays the single source of truth. Anti-circular: expected values
- * come from the doc, never from POINT_GROUPS itself. The last two are symbols of the package in the app's
- * spelling: what is held here is that spelling.
+ * `schoenflies`, full Hermann-Mauguin symbol (in Birss's frame) and Shubnikov symbol must
+ * equal birss-tables/table-nomenclature.md (Table A = 90 non-grey, Table C = 32 grey),
+ * parsed here at test time rather than hand-copied, so the reference doc stays the single
+ * source of truth. Anti-circular: expected values come from the doc, never from
+ * POINT_GROUPS itself. The last two come from the package: what is held here is the app's
+ * spelling and, for the full symbols, the order of the positions.
  */
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

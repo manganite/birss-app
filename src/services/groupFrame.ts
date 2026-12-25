@@ -15,9 +15,10 @@ const HEXAGONAL_POSITIONS = /^(-?[36]\S*) (\S+) (\S+)/;
 
 /**
  * The full Hermann-Mauguin symbol of a group in the standard frame of a convention, its positions
- * separated (`1 2 1`). The package names a frame as ITC do. Birss refers the second position of a trigonal
- * or hexagonal symbol to y and the third to x, where ITC have x, along a, second: the two change places
- * (`birss-tables/birss-itc-comparison.md`, Sec. 3.1).
+ * separated (`1 2 1`). The package names a frame as ITC do. Birss prints short symbols only, so that for
+ * Birss's frames it is the full symbol of ITC with the positions in Birss's order: with x along a, the second
+ * position of a trigonal or hexagonal symbol refers to y and the third to x, where ITC have x second and y
+ * third (`birss-tables/birss-itc-comparison.md`, Sec. 3.1 and 4.4).
  */
 export function getFullSymbol(groupName: string, convention: Convention): string | undefined {
   const symbol = itcSetting(groupName, getDefaultSetting(groupName, convention))?.fullSymbol();
