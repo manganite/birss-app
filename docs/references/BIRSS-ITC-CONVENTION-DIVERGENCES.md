@@ -109,7 +109,7 @@ An HM symbol lists symmetry elements by **crystallographic direction (position)*
 
 ITC states this explicitly. The legend of ITC Vol. D Table 1.5.2.3 reads: *"N(mperp) denotes N mirror
 planes with **normals** perpendicular to the principal symmetry axis"* -- mirrors are named by their
-normal. The full rule is ITC Vol. A, Sec. 2.2.4.
+normal. The full rule is ITC Vol. A, Sec. 2.1.3.4 and Table 2.1.3.1.
 
 Positions in the trigonal/hexagonal system:
 
@@ -259,6 +259,10 @@ not a 6-fold, relates the basal directions.
 | D3d(D3) | `-3'm'` | `-3' 2/m' 1` |
 | D3d(C3v) | `-3'm` | `-3' 2'/m 1` |
 
+In ITC mode the setting buttons and the operations dialog name a setting by the short symbol with the `1`
+that fixes the orientation, for the grey groups too: `321`/`312`, `3m'1`/`31m'`, `3211'`/`3121'`. In lists
+and headings the group keeps its name (`32`, `3m'`, `321'`), since that does not name an orientation.
+
 *(D3d(D3) = `-3'm'` is the canonical Cr2O3 magneto-electric group; its two independent components sit
 on different Cartesian axes than an ITC reader would expect.)*
 
@@ -326,7 +330,7 @@ app's own output.
   extraction and were confirmed at 400 dpi).
 - **ITC Vol. A, Ch. 3.2, Table 3.2.3.2** -- the `-6m2` / `-62m` coordinate triplets that fix the
   physical mirror orientation (`m_x` vs `m_y`).
-- **ITC Vol. A, Sec. 2.2.4** -- the HM symmetry-direction convention (mirror named by its normal).
+- **ITC Vol. A, Sec. 2.1.3.4 and Table 2.1.3.1** -- the HM symmetry-direction convention (mirror named by its normal).
 - **Birss (1966), Table 4a** (`-6m2 = 3//z, -2//y`) and **Table 4e** (rank-3 forms, row R3,
   print-verified) via the in-repo `birss-tables/`.
 
@@ -361,7 +365,7 @@ D3d(D3) form.
   `birss-tables/`).
 - **International Tables for Crystallography, Vol. A (2016), Ch. 3.2** -- Hahn, Klapper, Mueller &
   Aroyo, *Point groups and crystal classes*, pp. 720-776. Table 3.2.3.2 (coordinate triplets, special
-  projections); Sec. 2.2.4 (HM symmetry directions).
+  projections); Sec. 2.1.3.4 (HM symmetry directions; Sec. 2.2.4 in the editions before 2016).
 - **International Tables for Crystallography, Vol. D (2013/2003), Ch. 1.5** -- Borovik-Romanov, Grimmer
   & Kenzelmann, *Magnetic properties*, pp. 106-152. Table 1.5.2.3 (the 90 magnetic point groups),
   Tables 1.5.2.1-1.5.2.4.
@@ -383,7 +387,8 @@ D3d(D3) form.
 ## Changelog
 
 - **2026-12-25 (Revision 3):** Sec. 3 says where "x along a" comes from (Birss, Fig. 1.1b and p. 6) and how
-  the symmetry `-6m2` of the cell of that figure (p. 32) goes with it. Sec. 10: `birss-itc-comparison.md`
+  the symmetry `-6m2` of the cell of that figure (p. 32) goes with it. Sec. 7C: the labels of the trigonal
+  settings in ITC mode. ITC Vol. A cited by the section numbers of the 2016 edition. Sec. 10: `birss-itc-comparison.md`
   no longer has the superseded reading.
 - **2026-07-04 (Revision 2b):** Added a C2v(Cs) footnote in Sec. 7C recording that ITC Table
   1.5.2.3 (`2'm'm`) and Table 1.5.7.1 (`m'2m [2'm'm]`) use different primary settings for this group

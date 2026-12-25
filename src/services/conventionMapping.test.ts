@@ -12,17 +12,37 @@ import {
 import { ALTERNATE_SETTINGS } from './symmetryGroups';
 
 describe('conventionMapping — label behaviour for representative groups', () => {
-  it("'32' (naming-conflict, swap): names swap between settings", () => {
-    expect(getFrameDisplayName('32', 1, 'birss')).toEqual({ primary: '32', synonym: '312' });
-    expect(getFrameDisplayName('32', 1, 'itc')).toEqual({ primary: '312', synonym: '32' });
-    expect(getFrameDisplayName('32', 2, 'birss')).toEqual({ primary: '312', synonym: '32' });
-    expect(getFrameDisplayName('32', 2, 'itc')).toEqual({ primary: '32', synonym: '312' });
+  it("'32' (naming-conflict): ITC names both frames with the 1 that fixes the orientation, the group without", () => {
+    expect(getFrameDisplayName('32', 1, 'birss')).toBe('32');
+    expect(getFrameDisplayName('32', 1, 'itc')).toBe('312');
+    expect(getFrameDisplayName('32', 2, 'birss')).toBe('312');
+    expect(getFrameDisplayName('32', 2, 'itc')).toBe('321');
+    expect(getGroupDisplayName('32', 'itc')).toBe('32');
     expect(getConventionNote('32')).toBe('naming-conflict');
   });
 
+  // Second label: of the eight groups that are not grey the full symbol of ITC Vol. D, Table 1.5.2.3
+  // (BIRSS-ITC-CONVENTION-DIVERGENCES.md, Sec. 7C), with 2/m written m. First label: the same with the second
+  // and the third position exchanged. A grey group has the 1' behind the symbols of its class.
+  it.each([
+    ['32', '312', '321'],
+    ['3m', '31m', '3m1'],
+    ['-3m', '-31m', '-3m1'],
+    ["321'", "3121'", "3211'"],
+    ["3m1'", "31m1'", "3m11'"],
+    ["-3m1'", "-31m1'", "-3m11'"],
+    ["32'", "312'", "32'1"],
+    ["3m'", "31m'", "3m'1"],
+    ["-3'm'", "-3'1m'", "-3'm'1"],
+    ["-3'm", "-3'1m", "-3'm1"],
+    ["-3m'", "-31m'", "-3m'1"],
+  ])('%s: the settings in ITC mode are %s and %s', (group, first, second) => {
+    expect(getSettingLabels(group, 'itc').map(({ hm }) => hm)).toEqual([first, second]);
+  });
+
   it("6'mm' (naming-conflict, swap): names swap, standard setting moves to setting 2 in ITC mode", () => {
-    expect(getFrameDisplayName("6'mm'", 1, 'itc')).toEqual({ primary: "6'm'm", synonym: "6'mm'" });
-    expect(getFrameDisplayName("6'mm'", 2, 'itc')).toEqual({ primary: "6'mm'", synonym: "6'm'm" });
+    expect(getFrameDisplayName("6'mm'", 1, 'itc')).toBe("6'm'm");
+    expect(getFrameDisplayName("6'mm'", 2, 'itc')).toBe("6'mm'");
     expect(getDefaultSetting("6'mm'", 'birss')).toBe(1);
     expect(getDefaultSetting("6'mm'", 'itc')).toBe(2);
     expect(getGroupDisplayName("6'mm'", 'birss')).toBe("6'mm'");
@@ -30,10 +50,10 @@ describe('conventionMapping — label behaviour for representative groups', () =
   });
 
   it('-42m (tetragonal 45° pair): setting-dependent HM name, identical in both conventions, no standard-setting divergence', () => {
-    expect(getFrameDisplayName('-42m', 1, 'birss')).toEqual({ primary: '-42m' });
-    expect(getFrameDisplayName('-42m', 1, 'itc')).toEqual({ primary: '-42m' });
-    expect(getFrameDisplayName('-42m', 2, 'birss')).toEqual({ primary: '-4m2' });
-    expect(getFrameDisplayName('-42m', 2, 'itc')).toEqual({ primary: '-4m2' });
+    expect(getFrameDisplayName('-42m', 1, 'birss')).toBe('-42m');
+    expect(getFrameDisplayName('-42m', 1, 'itc')).toBe('-42m');
+    expect(getFrameDisplayName('-42m', 2, 'birss')).toBe('-4m2');
+    expect(getFrameDisplayName('-42m', 2, 'itc')).toBe('-4m2');
     expect(getDefaultSetting('-42m', 'birss')).toBe(1);
     expect(getDefaultSetting('-42m', 'itc')).toBe(1);
     const itcLabels = getSettingLabels('-42m', 'itc');
@@ -45,8 +65,8 @@ describe('conventionMapping — label behaviour for representative groups', () =
   });
 
   it("'2' (monoclinic): no name change; standard setting moves to setting 2 (b-unique) in ITC mode", () => {
-    expect(getFrameDisplayName('2', 1, 'birss')).toEqual({ primary: '2' });
-    expect(getFrameDisplayName('2', 2, 'itc')).toEqual({ primary: '2' });
+    expect(getFrameDisplayName('2', 1, 'birss')).toBe('2');
+    expect(getFrameDisplayName('2', 2, 'itc')).toBe('2');
     expect(getDefaultSetting('2', 'birss')).toBe(1);
     expect(getDefaultSetting('2', 'itc')).toBe(2);
     const itcLabels = getSettingLabels('2', 'itc');
@@ -58,9 +78,9 @@ describe('conventionMapping — label behaviour for representative groups', () =
   });
 
   it("m'm'm (Sec. 7A, different default frames): frame name diverges by setting; standard setting moves to a-unique (setting 2) in ITC mode", () => {
-    expect(getFrameDisplayName("m'm'm", 1, 'birss')).toEqual({ primary: "m'm'm" });
-    expect(getFrameDisplayName("m'm'm", 2, 'itc')).toEqual({ primary: "mm'm'" });
-    expect(getFrameDisplayName("m'm'm", 3, 'itc')).toEqual({ primary: "m'mm'" });
+    expect(getFrameDisplayName("m'm'm", 1, 'birss')).toBe("m'm'm");
+    expect(getFrameDisplayName("m'm'm", 2, 'itc')).toBe("mm'm'");
+    expect(getFrameDisplayName("m'm'm", 3, 'itc')).toBe("m'mm'");
     const labels = getSettingLabels("m'm'm", 'itc');
     expect(labels).toEqual([
       { setting: 1, axisWord: 'c-unique', hm: "m'm'm" },
@@ -75,9 +95,9 @@ describe('conventionMapping — label behaviour for representative groups', () =
   });
 
   it("6'/mm'm (Sec. 7A, same frame different string): name swaps like naming-conflict, but standard setting stays on setting 1 in ITC mode", () => {
-    expect(getFrameDisplayName("6'/mm'm", 1, 'birss')).toEqual({ primary: "6'/mm'm", synonym: "6'/mmm'" });
-    expect(getFrameDisplayName("6'/mm'm", 1, 'itc')).toEqual({ primary: "6'/mmm'", synonym: "6'/mm'm" });
-    expect(getFrameDisplayName("6'/mm'm", 2, 'itc')).toEqual({ primary: "6'/mm'm", synonym: "6'/mmm'" });
+    expect(getFrameDisplayName("6'/mm'm", 1, 'birss')).toBe("6'/mm'm");
+    expect(getFrameDisplayName("6'/mm'm", 1, 'itc')).toBe("6'/mmm'");
+    expect(getFrameDisplayName("6'/mm'm", 2, 'itc')).toBe("6'/mm'm");
     expect(getDefaultSetting("6'/mm'm", 'birss')).toBe(1);
     expect(getDefaultSetting("6'/mm'm", 'itc')).toBe(1);
     expect(getGroupDisplayName("6'/mm'm", 'birss')).toBe("6'/mm'm");
@@ -92,9 +112,9 @@ describe('conventionMapping — label behaviour for representative groups', () =
   });
 
   it("'1' and 'm-3m'' (no alternate settings at all): no effect", () => {
-    expect(getFrameDisplayName('1', 1, 'birss')).toEqual({ primary: '1' });
-    expect(getFrameDisplayName('1', 1, 'itc')).toEqual({ primary: '1' });
-    expect(getFrameDisplayName("m-3m'", 1, 'itc')).toEqual({ primary: "m-3m'" });
+    expect(getFrameDisplayName('1', 1, 'birss')).toBe('1');
+    expect(getFrameDisplayName('1', 1, 'itc')).toBe('1');
+    expect(getFrameDisplayName("m-3m'", 1, 'itc')).toBe("m-3m'");
     expect(getSettingLabels('1', 'itc')).toEqual([]);
     expect(getSettingLabels("m-3m'", 'itc')).toEqual([]);
     expect(getConventionNote('1')).toBeNull();

@@ -72,21 +72,22 @@ describe('conventionMapping.derivation — classification re-derived from group 
     expect(ORTHO_AXIS_GROUPS.has("m'm'm")).toBe(true);
   });
 
-  it('for every NAME_SWAP_GROUPS member, the ITC label at each setting equals the Birss label of the other setting', () => {
+  it('for every hexagonal NAME_SWAP_GROUPS member, the ITC label at each setting equals the Birss label of the other setting; for a trigonal one at setting 1', () => {
     for (const group of NAME_SWAP_GROUPS) {
-      const altSettings = ALTERNATE_SETTINGS[group];
-      const birssName1 = group;
-      const birssName2 = altSettings[0].name;
+      const birssName2 = ALTERNATE_SETTINGS[group][0].name;
+      expect(getFrameDisplayName(group, 1, 'birss')).toBe(group);
+      expect(getFrameDisplayName(group, 2, 'birss')).toBe(birssName2);
+      expect(getFrameDisplayName(group, 1, 'itc')).toBe(birssName2);
+      // At setting 2 ITC mark the orientation of a trigonal group by a 1 (`conventionMapping.test.ts`).
+      if (crystalSystemOf(group) === 'Hexagonal') expect(getFrameDisplayName(group, 2, 'itc')).toBe(group);
+    }
+  });
 
-      const s1Birss = getFrameDisplayName(group, 1, 'birss');
-      const s1Itc = getFrameDisplayName(group, 1, 'itc');
-      const s2Birss = getFrameDisplayName(group, 2, 'birss');
-      const s2Itc = getFrameDisplayName(group, 2, 'itc');
-
-      expect(s1Birss.primary).toBe(birssName1);
-      expect(s1Itc.primary).toBe(birssName2);
-      expect(s2Birss.primary).toBe(birssName2);
-      expect(s2Itc.primary).toBe(birssName1);
+  it('for every other group with settings the labels are the same in both conventions', () => {
+    const others = Object.keys(ALTERNATE_SETTINGS).filter((group) => !NAME_SWAP_GROUPS.has(group));
+    expect(others.length).toBeGreaterThan(0);
+    for (const group of others) {
+      expect(getSettingLabels(group, 'itc'), group).toEqual(getSettingLabels(group, 'birss'));
     }
   });
 
@@ -95,7 +96,7 @@ describe('conventionMapping.derivation — classification re-derived from group 
       for (const convention of ['birss', 'itc'] as const) {
         const labels = getSettingLabels(group, convention);
         for (const { setting, hm } of labels) {
-          expect(hm).toBe(getFrameDisplayName(group, setting, convention).primary);
+          expect(hm).toBe(getFrameDisplayName(group, setting, convention));
         }
       }
     }
