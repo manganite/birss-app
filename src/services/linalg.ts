@@ -117,8 +117,8 @@ export function symRotZ(): TrigMat3 {
  * scalar multiple of any vector already in `basis` (i.e. it spans a new direction). Two vectors are
  * parallel when their nonzero-support ratios all agree within `eps` and neither has support where
  * the other is zero. Callers pre-screen the all-zero candidate separately. No per-candidate
- * allocation. Shared verbatim by `calculateTensorBasisResults` (number[]) and `computeBasis`
- * (Float64Array) -- hence the `ArrayLike<number>` signature (Wave-2 E4).
+ * allocation. Takes `ArrayLike<number>` so that `number[]` and `Float64Array` both serve (Wave-2
+ * E4). No production caller since the tensor forms come from the symcrys package.
  *
  * NB: extracted from the two original hand-written reducers (Wave-2 E4), which used `ratio === 0`
  * as an "unset" sentinel. That sentinel could not distinguish an as-yet-unset ratio from a

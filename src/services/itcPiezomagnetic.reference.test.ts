@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
-import { GENERATORS, ALTERNATE_SETTINGS } from './symmetryGroups';
+import { ITC_SETTINGS, ALTERNATE_SETTINGS } from './symmetryGroups';
 import { calculateTensorBasisResults, getIndices } from './tensorProjection';
 
 /**
@@ -94,9 +94,9 @@ function extractGroupKeysFromEntry(entry: string): GroupKey[] {
       const primary = bracketMatch[1].trim();
       const altCandidates = bracketMatch[2].split(/[;,]/).map((s) => s.trim());
       const candidates = [primary, ...altCandidates];
-      // Resolve by GENERATORS membership, not bracket position: ITC's own primary-listed form
+      // Resolve by ITC_SETTINGS membership, not bracket position: ITC's own primary-listed form
       // is not always an app key (see Block 5's `m'2m [2'm'm]`, documented in the reference file).
-      const resolved = candidates.filter((c) => GENERATORS[c]);
+      const resolved = candidates.filter((c) => ITC_SETTINGS[c]);
       const pick = resolved.includes(primary) ? primary : resolved[0];
       keys.push({ key: pick ?? primary, uncertain: uncertain || resolved.length === 0 });
     } else {
@@ -283,9 +283,9 @@ describe('itcPiezomagnetic.reference — app MD-c projection matches ITC Table 1
     expect(CERTAIN_ENTRIES.length).toBeGreaterThanOrEqual(70);
   });
 
-  it('every parsed group key resolves against GENERATORS', () => {
+  it('every parsed group key resolves against ITC_SETTINGS', () => {
     for (const e of ALL_ENTRIES) {
-      expect(GENERATORS[e.group], `"${e.group}" (block ${e.block}) not found in GENERATORS`).toBeDefined();
+      expect(ITC_SETTINGS[e.group], `"${e.group}" (block ${e.block}) not found in ITC_SETTINGS`).toBeDefined();
     }
   });
 

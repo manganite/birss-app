@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { calculateTensorComponents, isCentrosymmetric, getSymmetryOperations, formatCoeff } from './tensorCalculator';
-import { intrinsicOrbit } from './tensorProjection';
+import { calculateTensorBasisResults } from './tensorProjection';
 import { POINT_GROUPS } from '../data/pointGroups';
 
 /**
@@ -123,26 +123,20 @@ describe('formatCoeff', () => {
 });
 
 /**
- * The intrinsic-symmetry orbit that both projection sites symmetrize over (Q1, 2026-07-29).
- * Rank 3 (ED/MD) is the field pair alone; rank 4 (EQ) adds the quadrupole's own leading pair,
- * so its orbit is the 4-element `ij_kl` group. A regression here silently changes every
- * component count, hence the explicit permutation-level pin.
+ * The intrinsic index symmetry of the SHG channels (Q1, 2026-07-29): ED/MD are symmetric in the
+ * field pair alone; EQ adds the quadrupole's own leading pair (the `ij_kl` class). In the triclinic
+ * group 1 every component allowed by the index symmetry is free, so the counts pin the symmetry:
+ * 3 x 6 for the field pair, 6 x 6 for both pairs. A regression here silently changes every
+ * component count, hence the explicit pin.
  */
-describe('intrinsicOrbit', () => {
-  it('rank 3 (ED/MD): 2 permutations -- identity + the trailing field-pair swap', () => {
-    expect(intrinsicOrbit(3)).toEqual([
-      [0, 1, 2],
-      [0, 2, 1],
-    ]);
+describe('channel index symmetry', () => {
+  it('rank 3 (ED/MD): the trailing field pair only -- 18 free components in group 1', () => {
+    expect(calculateTensorBasisResults('1', 'ED', 'i')!.basisResults).toHaveLength(18);
+    expect(calculateTensorBasisResults('1', 'MD', 'i')!.basisResults).toHaveLength(18);
   });
 
-  it('rank 4 (EQ): 4 permutations -- identity, ij swap, kl swap, and their product', () => {
-    expect(intrinsicOrbit(4)).toEqual([
-      [0, 1, 2, 3],
-      [1, 0, 2, 3],
-      [0, 1, 3, 2],
-      [1, 0, 3, 2],
-    ]);
+  it('rank 4 (EQ): the ij and kl pairs, no pair exchange -- 36 free components in group 1', () => {
+    expect(calculateTensorBasisResults('1', 'EQ', 'i')!.basisResults).toHaveLength(36);
   });
 });
 

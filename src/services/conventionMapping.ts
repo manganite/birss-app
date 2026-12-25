@@ -1,4 +1,4 @@
-import { ALTERNATE_SETTINGS, EPSILON } from './symmetryGroups';
+import { ALTERNATE_SETTINGS, magneticGroup } from './symmetryGroups';
 
 /**
  * Birss/ITC symbol-convention mapping. Pure labelling/mapping layer -- see
@@ -14,12 +14,13 @@ import { ALTERNATE_SETTINGS, EPSILON } from './symmetryGroups';
 
 export type Convention = 'birss' | 'itc';
 
-const ROT_Z_30_COS = Math.cos(Math.PI / 6);
-
+/** Whether the group's alternate setting is its frame turned by 30 deg about z: the alternate
+ * settings of the trigonal and hexagonal groups, whose secondary directions Birss and ITC place
+ * 30 deg apart. */
 function isRotZ30(group: string): boolean {
-  const defs = ALTERNATE_SETTINGS[group];
-  if (!defs) return false;
-  return Math.abs(defs[0].rotation.m[0][0] - ROT_Z_30_COS) < EPSILON;
+  if (!ALTERNATE_SETTINGS[group]) return false;
+  const system = magneticGroup(group)?.crystalSystem();
+  return system === 'Trigonal' || system === 'Hexagonal';
 }
 
 /**

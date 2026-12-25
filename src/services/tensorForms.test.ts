@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
-import { GENERATORS, ALTERNATE_SETTINGS } from './symmetryGroups';
+import { ITC_SETTINGS, ALTERNATE_SETTINGS } from './symmetryGroups';
 import { computeTensorForm, type TensorSpec } from './tensorForms';
 import { calculateTensorComponents } from './tensorCalculator';
 import { isPolar, isFerromagnetic, isMagnetoelectric, isChiral } from './propertyFlags';
@@ -98,7 +98,7 @@ describe('B.3 internal consistency -- intrinsic-symmetric forms reproduce ED/MD/
     }
   }, 120000);
   it('reproduces ED/MD/EQ in alternate settings too (spot-check dual-setting groups)', () => {
-    const dual = Object.keys(ALTERNATE_SETTINGS).filter((k) => GENERATORS[k]);
+    const dual = Object.keys(ALTERNATE_SETTINGS).filter((k) => ITC_SETTINGS[k]);
     for (const g of dual) {
       for (let s = 1; s <= ALTERNATE_SETTINGS[g].length + 1; s++) {
         const f = computeTensorForm(g, s, { rank: 3, parity: 'polar', timeParity: 'i', intrinsic: 'jk' })!;
@@ -254,9 +254,9 @@ function matchesITC(group: string, block: string): number[] {
 }
 
 describe('B.2 rank-2 axial c-tensor == ITC Table 1.5.8.1 (linear magnetoelectric)', () => {
-  it('maps exactly 58 ME groups to app keys, all present in GENERATORS', () => {
+  it('maps exactly 58 ME groups to app keys, all present in ITC_SETTINGS', () => {
     expect(Object.keys(groupBlock).length).toBe(58);
-    for (const k of Object.keys(groupBlock)) expect(GENERATORS[k], k).toBeDefined();
+    for (const k of Object.keys(groupBlock)) expect(ITC_SETTINGS[k], k).toBeDefined();
   });
 
   it('parses all 11 form blocks F1..F11', () => {

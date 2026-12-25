@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
-import { GENERATORS, getCachedFullGroup } from '../services/symmetryGroups';
+import { getGroup } from '../services/symmetryGroups';
 import { splitRow } from '../services/testUtils/birssTableParsers';
 import { POINT_GROUPS } from './pointGroups';
 import { POLAR_DIRECTIONS, type PolarDirectionRow } from './polarDirections';
@@ -274,7 +274,7 @@ describe('OPS consistency: module polarity == app operators (all 21 classes)', (
   for (const key of Object.keys(POLAR_DIRECTIONS)) {
     it(`${key}: every polar axis is polar and every nonpolar direction is nonpolar (by ops)`, () => {
       const system = POINT_GROUPS.find((g) => g.name === key)!.crystalSystem;
-      const ops = getCachedFullGroup(key, GENERATORS[key]);
+      const ops = getGroup(key)!;
       const mod = POLAR_DIRECTIONS[key];
       const cart = (dir: string) => toCartesian(system, toIndexTriple(dir));
 

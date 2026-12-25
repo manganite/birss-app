@@ -10,7 +10,7 @@
  */
 
 import { type TrigPoly, trigAdd, trigMul, trigScale, trigIsZero, trigSimplify, TRIG_ZERO, TRIG_ONE } from './trigPoly';
-import { type SHGOptions, type SHGExpression, type Scalar, computeShg } from './tensorProjection';
+import { type SHGOptions, type SHGExpression, type Scalar, channelBasis, computeShg } from './tensorProjection';
 import {
   rotX,
   rotY,
@@ -23,7 +23,6 @@ import {
   numToTrigMat3,
   type TrigMat3,
 } from './linalg';
-import { GENERATORS, getCachedFullGroup, getTransformedGenerators } from './symmetryGroups';
 
 export type SymPoly = Map<string, Map<string, TrigPoly>>;
 
@@ -57,16 +56,13 @@ const trigPolyScalar: Scalar<TrigPoly> = {
 export function calculateSymbolicSHGExpressions(options: SHGOptions): SymbolicSHGResult {
   const { groupName, tensorType, trType, thetaX = 0, thetaY = 0, psi0 = 0, setting = 1 } = options;
 
-  const generators = setting > 1 ? getTransformedGenerators(groupName, setting) : GENERATORS[groupName];
-  if (!generators || generators.length === 0) return { induced: [], source: [] };
-
-  const cacheKey = setting > 1 ? `${groupName}::setting${setting}` : groupName;
-  const group = getCachedFullGroup(cacheKey, generators);
+  const basis = channelBasis(groupName, tensorType, trType, setting);
+  if (!basis) return { induced: [], source: [] };
 
   // R_sym keeps phi symbolic (only the preset thetaX/thetaY/psi0 is substituted).
   const R_sym = buildSymbolicR(thetaX, thetaY, psi0);
 
-  const { inducedCrystal, source } = computeShg(trigPolyScalar, group, tensorType, trType, R_sym);
+  const { inducedCrystal, source } = computeShg(trigPolyScalar, basis, tensorType, trType, R_sym);
 
   // Symbolic-only post-stage: cos^2+sin^2 simplification of every source coefficient. This is the
   // stage the applyPythagorean/E1 bug lived in; it is deliberately kept OUT of the shared core so it

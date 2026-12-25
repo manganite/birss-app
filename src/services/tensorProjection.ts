@@ -1,35 +1,27 @@
 /**
  * tensorProjection.ts
  *
- * Numeric core: projects ED/MD/EQ tensors onto a magnetic point group's symmetry
- * operations (transform + average + basis reduction), and computes SHG source-term
- * polynomials and lab-frame basis vectors. Also hosts a handful of small,
+ * Numeric core: reads the ED/MD/EQ tensor forms of a magnetic point group from the `symcrys`
+ * package, and computes SHG source-term polynomials and lab-frame basis vectors. Also hosts a handful of small,
  * dependency-free label/formatting helpers (getIndices, getLabel, formatCoeff,
  * cleanupExpressionSigns) shared by both this module and latexFormatting.ts.
  *
- * Bases are MINIMAL: the seed projection's proportionality dedup is followed by an RREF reduction
- * wherever it is not already minimal, so free parameters are pivot-named and every consumer (the
- * relation display and the rawPoly parameter attribution) sees an identifiable parametrization (Q0).
+ * Bases are MINIMAL: the package gives the allowed tensors in reduced row echelon form, so free
+ * parameters are pivot-named and every consumer (the relation display and the rawPoly parameter
+ * attribution) sees an identifiable parametrization (Q0).
  *
  * @see docs/references/BIRSS-APP-CONVENTIONS-REFERENCE.md, Step 5 -- tensor forms and
  *      particularization. ED/MD are symmetric in the last two, field, indices; EQ is additionally
- *      symmetric in the leading, quadrupole, pair -- the `ij_kl` class, see `intrinsicOrbit`.
+ *      symmetric in the leading, quadrupole, pair -- the `ij_kl` class, see `CHANNEL_SPECS`.
  *      Step 5(f) covers the canonical presentation: minimal bases, constraint-view display.
  */
 
-import {
-  type Matrix3x3,
-  EPSILON,
-  AXIS_EPSILON,
-  GENERATORS,
-  getCachedFullGroup,
-  det,
-  getTransformedGenerators,
-} from './symmetryGroups';
+import { MagneticTensorSpec, TensorSpec } from 'symcrys';
+import { EPSILON, AXIS_EPSILON, itcSetting } from './symmetryGroups';
 // Shared linear-algebra primitives (Wave-2 E3). rotX/rotY/rotZ/mat3mul are re-exported below so
 // existing importers (orientation.ts, the projection/azimuth tests, symbolicProjection) keep their
 // `from './tensorProjection'` import site unchanged.
-import { rotX, rotY, rotZ, mat3mul, isIndependentOf, rref, spanRank, RANK_PIVOT_EPS } from './linalg';
+import { rotX, rotY, rotZ, mat3mul, rref, RANK_PIVOT_EPS } from './linalg';
 import { COEFF_EPSILON, ROOT_MATCH_EPSILON } from './tolerances';
 
 export { rotX, rotY, rotZ, mat3mul };
@@ -365,180 +357,46 @@ export function formatCompositeConstraint(comp: CompositeConstraint, rank: numbe
   return `${getLabel(getIndices(comp.lhs, rank))} = ${terms.join(' ')}`;
 }
 
-export function transformTensor(
-  tensor: number[],
-  g: Matrix3x3,
-  rank: number,
-  isAxial: boolean,
-  isTimeOdd: boolean,
-): number[] {
-  const dim = tensor.length;
-  const result = new Array(dim).fill(0);
-  const detG = det(g);
-
-  let trFactor = 1;
-  if (isTimeOdd && g.isAntiUnitary) {
-    trFactor = -1;
-  }
-
-  const factor = (isAxial ? detG : 1) * trFactor;
-
-  for (let idx = 0; idx < dim; idx++) {
-    const indices = getIndices(idx, rank);
-    for (let jdx = 0; jdx < dim; jdx++) {
-      if (Math.abs(tensor[jdx]) < EPSILON) continue;
-      const jIndices = getIndices(jdx, rank);
-      let rProd = factor;
-      for (let r = 0; r < rank; r++) {
-        rProd *= g.m[indices[r]][jIndices[r]];
-      }
-      result[idx] += rProd * tensor[jdx];
-    }
-  }
-  return result;
-}
-
-export function averageTensor(
-  tensor: number[],
-  group: Matrix3x3[],
-  rank: number,
-  isAxial: boolean,
-  isTimeOdd: boolean,
-): number[] {
-  const dim = tensor.length;
-  const sum = new Array(dim).fill(0);
-
-  for (const g of group) {
-    const transformed = transformTensor(tensor, g, rank, isAxial, isTimeOdd);
-    for (let i = 0; i < dim; i++) {
-      sum[i] += transformed[i];
-    }
-  }
-
-  return sum.map((v) => v / group.length);
-}
-
 /**
- * The intrinsic index symmetry of the SHG channels, as position-permutation orbits (`p[k]` names
- * the source position feeding output position `k`, the same convention as `tensorForms`).
- *
- * - **rank 3** (ED/MD, `chi_ijk E_j E_k`): identity + swap(1,2) -- the two identical driving fields.
- * - **rank 4** (EQ, `Q_ij = chi_ijkl E_k E_l`): identity, swap(0,1), swap(2,3) and their product --
- *   the `ij_kl` class. The trailing pair is the field pair as at rank 3; the LEADING pair carries
- *   the quadrupole's own symmetry `Q_ij = Q_ji` (Pershan 1963; Hoshi 1995 eq. 10), which is
- *   frequency-independent and is what separates the EQ channel from the MD one. Q1, 2026-07-29.
- *
- * Ranks other than 3/4 do not occur on these paths; they degrade to the identity orbit.
+ * The package's specification of each SHG channel: ED and MD are symmetric in the last two (field)
+ * indices; EQ is additionally symmetric in the leading (quadrupole) pair -- the `ij_kl` class
+ * (`Q_ij = Q_ji`, Pershan 1963; Hoshi 1995 eq. 10; Q1, 2026-07-29). MD is axial.
  */
-export function intrinsicOrbit(rank: number): number[][] {
-  const id = Array.from({ length: rank }, (_, k) => k);
-  const swap = (a: number, b: number): number[] => {
-    const p = [...id];
-    p[a] = b;
-    p[b] = a;
-    return p;
-  };
-  if (rank === 3) return [id, swap(1, 2)];
-  if (rank === 4) return [id, swap(0, 1), swap(2, 3), [1, 0, 3, 2]];
-  return [id];
-}
+const CHANNEL_SPECS: Record<TensorType, TensorSpec> = {
+  ED: new TensorSpec('Three', 'Polar', 'SymmetricLastPair'),
+  MD: new TensorSpec('Three', 'Axial', 'SymmetricLastPair'),
+  EQ: new TensorSpec('Four', 'Polar', 'SymmetricPairs'),
+};
 
-/** The distinct flat indices reachable from `idx` under `perms` (which is already a closed orbit). */
-function intrinsicOrbitOf(idx: number, rank: number, perms: number[][]): number[] {
-  const indices = getIndices(idx, rank);
-  const seen = new Set<number>();
-  for (const p of perms) {
-    let out = 0;
-    for (let k = 0; k < rank; k++) out += indices[p[k]] * Math.pow(3, rank - 1 - k);
-    seen.add(out);
-  }
-  return [...seen];
-}
+/** Memoized channel bases per frame and channel: the Simulator re-derives the same basis at every
+ * angle change. */
+const basisCache = new Map<string, number[][] | null>();
 
-/** The intrinsic-symmetric unit seed for component `idx`: 1 at every member of its intrinsic orbit
- * (the field pair at rank 3; the field pair and the quadrupole pair at rank 4). */
-function seedVector(idx: number, rank: number, perms: number[][]): number[] {
-  const seed = new Array(Math.pow(3, rank)).fill(0);
-  for (const s of intrinsicOrbitOf(idx, rank, perms)) seed[s] = 1;
-  return seed;
-}
-
-/** Memoized `tensorBasisFor` results, keyed by the cached full-group array identity (stable per
- * group/setting via `getCachedFullGroup`) and then by the spec. Same pattern as `tensorForms`'
- * `flatOpCache`. The basis depends only on (group, rank, isAxial, isTimeOdd) and is never mutated by
- * callers, so this is a pure memo. It matters because Q0 made `computeShg` need the basis IN ADDITION
- * to its per-seed projections on the uncoupled path: without the memo a repeated rank-4 SHG
- * evaluation (every Simulator angle change re-derives the same group's basis) cost ~1.5-2x its
- * pre-Q0 time. */
-const basisCache = new WeakMap<Matrix3x3[], Map<string, { basis: number[][]; reduced: boolean }>>();
-
-function tensorBasisFor(
-  group: Matrix3x3[],
-  rank: number,
-  isAxial: boolean,
-  isTimeOdd: boolean,
-): { basis: number[][]; reduced: boolean } {
-  let perGroup = basisCache.get(group);
-  if (!perGroup) {
-    perGroup = new Map();
-    basisCache.set(group, perGroup);
-  }
-  const cacheKey = `${rank}:${isAxial}:${isTimeOdd}`;
-  const cached = perGroup.get(cacheKey);
-  if (cached) return cached;
-  const computed = computeTensorBasis(group, rank, isAxial, isTimeOdd);
-  perGroup.set(cacheKey, computed);
-  return computed;
-}
-
-/**
- * The symmetry-averaged basis of the invariant subspace, as a MINIMAL (RREF) basis.
- *
- * The seed projection alone returns a spanning set deduped only by proportionality
- * (`isIndependentOf`), which for the coupled rank-4 blocks of the 3-/6-fold groups is non-minimal:
- * several seeds land on distinct-but-dependent directions (census: 478 of 12200 cells, all rank 4,
- * excess +1 or +2). The span was always right, but a non-minimal family list makes the relation
- * display self-contradictory and the parameter attribution ill-defined, so the reduction happens
- * HERE -- before any consumer -- and every consumer sees pivot-named free parameters. RREF is unique
- * for a given span, so the pivots (and hence the parameter names) are well-defined; for the
- * disjoint-support cells that are already minimal it is a no-op up to normalization, verified across
- * all 5935 non-redundant non-zero cells. See docs/findings (Q0, 2026-07-30).
- */
-function computeTensorBasis(
-  group: Matrix3x3[],
-  rank: number,
-  isAxial: boolean,
-  isTimeOdd: boolean,
-): { basis: number[][]; reduced: boolean } {
-  const dim = Math.pow(3, rank);
-  const perms = intrinsicOrbit(rank);
-  const spanning: number[][] = [];
-  for (let i = 0; i < dim; i++) {
-    const orbit = intrinsicOrbitOf(i, rank, perms);
-    if (i !== Math.min(...orbit)) continue; // process each intrinsic orbit once, from its minimum
-
-    const averaged = averageTensor(seedVector(i, rank, perms), group, rank, isAxial, isTimeOdd);
-
-    const nonZero = averaged.some((v) => Math.abs(v) >= EPSILON);
-    if (nonZero && isIndependentOf(averaged, spanning, dim, EPSILON)) {
-      spanning.push(averaged);
-    }
-  }
-  // Reduce ONLY when the spanning set is actually non-minimal, and report which happened. The guard
-  // is a MINIMALITY test (`spanning.length === spanRank(spanning)`) -- there is deliberately no
-  // `rank === 4` check; the tensor rank is merely where non-minimality happens to occur. Reason:
-  // RREF's extra eliminations perturb the last bits, and on the irrational trigonal/hexagonal
-  // entries that is enough to tip a display rounding boundary (5/16 printing as 0.313 vs 0.312).
-  // Skipping the reduction where it is not needed keeps every already-minimal cell -- all of
-  // rank <= 3, and the whole census complement at rank 4 -- BIT-identical, while the coupled blocks
-  // still get a canonical, uniquely-pivoted basis.
-  if (spanning.length === spanRank(spanning)) return { basis: spanning, reduced: false };
-  return { basis: rref(spanning, dim), reduced: true };
+/** The minimal (RREF) basis of a channel's allowed tensors for an app group and setting, from the
+ * package; null for an unknown key or setting. */
+export function channelBasis(
+  groupName: string,
+  tensorType: TensorType,
+  trType: TensorTimeReversal,
+  setting: number,
+): number[][] | null {
+  const cacheKey = `${groupName}::setting${setting}::${tensorType}:${trType}`;
+  const cached = basisCache.get(cacheKey);
+  if (cached !== undefined) return cached;
+  const itc = itcSetting(groupName, setting);
+  const basis = itc
+    ? itc
+        .tensorForm(new MagneticTensorSpec(CHANNEL_SPECS[tensorType], trType === 'c' ? 'Odd' : 'Even'))
+        .basis()
+        .map((row) => [...row])
+    : null;
+  basisCache.set(cacheKey, basis);
+  return basis;
 }
 
 /**
  * Computes the independent, symmetrized tensor-component basis vectors for a group.
- * Returns null if the group is not in GENERATORS (caller decides how to report that).
+ * Returns null for an unknown group key or setting (caller decides how to report that).
  */
 export function calculateTensorBasisResults(
   groupName: string,
@@ -546,14 +404,9 @@ export function calculateTensorBasisResults(
   trType: TensorTimeReversal,
   setting: number = 1,
 ): { basisResults: number[][]; rank: number } | null {
-  const generators = setting > 1 ? getTransformedGenerators(groupName, setting) : GENERATORS[groupName];
-  if (!generators || generators.length === 0) return null;
-
-  const cacheKey = setting > 1 ? `${groupName}::setting${setting}` : groupName;
-  const group = getCachedFullGroup(cacheKey, generators);
-  const rank = tensorType === 'EQ' ? 4 : 3;
-
-  return { basisResults: tensorBasisFor(group, rank, tensorType === 'MD', trType === 'c').basis, rank };
+  const basisResults = channelBasis(groupName, tensorType, trType, setting);
+  if (!basisResults) return null;
+  return { basisResults, rank: tensorType === 'EQ' ? 4 : 3 };
 }
 
 export interface SHGExpression {
@@ -589,7 +442,7 @@ export interface SHGOptions {
 // (symbolicProjection.ts) are now thin wrappers around computeShg.
 //
 // Homed in tensorProjection rather than a separate shgCore.ts (the WO's suggestion): the core needs
-// this module's numeric primitives (averageTensor, getIndices/getLabel/toFlatIndex, formatCoeff,
+// this module's numeric primitives (getIndices/getLabel/toFlatIndex, formatCoeff,
 // FIELD_LABELS_CRYSTAL), so a separate file would force an shgCore<->tensorProjection import cycle.
 // See the E8 divergence report in the PR.
 // ===========================================================================================
@@ -735,8 +588,8 @@ const E_VEC_FULL = [
 ];
 
 /**
- * The one SHG contraction, generic over the scalar S. Computes the numeric independent-component
- * relation (`averageTensor` + foundRelation, numeric in both instances), the crystal-frame induced
+ * The one SHG contraction, generic over the scalar S, over the channel's minimal (RREF) basis from
+ * the package. Computes the crystal-frame induced
  * expressions (numeric, shared), the S-typed lab-frame induced polynomials, and the ED/MD/EQ source
  * contraction. `R` is the (already built) rotation matrix in the scalar's type: numeric with the
  * angles substituted, or symbolic (TrigPoly, phi-dependent). Path-specific stages -- numeric source
@@ -745,17 +598,12 @@ const E_VEC_FULL = [
  */
 export function computeShg<S>(
   scalar: Scalar<S>,
-  group: Matrix3x3[],
+  basis: number[][],
   tensorType: TensorType,
   trType: TensorTimeReversal,
   R: S[][],
 ): ShgCoreResult<S> {
-  // rank / isAxial / isTimeOdd are derived here (not passed in) so an inconsistent combination
-  // (e.g. tensorType 'MD' with isAxial false) is unrepresentable at the call site.
   const rank = tensorType === 'EQ' ? 4 : 3;
-  const isAxial = tensorType === 'MD';
-  const isTimeOdd = trType === 'c';
-  const dim = Math.pow(3, rank);
   const tLabels = ['x', 'y', 'z'];
 
   // E_cryst_m = R[0][m] E_X + R[1][m] E_Y (E_Z lab = 0, transverse).
@@ -766,7 +614,6 @@ export function computeShg<S>(
   ];
 
   const outputCount = tensorType === 'EQ' ? 9 : 3;
-  const perms = intrinsicOrbit(rank);
   const inducedLab: SPoly<S>[] = [];
   const inducedCrystal: SHGExpression[] = [];
 
@@ -781,13 +628,8 @@ export function computeShg<S>(
   // 3-/6-fold groups it is false, and the implied tensor is not even group-invariant (it violates
   // the in-plane isotropy condition chi_xxxx = chi_xxyy + chi_xyxy + chi_xyyx). Since the Simulator
   // evaluates these polynomials directly -- one amplitude/phase slider per chi key -- the fix also
-  // makes its parametrization identifiable and its tensor invariant.
-  // `reduced` is exactly the census split: true for the coupled rank-4 cells whose seed projection
-  // was non-minimal, false everywhere else. Where it is false the historical per-seed attribution is
-  // provably equivalent (each component's projection is parallel to the single row spanning its
-  // proportionality class), so that path is kept verbatim and those cells stay BIT-identical; where
-  // it is true only the coordinate form is correct.
-  const { basis, reduced } = tensorBasisFor(group, rank, isAxial, isTimeOdd);
+  // makes its parametrization identifiable and its tensor invariant. The package's basis is in RREF
+  // for every cell, so the coordinate form is the attribution everywhere.
   const pivots = basis.map((row) => {
     const p = row.findIndex((x) => Math.abs(x) > RANK_PIVOT_EPS);
     return p < 0 ? null : { label: getLabel(getIndices(p, rank)), value: row[p] };
@@ -809,23 +651,11 @@ export function computeShg<S>(
 
         // The free parameters this component genuinely depends on, with their coordinates.
         const terms: { label: string; weight: number }[] = [];
-        if (reduced) {
-          for (let m = 0; m < basis.length; m++) {
-            const pivot = pivots[m];
-            if (pivot === null) continue;
-            const weight = basis[m][flatIdx] / pivot.value;
-            if (Math.abs(weight) > EPSILON) terms.push({ label: pivot.label, weight });
-          }
-        } else {
-          // Historical single-parameter attribution, verbatim: label and scale read off this
-          // component's own projected seed. Equivalent here, and bit-for-bit reproducible.
-          const averaged = averageTensor(seedVector(flatIdx, rank, perms), group, rank, isAxial, isTimeOdd);
-          for (let i = 0; i < dim; i++) {
-            if (Math.abs(averaged[i]) > EPSILON) {
-              terms.push({ label: getLabel(getIndices(i, rank)), weight: averaged[flatIdx] / averaged[i] });
-              break;
-            }
-          }
+        for (let m = 0; m < basis.length; m++) {
+          const pivot = pivots[m];
+          if (pivot === null) continue;
+          const weight = basis[m][flatIdx] / pivot.value;
+          if (Math.abs(weight) > EPSILON) terms.push({ label: pivot.label, weight });
         }
 
         for (const { label, weight } of terms) {
@@ -955,17 +785,14 @@ export function calculateSHGExpressions(options: SHGOptions): SHGResult {
     setting = 1,
     labFrameDisplayMode = 'EX_EY',
   } = options;
-  const generators = setting > 1 ? getTransformedGenerators(groupName, setting) : GENERATORS[groupName];
-  if (!generators || generators.length === 0) return { induced: [], source: [] };
-
-  const cacheKey = setting > 1 ? `${groupName}::setting${setting}` : groupName;
-  const group = getCachedFullGroup(cacheKey, generators);
+  const basis = channelBasis(groupName, tensorType, trType, setting);
+  if (!basis) return { induced: [], source: [] };
 
   // Numeric: angles are substituted now, so R is a plain number matrix (the symbolic path keeps
   // them symbolic in TrigPoly instead). Composition order lives in composeOrientationMatrix.
   const R = composeOrientationMatrix({ thetaX, thetaY, psi0, phiX, phiY, psi });
 
-  const { inducedCrystal, source } = computeShg(numberScalar, group, tensorType, trType, R);
+  const { inducedCrystal, source } = computeShg(numberScalar, basis, tensorType, trType, R);
 
   // Path-specific output shaping (numeric-only): lab-frame source strings, relation strings, rawPoly.
   const labFieldLabels: Record<string, string> =

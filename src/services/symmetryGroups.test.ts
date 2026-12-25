@@ -1,54 +1,78 @@
 import { describe, it, expect } from 'vitest';
 import {
-  GENERATORS,
-  getCachedFullGroup,
+  ITC_SETTINGS,
+  formatMatrixSymbol,
+  getGroup,
   multiply,
   isSameMatrix,
-  snapMatrix,
   getAlternateSettings,
-  identity,
-  transpose,
+  type Matrix3x3,
 } from './symmetryGroups';
+import { GENERATOR_SYMBOLS } from '../data/generatorSymbols';
 import { POINT_GROUPS } from '../data/pointGroups';
 
 /**
- * Tier 1b: true closure. getFullGroup() builds each group by repeatedly multiplying
- * pairs of elements until no new elements appear; this test independently verifies
- * the *result* actually is closed under multiplication -- i.e. for every pair of
- * elements in the closed group, their product is itself a member. This is what
- * the element-snapping in getFullGroup is meant to guarantee despite floating-point
- * drift across repeated products.
+ * The frames of the app: every group key names its default frame and one ITC setting per alternate
+ * setting, and the settings of one key are distinct frames.
  */
-describe('ALTERNATE_SETTINGS - S·Sᵀ = I for every transformation matrix', () => {
-  const allSettings: { group: string; name: string; rotation: { m: number[][] } }[] = [];
-  for (const pg of POINT_GROUPS) {
-    const settings = getAlternateSettings(pg.name);
-    if (settings) {
-      for (const s of settings) {
-        allSettings.push({ group: pg.name, name: s.name, rotation: s.rotation });
-      }
-    }
-  }
+describe('ITC_SETTINGS - one ITC setting per frame of the app', () => {
+  it('names exactly the 122 app group keys', () => {
+    expect(Object.keys(ITC_SETTINGS).sort()).toEqual(POINT_GROUPS.map((pg) => pg.name).sort());
+  });
 
-  for (const { group, name, rotation } of allSettings) {
-    it(`${group} setting "${name}": S·Sᵀ = I`, () => {
-      const S = rotation;
-      const SSt = multiply(S, transpose(S));
-      expect(isSameMatrix(SSt, identity)).toBe(true);
+  for (const pg of POINT_GROUPS) {
+    it(`${pg.name}: one frame per setting, all distinct`, () => {
+      const settings = 1 + (getAlternateSettings(pg.name)?.length ?? 0);
+      expect(ITC_SETTINGS[pg.name]).toHaveLength(settings);
+      const frames = Array.from({ length: settings }, (_, k) => getGroup(pg.name, k + 1)!);
+      for (let a = 0; a < settings; a++) {
+        for (let b = a + 1; b < settings; b++) {
+          expect(frames[a].every((m) => frames[b].some((n) => isSameMatrix(m, n)))).toBe(false);
+        }
+      }
     });
   }
 });
 
-describe('getCachedFullGroup - true closure (Tier 1b)', () => {
+/**
+ * Tier 1b: true closure. Each group, as the package gives it, is closed under multiplication: for
+ * every pair of its operations the product is itself one of them, within EPSILON.
+ */
+describe('getGroup - true closure (Tier 1b)', () => {
   for (const pg of POINT_GROUPS) {
     it(`${pg.name} (type ${pg.type}) is closed under multiplication`, () => {
-      const group = getCachedFullGroup(pg.name, GENERATORS[pg.name]);
+      const group = getGroup(pg.name)!;
       for (const a of group) {
         for (const b of group) {
-          const prod = snapMatrix(multiply(a, b));
+          const prod = multiply(a, b);
           expect(group.some((m) => isSameMatrix(m, prod))).toBe(true);
         }
       }
+    });
+  }
+});
+
+describe('GENERATOR_SYMBOLS - the listed generators generate the group', () => {
+  it('lists generators for exactly the 122 app group keys', () => {
+    expect(Object.keys(GENERATOR_SYMBOLS).sort()).toEqual(POINT_GROUPS.map((pg) => pg.name).sort());
+  });
+
+  for (const pg of POINT_GROUPS) {
+    it(`${pg.name}: each is an operation of the group, and together they give all of them`, () => {
+      const group = getGroup(pg.name)!;
+      const generators = GENERATOR_SYMBOLS[pg.name].map((symbol) => {
+        const named = group.filter((m) => formatMatrixSymbol(m) === symbol);
+        expect(named, symbol).toHaveLength(1);
+        return named[0];
+      });
+      const generated: Matrix3x3[] = [...generators];
+      for (let i = 0; i < generated.length; i++) {
+        for (const g of generators) {
+          const product = multiply(generated[i], g);
+          if (!generated.some((m) => isSameMatrix(m, product))) generated.push(product);
+        }
+      }
+      expect(generated).toHaveLength(group.length);
     });
   }
 });

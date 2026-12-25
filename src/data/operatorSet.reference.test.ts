@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
-import { GENERATORS, getCachedFullGroup } from '../services/symmetryGroups';
+import { getGroup } from '../services/symmetryGroups';
 import { tableRows } from '../services/testUtils/birssTableParsers';
 import {
   sigma,
@@ -14,7 +14,7 @@ import {
 
 /**
  * Steps 2-4 of BIRSS-APP-CONVENTIONS-REFERENCE.md: for every Default-setting group,
- * the app's closed operator set (GENERATORS -> getCachedFullGroup) must equal Birss
+ * the app's operator set (getGroup, from the symcrys package) must equal Birss
  * Table 6's. Per the convention contract, the authoritative reference is Table 6's
  * *operator column*; this test anchors instead at Table B's sigma(N)/sigma'(N)
  * generator column, closed with the independent sigma pool, as an **exact proxy**:
@@ -113,9 +113,9 @@ function referenceGeneratorsFor(key: string): RefMatrix3x3[] {
 }
 
 function appClosedGroup(key: string) {
-  const generators = GENERATORS[key];
-  if (!generators) throw new Error(`No GENERATORS entry for ${key}`);
-  return getCachedFullGroup(key, generators);
+  const group = getGroup(key);
+  if (!group) throw new Error(`No group for ${key}`);
+  return group;
 }
 
 // Memoized reference closures (T4): the watch-list below re-asserts groups already covered by

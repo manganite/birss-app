@@ -2,13 +2,13 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
-import { GENERATORS, getFullGroup, det, type Matrix3x3 } from './symmetryGroups';
+import { ITC_SETTINGS, getGroup, det, type Matrix3x3 } from './symmetryGroups';
 import { splitRow } from './testUtils/birssTableParsers';
 
 /**
  * Permanent guard: audits all 58 black-white rows of birss-tables/table-7.md at rank 3
  * (the four odd-rank columns: i-Polar-odd, i-Axial-odd, c-Polar-odd, c-Axial-odd) against
- * the app's own GENERATORS, closed via getFullGroup and projected onto the four rank-3
+ * the app's own groups (getGroup, from the symcrys package), projected onto the four rank-3
  * invariant subspaces (polar/axial x i/c). Both table-7.md and table-4e.md are parsed at
  * runtime -- no re-transcription -- so this test is anchored to the same source-of-record
  * files as the rest of the app, and will catch any future frame regression the way it
@@ -252,9 +252,9 @@ const EXCEPTIONS: Partial<Record<string, Partial<Record<CellCol, CellException>>
 };
 
 function buildProjectors(key: string) {
-  const gens = GENERATORS[key];
-  if (!gens) throw new Error(`no GENERATORS entry for "${key}"`);
-  const els = getFullGroup(gens, key).map((m: Matrix3x3) => ({ R: m.m, a: !!m.isAntiUnitary, d: det(m) }));
+  const group = getGroup(key);
+  if (!group) throw new Error(`no group for "${key}"`);
+  const els = group.map((m: Matrix3x3) => ({ R: m.m, a: !!m.isAntiUnitary, d: det(m) }));
   return {
     i_pol: projector(els.map((e) => ({ R: e.R, sgn: 1 }))),
     i_ax: projector(els.map((e) => ({ R: e.R, sgn: e.d }))),
@@ -270,10 +270,10 @@ describe('Table 7 rank-3 audit (58 BW rows) -- structural parsing', () => {
   it('parses exactly 21 Table-4e rows from table-4e.md', () => {
     expect(Object.keys(FORMS).length).toBe(21);
   });
-  it('every row maps to a GENERATORS key that exists', () => {
+  it('every row maps to an app group key that exists', () => {
     for (const row of ROWS) {
       const key = appKey(row.M);
-      expect(GENERATORS[key], `no GENERATORS entry for "${key}" (row ${row.M})`).toBeDefined();
+      expect(ITC_SETTINGS[key], `no group for "${key}" (row ${row.M})`).toBeDefined();
     }
   });
 });
