@@ -126,7 +126,7 @@ export function ConventionsHelp() {
         <p className="text-sm opacity-70 leading-relaxed">
           The search finds a group also by the symbols of its settings: <InlineMath math="312" /> leads to{' '}
           <InlineMath math="32" />. The group opens in the standard setting of the convention, whichever symbol was
-          searched; the setting is chosen on its page.
+          searched; another setting is chosen in the Calculator, the Simulator or the Tables.
         </p>
         <p className="text-sm opacity-70 leading-relaxed">
           The two rules disagree on one point: for trigonal/hexagonal groups, Birss reads HM position 2 from the{' '}
