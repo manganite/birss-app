@@ -1,12 +1,11 @@
 /**
  * Structural tests for the Explorer group filter/search (E22). Expected values are anchored to the
- * registry (POINT_GROUPS) or derived via getGroupDisplayName / getGroupCategory — never taken from
+ * registry (POINT_GROUPS); those of a category derived via getGroupCategory — never taken from
  * filterGroups' own output. One representative case per branch, not input combinatorics.
  */
 import { describe, it, expect } from 'vitest';
 import { filterGroups, getGroupCategory, normalizeString, type GroupCategory } from './groupSearch';
 import { POINT_GROUPS } from '../data/pointGroups';
-import { getGroupDisplayName } from './conventionMapping';
 
 describe('getGroupCategory', () => {
   it('classifies grey / black-and-white / ordinary by the prime pattern', () => {
@@ -48,17 +47,20 @@ describe('filterGroups', () => {
     expect(filterGroups('CUBIC', 'All', 'birss')).toEqual(filterGroups('cubic', 'All', 'birss'));
   });
 
-  it('search is convention-dependent (a divergent symbol matches under its own convention)', () => {
-    // Pick a group whose display name differs between the two conventions (e.g. Birss m'm'm ↔ ITC mm'm').
-    const divergent = POINT_GROUPS.find(
-      (pg) => getGroupDisplayName(pg.name, 'birss') !== getGroupDisplayName(pg.name, 'itc'),
-    );
-    expect(divergent, 'expected at least one convention-divergent group').toBeDefined();
-    const itcSymbol = getGroupDisplayName(divergent!.name, 'itc');
-    // Under ITC the group is found by its ITC symbol...
-    expect(filterGroups(itcSymbol, 'All', 'itc').some((pg) => pg.name === divergent!.name)).toBe(true);
-    // ...but under Birss that same symbol does not name this group (its Birss symbol differs).
-    expect(filterGroups(itcSymbol, 'All', 'birss').some((pg) => pg.name === divergent!.name)).toBe(false);
+  const found = (query: string, convention: 'birss' | 'itc') =>
+    filterGroups(query, 'All', convention).map((pg) => pg.name);
+
+  it('finds a group by the symbols of its settings, in the order of the registry', () => {
+    expect(found('321', 'itc')).toEqual(['32', "321'", "4321'"]);
+    expect(found('312', 'itc')).toEqual(['32', "321'", "32'"]);
+    expect(found("32'1", 'itc')).toEqual(["32'"]);
+    expect(found('2mm', 'itc')).toEqual(['mm2', "mm21'"]);
+    // The a-unique setting has this symbol in both conventions.
+    expect(found("mm'm'", 'birss')).toContain("m'm'm");
+  });
+
+  it('search is convention-dependent: ITC alone name a setting of 32 by 321', () => {
+    expect(found('321', 'birss')).toEqual(["321'", "4321'"]);
   });
 
   it('a no-match query returns empty', () => {

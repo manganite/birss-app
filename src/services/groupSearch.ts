@@ -4,7 +4,7 @@
  * testable without a DOM. No React dependency.
  */
 import { POINT_GROUPS, type PointGroupData, type GroupKey } from '../data/pointGroups';
-import { getGroupDisplayName } from './conventionMapping';
+import { getGroupDisplayName, getSettingLabels } from './conventionMapping';
 import type { Convention } from './conventionMapping';
 
 export type GroupCategory = 'All' | 'Ordinary' | 'Gray' | 'Black & White';
@@ -26,10 +26,16 @@ export function getGroupCategory(name: GroupKey | string): GroupCategory {
   return 'Ordinary';
 }
 
+/** The symbols that the app shows for a group under a convention: its name and those of its settings. */
+const symbolsOf = (group: string, convention: Convention): string[] => [
+  getGroupDisplayName(group, convention),
+  ...getSettingLabels(group, convention).map(({ hm }) => hm),
+];
+
 /**
  * The registry filtered by the active category chip, then by the search query (matched against the
- * convention-dependent display name OR the crystal-system name, normalized on both sides). Category
- * filter first, then search — exactly the Explorer's chain.
+ * symbols of the group and its settings under the convention OR the crystal-system name, normalized on
+ * both sides). Category filter first, then search — exactly the Explorer's chain.
  */
 export function filterGroups(searchQuery: string, category: GroupCategory, convention: Convention): PointGroupData[] {
   let groups = POINT_GROUPS;
@@ -40,7 +46,7 @@ export function filterGroups(searchQuery: string, category: GroupCategory, conve
     const normalizedQuery = normalizeString(searchQuery);
     groups = groups.filter(
       (pg) =>
-        normalizeString(getGroupDisplayName(pg.name, convention)).includes(normalizedQuery) ||
+        symbolsOf(pg.name, convention).some((symbol) => normalizeString(symbol).includes(normalizedQuery)) ||
         normalizeString(pg.crystalSystem).includes(normalizedQuery),
     );
   }
