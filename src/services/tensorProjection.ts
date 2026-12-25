@@ -85,7 +85,9 @@ export function formatCoeff(c: number): string {
     return rounded.toString();
   }
 
-  for (let d = 2; d <= 8; d++) {
+  // Sixteenths, because 1/16 is the only such fraction midway between two values of three decimals:
+  // as a decimal, its last digit would depend on the rounding error of the number.
+  for (const d of [2, 3, 4, 5, 6, 7, 8, 16]) {
     const num = Math.round(absC * d);
     if (Math.abs(absC - num / d) < COEFF_EPSILON) {
       return `\\frac{${num}}{${d}}`;
