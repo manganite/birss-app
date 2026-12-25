@@ -167,15 +167,14 @@ describe('the frame of the operations dialog', () => {
   });
 
   it("the full symbol is that of the frame shown: 2, m'm'm and 6'/mm'm", () => {
-    expect(getFullSymbol('2', 'birss')).toBe('112');
+    expect(getFullSymbol('2', 'birss')).toBe('1 1 2');
+    expect(getFullSymbol("2/m1'", 'birss')).toBe("1 1 2/m 1'");
     expect(getFullSymbol('2', 'itc')).toBe('1 2 1');
     expect(getFullSymbol("m'm'm", 'birss')).toBe("2'/m' 2'/m' 2/m");
     expect(getFullSymbol("m'm'm", 'itc')).toBe("2/m 2'/m' 2'/m'");
     expect(getFullSymbol("6'/mm'm", 'itc')).toBe("6'/m 2'/m 2/m'");
-    // For the other groups the two sources agree, each in its own frame.
-    const differing = POINT_GROUPS.filter(
-      ({ name }) => getFullSymbol(name, 'birss')!.replace(/ /g, '') !== getFullSymbol(name, 'itc')!.replace(/ /g, ''),
-    );
+    // For the other groups the two sources agree to the letter, each in its own frame.
+    const differing = POINT_GROUPS.filter(({ name }) => getFullSymbol(name, 'birss') !== getFullSymbol(name, 'itc'));
     expect(differing.map((g) => g.name).filter((name) => !["m'm'm", "6'/mm'm"].includes(name))).toEqual(
       POINT_GROUPS.filter((g) => g.crystalSystem === 'Monoclinic').map((g) => g.name),
     );

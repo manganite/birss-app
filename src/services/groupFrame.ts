@@ -9,10 +9,13 @@ import { FULL_HM, REFERENCE_AXES, getFamilyClass } from '../data/groupNotation';
 import { getDefaultSetting, type Convention } from './conventionMapping';
 import { itcSetting } from './symmetryGroups';
 
-/** The full Hermann-Mauguin symbol of a group in the standard frame of a convention: Birss's by the
- * vendored table, ITC's (`1 2 1`) by the package. */
+/** One position of a full symbol: `2`, `-3'`, `2'/m'`, `m`; the `1'` of a grey group counts as one. */
+const POSITION = /-?\d'?(?:\/m'?)?|m'?/g;
+
+/** The full Hermann-Mauguin symbol of a group in the standard frame of a convention, its positions
+ * separated (`1 2 1`): Birss's by the vendored table, ITC's by the package. */
 export function getFullSymbol(groupName: string, convention: Convention): string | undefined {
-  if (convention === 'birss') return FULL_HM[groupName];
+  if (convention === 'birss') return FULL_HM[groupName]?.match(POSITION)?.join(' ');
   return itcSetting(groupName, getDefaultSetting(groupName, convention))?.fullSymbol();
 }
 

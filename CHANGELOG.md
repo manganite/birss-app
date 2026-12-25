@@ -29,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the app starts from its offline copy as before. It needs a browser with WebAssembly, and at least
   Chrome or Edge 111, Firefox 128 or Safari 16.4. While the app loads, and where a browser cannot run it,
   the page says so.
+- The full symbols of the operations dialog are written with their positions separated, `4 2 2` instead of
+  `422`.
 
 ### Fixed
 
@@ -37,7 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `3m` it listed the mirror planes `m_y`, `m_30°`, `m_150°` of `31m`; now `m_x`, `m_60°`, `m_120°` of `3m1`. The
   same held, from the versions that first showed them, for the halving subgroup, the reference axes, the polar
   and nonpolar directions, and the cell of the monoclinic groups. The full symbol of the monoclinic groups,
-  `m'm'm` and `6'/mm'm` was Birss's too: `112` for `2`, now `1 2 1`. The tensors were right in both modes.
+  `m'm'm` and `6'/mm'm` was Birss's too: `1 1 2` for `2`, now `1 2 1`. The tensors were right in both modes.
 - The header of a group in the Calculator, the Simulator and the Tables showed the operations of the **halving
   subgroup** in the first setting, whichever was selected, in every version from v0.12.0. The tensors followed
   the setting.
