@@ -20,7 +20,7 @@ import {
  * Table-7 class-indexed guard for the Tables engine (`computeTensorForm`) at ranks 0/1/2 (Tables
  * 4b/4c/4d) and 4 (Table 4f), across all four i- and all four c-columns of all 58 black-white
  * rows, at setting 1, intrinsic 'none'. The existing rank-3 audit
- * (`table7RankThree.audit.test.ts`) covers rank 3 with test-local projectors over `getFullGroup`;
+ * (`table7RankThree.audit.test.ts`) covers rank 3 with test-local projectors over `getGroup`;
  * THIS file puts the engine itself under the same Table-7 systematics at the remaining ranks.
  *
  * Cross-formula (Table 7 "Notes and Status"): a c-tensor cell's Table-4a class is read from A/B,

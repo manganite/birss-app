@@ -18,7 +18,15 @@
 import { calculateTensorComponents } from '../src/services/tensorCalculator.ts';
 import { GOLDEN_FIXTURES } from '../src/services/goldenTensors.fixtures.ts';
 import { POINT_GROUPS } from '../src/data/pointGroups.ts';
-import { GENERATORS, getCachedFullGroup, isSameMatrix, inversion } from '../src/services/symmetryGroups.ts';
+import { getGroup, isSameMatrix } from '../src/services/symmetryGroups.ts';
+
+const inversion = {
+  m: [
+    [-1, 0, 0],
+    [0, -1, 0],
+    [0, 0, -1],
+  ],
+};
 
 const TENSOR_TYPES = ['ED', 'MD', 'EQ'];
 const TR_TYPES = ['i', 'c'];
@@ -30,8 +38,7 @@ const pinnedKeys = new Set(
 function zeroReason(groupName, tensor, tr, isGrey) {
   if (isGrey && tr === 'c') return 'grey group: c ≡ 0 (Table 6 note; Step 5e)';
 
-  const generators = GENERATORS[groupName];
-  const group = generators ? getCachedFullGroup(groupName, generators) : [];
+  const group = getGroup(groupName) ?? [];
   const hasUnitaryInversion = group.some((m) => !m.isAntiUnitary && isSameMatrix(m, inversion));
   const hasPrimedInversion = group.some(
     (m) => m.isAntiUnitary && isSameMatrix({ ...m, isAntiUnitary: false }, inversion),

@@ -67,12 +67,13 @@ for the full index and how to use them.
 ## Validation & Testing
 The tensor-calculation engine (`src/services/`) is covered by a Vitest suite of 2,200+ tests. Filename suffixes encode the test classes (`*.reference` — re-parse the vendored tables at test time; `*.audit` — exhaustive coverage contracts; `*.pins` — engine-derived regression pins; `*.interaction` — jsdom UI layer), on top of the tiered scientific checks:
 - **Tier 1 — group order**: for all 122 magnetic point groups, `getSymmetryOperations` returns a group of the expected order.
-- **Tier 1b — true closure**: for all 122 groups, every pairwise product of elements in the closed group is itself a member, independently verifying the floating-point-hardened closure algorithm in `symmetryGroups.ts`.
+- **Tier 1b — true closure**: for all 122 groups, every pairwise product of elements in the closed group is itself a member, as the groups come from [`symcrys`](https://github.com/manganite/symcrys).
 - **Tier 2 — parity invariants**: for all 122 groups, structural invariants such as "ED vanishes for centrosymmetric groups", "EQ never vanishes", and "grey groups `G1'` reproduce `G` for i-type tensors".
 - **Tier 3 — golden component relations**: 150+ fixtures pinning down the exact independent-component relations for specific (group, tensor type, time-reversal) combinations. Includes all 21 Birss Table 4e symbol classes (A3–U3) at rank 3, every Type-III crystal family, c-type ED (e.g. the canonical Cr₂O₃ `-3'm'` magnetoelectric tensor), axial (MD) tensors, and rank-4 EQ. See `src/services/goldenTensors.fixtures.ts` for sources and citations.
 
 ## Tech Stack
 - **React 19** + **Vite**
+- **[symcrys](https://github.com/manganite/symcrys)** for the symmetry groups and tensor forms (Rust, WebAssembly)
 - **Tailwind CSS** for styling
 - **Lucide React** for iconography
 - **KaTeX** (`react-katex`) for mathematical rendering

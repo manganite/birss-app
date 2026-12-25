@@ -2,7 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
-import { formatMatrixSymbol, getGroup } from '../services/symmetryGroups';
+import {
+  formatMatrixSymbol,
+  getAlternateSettings,
+  getGroup,
+  getHalvingSubgroup,
+  getParentGroup,
+  getSymmetryOperations,
+} from '../services/symmetryGroups';
 import { BIRSS_GENERATORS } from './birssGenerators';
 import { tableRows } from '../services/testUtils/birssTableParsers';
 import {
@@ -122,7 +129,7 @@ function appClosedGroup(key: string) {
 // Memoized reference closures (T4): the watch-list below re-asserts groups already covered by
 // the all-keys loop above it; memoizing refClose per key keeps those named, documenting
 // checkpoints at zero recompute cost. The app side (appClosedGroup) is already process-cached
-// via getCachedFullGroup.
+// by getGroup.
 const refClosedCache = new Map<string, ReturnType<typeof refClose>>();
 function refClosedFor(key: string): ReturnType<typeof refClose> {
   let g = refClosedCache.get(key);
@@ -189,4 +196,107 @@ describe('operatorSet.reference — app operator set matches Birss Table 6 (via 
       },
     );
   });
+});
+
+/**
+ * The alternate settings: each is the Default group in a turned frame, S·G·S⁻¹, with the rotation S that
+ * the name of the setting states. Held against the closure of Birss's generators, so that no entry of
+ * ITC_SETTINGS can name another group or another frame.
+ */
+describe('operatorSet.reference — alternate settings are the turned Default groups', () => {
+  const rotationZ = (degrees: number): number[][] => {
+    const [c, s] = [Math.cos((degrees * Math.PI) / 180), Math.sin((degrees * Math.PI) / 180)];
+    return [
+      [c, -s, 0],
+      [s, c, 0],
+      [0, 0, 1],
+    ];
+  };
+  const permutations: Record<string, number[][]> = {
+    // The two-fold axis from z to x, and from z to y, by the cyclic permutations of the axes.
+    'a-unique': [
+      [0, 0, 1],
+      [1, 0, 0],
+      [0, 1, 0],
+    ],
+    'b-unique': [
+      [0, 1, 0],
+      [0, 0, 1],
+      [1, 0, 0],
+    ],
+    // From z to y, with x reversed.
+    'Second (b-unique, ITC)': [
+      [-1, 0, 0],
+      [0, 0, 1],
+      [0, 1, 0],
+    ],
+  };
+  const product = (a: number[][], b: number[][]) =>
+    a.map((row) => [0, 1, 2].map((j) => row.reduce((sum, x, k) => sum + x * b[k][j], 0)));
+
+  let settings = 0;
+  for (const key of ALL_KEYS) {
+    (getAlternateSettings(key) ?? []).forEach(({ name }, i) => {
+      settings++;
+      it(`${key}, setting ${i + 2} (${name})`, () => {
+        const s = permutations[name] ?? rotationZ(/^-?4/.test(key) ? 45 : 30);
+        const inverse = [0, 1, 2].map((r) => [0, 1, 2].map((c) => s[c][r]));
+        const turned = refClosedFor(key).map((g) => ({ ...g, m: product(product(s, g.m), inverse) }));
+        expect(refSetsEqual(turned, getGroup(key, i + 2)!)).toBe(true);
+      });
+    });
+  }
+  it('covers all 54 alternate settings', () => expect(settings).toBe(54));
+});
+
+/** The classical subgroup of Table 6 for the 58 black-and-white groups, against the dialog's halving
+ * subgroup and parent group. */
+describe('operatorSet.reference — halving subgroup and parent group match Birss Table 6', () => {
+  const table6 = readFileSync(
+    path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../birss-tables/table-6.md'),
+    'utf-8',
+  );
+  // Table 6 prints the cubic symbols without the bar on the 3.
+  const appKeys: Record<string, string> = {
+    m3: 'm-3',
+    "m'3": "m'-3'",
+    m3m: 'm-3m',
+    "m3m'": "m-3m'",
+    "m'3m'": "m'-3'm'",
+    "m'3m": "m'-3'm",
+  };
+  const rows = table6
+    .split('\n')
+    .filter((line) => /^\| (Triclinic|Monoclinic|Orthorhombic|Tetragonal|Trigonal|Hexagonal|Cubic) \|/.test(line))
+    .map((line) =>
+      line
+        .split('|')
+        .slice(1, -1)
+        .map((cell) => cell.trim()),
+    )
+    .map((cells) => ({ key: appKeys[cells[1]] ?? cells[1], subgroup: appKeys[cells[3]] ?? cells[3] }));
+  /** The kinds of the operations, without their axes, since the subgroup can lie in another frame. */
+  const kinds = (symbols: readonly string[]) => symbols.map((s) => s.replace(/_[^⁺⁻']*/, '').replace("'", '')).sort();
+
+  it('Table 6 has 90 rows, 58 of them with a classical subgroup', () => {
+    expect(rows).toHaveLength(90);
+    expect(rows.filter((row) => row.subgroup !== '-')).toHaveLength(58);
+  });
+
+  for (const { key, subgroup } of rows) {
+    it(`${key}: ${subgroup === '-' ? 'none' : subgroup}`, () => {
+      const halving = getHalvingSubgroup(key);
+      const parent = getParentGroup(key);
+      if (subgroup === '-') {
+        expect([halving, parent]).toEqual([null, null]);
+        return;
+      }
+      // The operations without time reversal, in the order of the list, are those of the subgroup.
+      const operations = getSymmetryOperations(key);
+      expect(halving).toEqual(operations.filter((symbol) => !symbol.endsWith("'")));
+      expect(kinds(halving!)).toEqual(kinds(getSymmetryOperations(subgroup)));
+      // The parent has the same operations without regard to time reversal.
+      expect(kinds(getSymmetryOperations(parent!))).toEqual(kinds(operations));
+    });
+  }
 });
