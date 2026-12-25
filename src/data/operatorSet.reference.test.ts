@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
-import { getGroup } from '../services/symmetryGroups';
+import { formatMatrixSymbol, getGroup } from '../services/symmetryGroups';
+import { BIRSS_GENERATORS } from './birssGenerators';
 import { tableRows } from '../services/testUtils/birssTableParsers';
 import {
   sigma,
@@ -141,6 +142,12 @@ describe('operatorSet.reference — app operator set matches Birss Table 6 (via 
   });
 
   for (const key of ALL_KEYS) {
+    it(`${key}: the generators of the operations dialog are the printed ones, in their order`, () => {
+      expect(BIRSS_GENERATORS[key]).toEqual(
+        referenceGeneratorsFor(key).map((m) => formatMatrixSymbol(m).replace(/[⁺⁻]/, '')),
+      );
+    });
+
     it(`${key}: closed operator set matches Table 6`, () => {
       const refGroup = refClosedFor(key);
       const appGroup = appClosedGroup(key);

@@ -3,12 +3,13 @@ import {
   ITC_SETTINGS,
   formatMatrixSymbol,
   getGroup,
+  getItcGeneratorSymbols,
   multiply,
   isSameMatrix,
   getAlternateSettings,
   type Matrix3x3,
 } from './symmetryGroups';
-import { GENERATOR_SYMBOLS } from '../data/generatorSymbols';
+import { BIRSS_GENERATORS } from '../data/birssGenerators';
 import { POINT_GROUPS } from '../data/pointGroups';
 
 /**
@@ -52,27 +53,30 @@ describe('getGroup - true closure (Tier 1b)', () => {
   }
 });
 
-describe('GENERATOR_SYMBOLS - the listed generators generate the group', () => {
-  it('lists generators for exactly the 122 app group keys', () => {
-    expect(Object.keys(GENERATOR_SYMBOLS).sort()).toEqual(POINT_GROUPS.map((pg) => pg.name).sort());
+describe('the generators that the operations dialog lists generate the group', () => {
+  it("lists Birss's for exactly the 122 app group keys", () => {
+    expect(Object.keys(BIRSS_GENERATORS).sort()).toEqual(POINT_GROUPS.map((pg) => pg.name).sort());
   });
 
   for (const pg of POINT_GROUPS) {
-    it(`${pg.name}: each is an operation of the group, and together they give all of them`, () => {
+    it(`${pg.name}: Birss's and ITC's`, () => {
       const group = getGroup(pg.name)!;
-      const generators = GENERATOR_SYMBOLS[pg.name].map((symbol) => {
-        const named = group.filter((m) => formatMatrixSymbol(m) === symbol);
-        expect(named, symbol).toHaveLength(1);
-        return named[0];
-      });
-      const generated: Matrix3x3[] = [...generators];
-      for (let i = 0; i < generated.length; i++) {
-        for (const g of generators) {
-          const product = multiply(generated[i], g);
-          if (!generated.some((m) => isSameMatrix(m, product))) generated.push(product);
+      for (const symbols of [BIRSS_GENERATORS[pg.name], getItcGeneratorSymbols(pg.name)]) {
+        const generators = symbols.map((symbol) => {
+          // Birss's symbols leave out the sense of a rotation; either one generates the same group.
+          const named = group.filter((m) => [symbol, symbol.replace(/(?='?$)/, '⁺')].includes(formatMatrixSymbol(m)));
+          expect(named, symbol).toHaveLength(1);
+          return named[0];
+        });
+        const generated: Matrix3x3[] = [...generators];
+        for (let i = 0; i < generated.length; i++) {
+          for (const g of generators) {
+            const product = multiply(generated[i], g);
+            if (!generated.some((m) => isSameMatrix(m, product))) generated.push(product);
+          }
         }
+        expect(generated).toHaveLength(group.length);
       }
-      expect(generated).toHaveLength(group.length);
     });
   }
 });

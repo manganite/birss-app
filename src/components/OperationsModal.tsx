@@ -4,6 +4,7 @@ import { InlineMath } from 'react-katex';
 import { X, Calculator, Activity, Table2, Check, Minus, BookOpen } from 'lucide-react';
 import {
   getSymmetryOperations,
+  getItcGeneratorSymbols,
   getAlternateSettings,
   getParentGroup,
   getHalvingSubgroup,
@@ -22,7 +23,7 @@ import { FormatPointGroup, FormatSchoenflies, SymmetryOperation } from './notati
 import { ConventionNote } from './axisConventions';
 import { TermInfo } from './TermInfo';
 import { PointGroupData } from '../data/pointGroups';
-import { GENERATOR_SYMBOLS } from '../data/generatorSymbols';
+import { BIRSS_GENERATORS } from '../data/birssGenerators';
 import { SHUBNIKOV, FULL_HM, REFERENCE_AXES, getFamilyClass } from '../data/groupNotation';
 import { CHIP_TO_EFFECT } from '../data/tensorEffects';
 import { POLAR_DIRECTIONS, type SymDirClass } from '../data/polarDirections';
@@ -137,6 +138,36 @@ function PolarDirections({ group }: { group: PointGroupData }) {
   );
 }
 
+/** Whose generators the dialog lists. */
+function GeneratorSource({
+  group,
+  convention,
+  generators,
+}: {
+  group: PointGroupData;
+  convention: Convention;
+  generators: readonly string[];
+}) {
+  let text: string;
+  if (convention === 'itc') {
+    text =
+      group.type === 'I'
+        ? 'Selected in ITC Vol. A for this setting.'
+        : 'Selected in ITC Vol. A for the crystal class in this setting, with the time reversal of the group.';
+  } else if (group.type === 'II') {
+    text = "Birss's generators of the group without time reversal (Table 6), and time reversal.";
+  } else {
+    text = 'Birss, Table 6, with the misprints of the book corrected.';
+    if (generators.length > 1 && generators[0] === '1') {
+      text += ' The identity generates the operations without time reversal, which here is itself alone.';
+    }
+  }
+  if (convention === 'birss' && generators.some((symbol) => /^-?[346]_/.test(symbol))) {
+    text += ' The symbols of the book leave out the sense of a rotation.';
+  }
+  return <p className="mt-2 text-[11px] text-ink/50 leading-relaxed">{text}</p>;
+}
+
 interface OperationsModalProps {
   group: PointGroupData;
   convention: Convention;
@@ -155,7 +186,7 @@ export const OperationsModal = ({
   onOpenInTables,
 }: OperationsModalProps) => {
   const operations = getSymmetryOperations(group.name);
-  const generators = GENERATOR_SYMBOLS[group.name] ?? [];
+  const generators = convention === 'itc' ? getItcGeneratorSymbols(group.name) : BIRSS_GENERATORS[group.name];
   const altSettings = getAlternateSettings(group.name);
   const groupTitle = getGroupDisplayName(group.name, convention);
 
@@ -417,6 +448,7 @@ export const OperationsModal = ({
                   <SymmetryOperation key={idx} symbol={gen} />
                 ))}
               </div>
+              <GeneratorSource group={group} convention={convention} generators={generators} />
             </div>
           )}
           <div>

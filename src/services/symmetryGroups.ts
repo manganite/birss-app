@@ -613,3 +613,21 @@ export function getSymmetryOperations(groupName: string, setting?: number): stri
   if (!group) return [];
   return sortSymbols(group.map(formatMatrixSymbol));
 }
+
+/**
+ * The generators that ITC select for the default setting of a group (Vol. A, "Generators selected"), as
+ * symbols of `getSymmetryOperations`: those of the crystal class, each with the time reversal that the
+ * group combines with it, and time reversal itself last in a grey group. For `1` the identity.
+ */
+export function getItcGeneratorSymbols(groupName: string): string[] {
+  const itc = itcSetting(groupName);
+  const group = getGroup(groupName);
+  if (!itc || !group) return [];
+  // The package gives the generators in the lattice basis only; their Cartesian matrices are those of
+  // the same operations in `cartesianOperations()`, which is in the order of `operations()`.
+  const operations = itc.operations();
+  const symbols = itc
+    .generators()
+    .map((generator) => formatMatrixSymbol(group[operations.findIndex((op) => op.equals(generator))]));
+  return symbols.length > 0 ? symbols : [formatMatrixSymbol(identity)];
+}

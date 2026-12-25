@@ -9,6 +9,7 @@
 export {
   isCentrosymmetric,
   getSymmetryOperations,
+  getItcGeneratorSymbols,
   getAlternateSettings,
   getParentGroup,
   getHalvingSubgroup,
