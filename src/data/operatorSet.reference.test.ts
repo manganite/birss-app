@@ -276,7 +276,7 @@ describe('operatorSet.reference — halving subgroup and parent group match Birs
     )
     .map((cells) => ({ key: appKeys[cells[1]] ?? cells[1], subgroup: appKeys[cells[3]] ?? cells[3] }));
   /** The kinds of the operations, without their axes, since the subgroup can lie in another frame. */
-  const kinds = (symbols: readonly string[]) => symbols.map((s) => s.replace(/_[^⁺⁻']*/, '').replace("'", '')).sort();
+  const kinds = (symbols: readonly string[]) => symbols.map((s) => s.replace(/_[^⁺⁻']*/, '').replace(/'/g, '')).sort();
 
   it('Table 6 has 90 rows, 58 of them with a classical subgroup', () => {
     expect(rows).toHaveLength(90);
