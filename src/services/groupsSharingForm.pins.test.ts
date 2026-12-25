@@ -1,6 +1,6 @@
 // Engine-derived regression pins: which of the 122 groups share a form, for the 40 kinds of tensors of
 // the Tables page. Captured on 2026-12-25 from the generated `src/data/sharingPartitions.ts` of commit
-// c5fc896, the last with that file. Never edited to turn a red pin green, only captured again from a
+// c5fc896, which still has that file. Never edited to turn a red pin green, only captured again from a
 // known-good base. Correctness is held against print for one kind, `2:axial:c:none`, in
 // `formSignature.reference.test.ts`.
 //
