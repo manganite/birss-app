@@ -20,7 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The symmetry groups, tensor forms and property flags are computed by the npm package
   [`symcrys`](https://github.com/manganite/symcrys) instead of the app's own group table and
   projection. Every operation, tensor form, relation and flag is the same for all 122 groups in every
-  setting.
+  setting. The Shubnikov symbols and the full symbols come from there too, and the groups sharing a tensor
+  form are found from its forms when the list is opened, all unchanged.
 - **Data flag, display only: odd multiples of 1/16 are shown as fractions** in the source terms and in the
   formulas of the Simulator, `3/16` instead of 0.187 or 0.188. They occur at special angles and lie midway
   between two values of three decimals, so that the last digit depended on the rounding error of the computed

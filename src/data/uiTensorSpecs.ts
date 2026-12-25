@@ -13,14 +13,12 @@ const RANKS: TensorRank[] = [0, 1, 2, 3, 4];
 const PARITIES: TensorParity[] = ['polar', 'axial'];
 const TIME_PARITIES: TensorTimeParity[] = ['i', 'c'];
 
-/** Stable string key for a spec (matches the engine's internal specKey and the generated
- * sharing-partition keys). */
+/** Stable string key for a spec (matches the engine's internal specKey). */
 export const specKeyOf = (s: TensorSpec): string => `${s.rank}:${s.parity}:${s.timeParity}:${s.intrinsic}`;
 
 /**
  * Every UI-reachable tensor spec: rank (0-4) x parity (polar/axial) x time parity (i/c) x the valid
- * intrinsic symmetries for that rank. This is the canonical spec domain the sharing partitions are
- * generated over and the drift guard checks.
+ * intrinsic symmetries for that rank. The audits and the pins of the shared forms run over it.
  */
 export function enumerateUiSpecs(): TensorSpec[] {
   const specs: TensorSpec[] = [];

@@ -35,7 +35,7 @@ constrain future work.
   CHANGELOG data flag.
 - **`birss-tables/` integration:** ✅ done — merged in-repo via `git subtree` (full
   history preserved). The typed-data and drift-protection intent is fulfilled by the
-  generated `table7Data.ts`/`sharingPartitions` modules, the CI-regenerated
+  generated `table7Data.ts` module, the CI-regenerated
   `table-nomenclature.md` gate, and the reference tests that re-parse the vendored
   tables at test time.
 - **Setting counts:** geometric vs. user-facing; monoclinic = 2 (b/c; a-unique not

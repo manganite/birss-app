@@ -5,8 +5,6 @@ import path from 'path';
 import { POINT_GROUPS } from './pointGroups';
 import { tableRows } from '../services/testUtils/birssTableParsers';
 import {
-  SHUBNIKOV,
-  FULL_HM,
   REFERENCE_AXES,
   TABLE_4A_CLASS_LETTERS,
   getFamilyClass,
@@ -23,64 +21,7 @@ import {
  */
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const NOMENCLATURE_PATH = path.resolve(__dirname, '../../birss-tables/table-nomenclature.md');
 const TABLE_4A_PATH = path.resolve(__dirname, '../../birss-tables/table-4a.md');
-
-function stripBackticks(s: string): string {
-  return s.replace(/^`|`$/g, '');
-}
-
-function sliceBetween(content: string, startHeading: string, endHeading: string): string {
-  const startIdx = content.indexOf(startHeading);
-  if (startIdx === -1) throw new Error(`Heading not found: ${startHeading}`);
-  const rest = content.slice(startIdx + startHeading.length);
-  const endIdx = rest.indexOf(endHeading);
-  if (endIdx === -1) throw new Error(`End heading not found after ${startHeading}: ${endHeading}`);
-  return rest.slice(0, endIdx);
-}
-
-// Table A (90 non-grey) and Table C (32 grey) share the same leading columns:
-// index 2 = App key (backticked), 3 = HM full (plain), 4 = Shubnikov (backticked).
-const NOMENCLATURE = readFileSync(NOMENCLATURE_PATH, 'utf-8');
-const TABLE_A_ROWS = tableRows(sliceBetween(NOMENCLATURE, '## Table A', '## Table B')).slice(1);
-const TABLE_C_ROWS = tableRows(sliceBetween(NOMENCLATURE, '## Table C', '## Changelog')).slice(1);
-const ALL_NOMENCLATURE_ROWS = [...TABLE_A_ROWS, ...TABLE_C_ROWS];
-
-function parseColumn(col: number): Record<string, string> {
-  const map: Record<string, string> = {};
-  for (const cells of ALL_NOMENCLATURE_ROWS) {
-    map[stripBackticks(cells[2])] = stripBackticks(cells[col]);
-  }
-  return map;
-}
-
-describe('SHUBNIKOV vs table-nomenclature.md (Table A + Table C)', () => {
-  const parsed = parseColumn(4);
-
-  it('parses all 122 groups (32 Type I + 58 Type III + 32 Type II)', () => {
-    expect(TABLE_A_ROWS).toHaveLength(90);
-    expect(TABLE_C_ROWS).toHaveLength(32);
-    expect(Object.keys(parsed)).toHaveLength(122);
-    for (const g of POINT_GROUPS) expect(parsed).toHaveProperty(g.name);
-  });
-
-  it('equals SHUBNIKOV entry-for-entry (no missing, no extra, no differing)', () => {
-    expect(SHUBNIKOV).toEqual(parsed);
-  });
-});
-
-describe('FULL_HM vs table-nomenclature.md (Table A + Table C)', () => {
-  const parsed = parseColumn(3);
-
-  it('parses all 122 groups', () => {
-    expect(Object.keys(parsed)).toHaveLength(122);
-    for (const g of POINT_GROUPS) expect(parsed).toHaveProperty(g.name);
-  });
-
-  it('equals FULL_HM entry-for-entry (no missing, no extra, no differing)', () => {
-    expect(FULL_HM).toEqual(parsed);
-  });
-});
 
 describe('REFERENCE_AXES vs table-4a.md', () => {
   // table-4a columns: System | International symbol | Orientation of reference axes | ...4 tensor cols
