@@ -33,7 +33,7 @@ const OTHER_REFERENCE_AXES: Record<string, string> = {
   '-4 m 2': '-4//z, -2//y',
   '3 2 1': '3//z, 2//x',
   '3 m 1': '3//z, -2//x',
-  '-3 2/m 1': '-3//z, 2//x',
+  '-3 2/m 1': '3//z, 2//x',
   '-6 m 2': '3//z, -2//x',
 };
 

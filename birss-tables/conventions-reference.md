@@ -114,7 +114,7 @@ equivalent cube-edge directions; the second symbol "3" (or "-6") in the HM name 
 to the body-diagonal direction, not to y specifically.
 
 **The -3m subtlety.** For -3m (D₃d), Table 3 uses σ(2) = [2_y] as the secondary
-generator, so Table 4a lists the orientation as `-3//z, 2//y` — y is the 2-fold axis.
+generator, so Table 4a lists the orientation as `3//z, 2//y` — y is the 2-fold axis.
 Yet the second symbol in "-3m" is **m** (a mirror). The resolution: because -3m contains
 both inversion σ(1) and the 2-fold σ(2), their product σ(1)·σ(2) = σ(4) = [-2_y] is
 also in the group — a vertical mirror with normal along y. So in D₃d, y is
@@ -1034,3 +1034,4 @@ materials).
   documented book errors re-verified against maintainer book scans.
 - **2026-11-20** (PR #4): Added the sixth documented book error, the operator
   ±4̲_z printed for `4/m'mm` in Table 6 (correct: `±-4'_z`).
+- **2026-12-25** (issue #6): The entry of `-3m` in Table 4a quoted as printed, `3//z, 2//y`.

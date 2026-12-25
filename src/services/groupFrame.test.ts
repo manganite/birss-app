@@ -135,8 +135,7 @@ describe('the frame of the operations dialog', () => {
       return;
     }
     for (const axis of axes.split(', ')) {
-      // The class -6 has no -3: the entry of the vendored table is not what the book prints (3//z).
-      const [element, direction] = (frame.name.startsWith('-6') ? axis.replace('-3', '3') : axis).split('//');
+      const [element, direction] = axis.split('//');
       const symbol = `${element === '-2' ? 'm' : element}_${direction}`;
       expect(
         listed.some((op) => op.replace(/[⁺⁻']/g, '') === symbol),
