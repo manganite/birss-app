@@ -55,6 +55,7 @@ describe('filterGroups', () => {
     expect(found('312', 'itc')).toEqual(['32', "321'", "32'"]);
     expect(found("32'1", 'itc')).toEqual(["32'"]);
     expect(found('2mm', 'itc')).toEqual(['mm2', "mm21'"]);
+    expect(found('m2m', 'birss')).toEqual(['mm2', "mm21'"]);
     // The a-unique setting has this symbol in both conventions.
     expect(found("mm'm'", 'birss')).toContain("m'm'm");
   });

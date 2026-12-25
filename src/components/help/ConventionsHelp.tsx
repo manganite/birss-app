@@ -120,9 +120,13 @@ export function ConventionsHelp() {
         <p className="text-sm opacity-70 leading-relaxed">
           The convention is a single global toggle (<strong>BIRSS | ITC</strong>) in the app header. It relabels group
           names app-wide — Explorer, search, Calculator, and Simulator — and opens newly selected groups on the active
-          convention's standard frame. The search finds a group also by the symbols of its settings:{' '}
-          <InlineMath math="312" /> leads to <InlineMath math="32" />. Toggling it while a group is already open keeps
-          the current physical frame; it only relabels it.
+          convention's standard frame. Toggling it while a group is already open keeps the current physical frame; it
+          only relabels it.
+        </p>
+        <p className="text-sm opacity-70 leading-relaxed">
+          The search finds a group also by the symbols of its settings: <InlineMath math="312" /> leads to{' '}
+          <InlineMath math="32" />. The group opens in the standard setting of the convention, whichever symbol was
+          searched; the setting is chosen on its page.
         </p>
         <p className="text-sm opacity-70 leading-relaxed">
           The two rules disagree on one point: for trigonal/hexagonal groups, Birss reads HM position 2 from the{' '}
