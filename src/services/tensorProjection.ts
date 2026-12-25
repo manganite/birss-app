@@ -22,7 +22,7 @@ import { EPSILON, AXIS_EPSILON, itcSetting } from './symmetryGroups';
 // existing importers (orientation.ts, the projection/azimuth tests, symbolicProjection) keep their
 // `from './tensorProjection'` import site unchanged.
 import { rotX, rotY, rotZ, mat3mul, rref, RANK_PIVOT_EPS } from './linalg';
-import { COEFF_EPSILON, ROOT_MATCH_EPSILON } from './tolerances';
+import { COEFF_EPSILON, ROOT_MATCH_EPSILON, SIXTEENTH_EPSILON } from './tolerances';
 
 export { rotX, rotY, rotZ, mat3mul };
 
@@ -85,14 +85,17 @@ export function formatCoeff(c: number): string {
     return rounded.toString();
   }
 
-  // Sixteenths, because 1/16 is the only such fraction midway between two values of three decimals:
-  // as a decimal, its last digit would depend on the rounding error of the number.
-  for (const d of [2, 3, 4, 5, 6, 7, 8, 16]) {
+  for (let d = 2; d <= 8; d++) {
     const num = Math.round(absC * d);
     if (Math.abs(absC - num / d) < COEFF_EPSILON) {
       return `\\frac{${num}}{${d}}`;
     }
   }
+
+  // An odd multiple of 1/16 lies midway between two values of three decimals: as a decimal, its last
+  // digit would depend on the rounding error of the number. Only such a number is meant, not one nearby.
+  const sixteenths = Math.round(absC * 16);
+  if (Math.abs(absC - sixteenths / 16) < SIXTEENTH_EPSILON) return `\\frac{${sixteenths}}{16}`;
 
   // Common fractions
   const fractions = [

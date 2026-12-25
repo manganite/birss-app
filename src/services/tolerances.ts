@@ -20,5 +20,8 @@ export const CARDINAL_AXIS_EPSILON = 1e-3;
  * AXIS_EPSILON, kept separate -- unrelated quantities). Shared by formatCoeff and trigPolyFormat. */
 export const COEFF_EPSILON = 1e-5;
 
+/** formatCoeff: how far a number may lie from an odd multiple of 1/16 by rounding errors alone. */
+export const SIXTEENTH_EPSILON = 1e-9;
+
 /** formatCoeff's irrational-root (sqrt) matching tolerance. */
 export const ROOT_MATCH_EPSILON = 1e-4;
