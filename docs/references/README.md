@@ -27,7 +27,6 @@ them at test time. Change these only to correct a transcription against print.
 | [`ITC-table-2.1.1.1-crystal-systems.md`](ITC-table-2.1.1.1-crystal-systems.md) |
 | [`ITC-table-2.1.3.1-symmetry-directions.md`](ITC-table-2.1.3.1-symmetry-directions.md) |
 | [`ITC-table-3.2.2.1-property-counts.md`](ITC-table-3.2.2.1-property-counts.md) |
-| [`ITC-table-3.2.2.2-polar-axes.md`](ITC-table-3.2.2.2-polar-axes.md) |
 
 The PDFs alongside them are the primary literature the app cites. The Birss tables themselves are
 **not** here — they are vendored under `birss-tables/` at the repository root.

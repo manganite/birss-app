@@ -52,7 +52,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     id: 'convention',
     term: 'Symbol Convention (Birss vs ITC)',
     brief:
-      'Which source’s Hermann-Mauguin naming rule labels the current frame. Never changes the physics or the selected setting -- only which symbol is shown, and whose generators the group dialog lists.',
+      'Which source’s Hermann-Mauguin naming rule labels the current frame. Never changes the physics or the selected setting -- only which symbol is shown. The group dialog of the Explorer shows the group in the standard frame of the chosen source.',
     helpTab: 'conventions',
   },
   {
@@ -197,7 +197,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     id: 'polar-directions',
     term: 'Polar / nonpolar directions',
     brief:
-      'Directions whose two ends are not related by any symmetry operation of the group. From ITC Vol. D, Table 3.2.2.2.',
+      'Directions whose two ends are not related by any symmetry operation of the group. See ITC Vol. A, Table 3.2.2.2.',
   },
 
   // ---- Tables-page tooltips (T1-T18; T15 is a link on the book-error footnote, not a tooltip) ----

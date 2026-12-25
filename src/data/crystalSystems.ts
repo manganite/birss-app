@@ -1,11 +1,11 @@
 /**
  * crystalSystems.ts -- per-crystal-system cell-parameter data from ITC Vol. A Table 2.1.1.1, in the
- * app conventions: monoclinic as the c-unique (first) setting with a b-unique note; trigonal as the
+ * app conventions: monoclinic as the c-unique setting (Birss) and the b-unique one (ITC); trigonal as the
  * hexagonal-axes description with the rhombohedral alternative as a note. Free-parameter counts fall
  * 6 -> 4 -> 3 -> 2 -> 2 -> 2 -> 1 across the systems.
  *
  * `freeParams` and `bravais` are pinned to the vendored reference by the drift test in
- * `itcData.reference.test.ts`; `restrictions` is the same data rendered for display.
+ * `crystalSystems.reference.test.ts`; `restrictions` is the same data rendered for display.
  */
 
 export interface CrystalSystemInfo {
@@ -17,7 +17,7 @@ export interface CrystalSystemInfo {
   freeParams: string[];
   /** Bravais lattice symbols (the leading, setting-independent symbols) */
   bravais: string[];
-  /** one-line convention note (monoclinic c-unique; trigonal hex-axes + family-vs-system) */
+  /** one-line convention note (monoclinic unique axis; trigonal hex-axes + family-vs-system) */
   note?: string;
 }
 
@@ -34,7 +34,7 @@ export const CRYSTAL_SYSTEMS: Record<string, CrystalSystemInfo> = {
     restrictions: 'α = β = 90° (c-unique setting)',
     freeParams: ['a', 'b', 'c', 'γ'],
     bravais: ['mP', 'mS'],
-    note: "App first setting: unique axis c (z ∥ c), free angle γ. ITC's b-unique setting instead fixes α = γ = 90° with free β.",
+    note: 'Unique axis c. In the setting with unique axis b, the standard one of ITC, α = γ = 90° and β is free.',
   },
   Orthorhombic: {
     family: 'o',
@@ -68,4 +68,12 @@ export const CRYSTAL_SYSTEMS: Record<string, CrystalSystemInfo> = {
     freeParams: ['a'],
     bravais: ['cP', 'cI', 'cF'],
   },
+};
+
+/** The monoclinic system in the standard setting of ITC, unique axis b. */
+export const MONOCLINIC_B_UNIQUE: CrystalSystemInfo = {
+  ...CRYSTAL_SYSTEMS.Monoclinic,
+  restrictions: 'α = γ = 90° (b-unique setting)',
+  freeParams: ['a', 'b', 'c', 'β'],
+  note: 'Unique axis b, the standard setting of ITC. In the setting with unique axis c, that of Birss, α = β = 90° and γ is free.',
 };

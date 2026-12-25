@@ -5,7 +5,7 @@ import { X, Calculator, Activity, Table2, Check, Minus, BookOpen } from 'lucide-
 import {
   getSymmetryOperations,
   getItcGeneratorSymbols,
-  getItcClassSetting,
+  getItcClassSymbol,
   getAlternateSettings,
   getParentGroup,
   getHalvingSubgroup,
@@ -15,6 +15,7 @@ import {
 import { MODAL_CHIP_IDS, propertyFlag } from './propertyFlagDefs';
 import {
   getGroupDisplayName,
+  getDefaultSetting,
   getSettingLabels,
   getStandardSetting,
   getConventionNote,
@@ -25,10 +26,10 @@ import { ConventionNote } from './axisConventions';
 import { TermInfo } from './TermInfo';
 import { PointGroupData } from '../data/pointGroups';
 import { BIRSS_GENERATORS } from '../data/birssGenerators';
-import { SHUBNIKOV, FULL_HM, REFERENCE_AXES, getFamilyClass } from '../data/groupNotation';
+import { SHUBNIKOV, getFamilyClass } from '../data/groupNotation';
 import { CHIP_TO_EFFECT } from '../data/tensorEffects';
-import { POLAR_DIRECTIONS, type SymDirClass } from '../data/polarDirections';
-import { CRYSTAL_SYSTEMS } from '../data/crystalSystems';
+import { getFullSymbol, getPolarDirections, getReferenceAxes } from '../services/groupFrame';
+import { CRYSTAL_SYSTEMS, MONOCLINIC_B_UNIQUE } from '../data/crystalSystems';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 
 /** Render a Birss reference-axis orientation string ("3//z, -2//y", or the word "any"): `//`
@@ -39,27 +40,23 @@ function ReferenceAxes({ value }: { value: string }) {
   return <InlineMath math={latex} />;
 }
 
-const SYM_DIR_LABEL: Record<SymDirClass, string> = {
-  primary: '⊥ primary axis',
-  secondary: '⊥ secondary axes',
-  tertiary: '⊥ tertiary axes',
-};
 /** Crystallographic direction string -> overbar rendering (`[1-10]` -> `[11̄0]`, `[-u0w]` -> `[ū0w]`). */
 const fmtDir = (s: string) => s.replace(/-(.)/g, '$1̅');
 /** Systems whose direction indices are hexagonal (a note is shown for them). */
 const HEX_INDEX_SYSTEMS = new Set(['Trigonal', 'Hexagonal']);
 
-/**
- * Polar (symmetry) axes and nonpolar directions for the group. A direction's polarity depends only
- * on the spatial action, and a primed operation R' acts on directions exactly as its unprimed R --
- * so every magnetic group's polar/nonpolar directions equal those of its unprimed classical skeleton
- * (`getFamilyClass`). Centrosymmetric skeletons have no polar directions.
- */
-function PolarDirections({ group }: { group: PointGroupData }) {
-  const skeleton = getFamilyClass(group.name);
-  const row = POLAR_DIRECTIONS[skeleton];
-  const isMagnetic = group.name.includes("'");
-  const hexNote = HEX_INDEX_SYSTEMS.has(group.crystalSystem) || group.crystalSystem === 'Cubic';
+/** Polar axes and nonpolar directions of the group in the setting shown. */
+function PolarDirections({ group, setting }: { group: PointGroupData; setting: number }) {
+  const directions = getPolarDirections(group.name, setting);
+  const hasIndexNote = HEX_INDEX_SYSTEMS.has(group.crystalSystem) || group.crystalSystem === 'Cubic';
+  const crystalClass = getFamilyClass(group.name);
+  // The classes 1 and m have polar directions, but no axis.
+  const noAxis =
+    crystalClass === '1'
+      ? 'None (every direction is polar)'
+      : crystalClass === 'm'
+        ? 'None (every other direction is polar)'
+        : 'None';
 
   return (
     <div className="mt-5 pt-4 border-t border-ink/10 space-y-2">
@@ -67,37 +64,29 @@ function PolarDirections({ group }: { group: PointGroupData }) {
         Polar directions <TermInfo id="polar-directions" />
       </h4>
 
-      {!row ? (
+      {!directions ? (
         <p className="text-sm text-ink/70">No polar directions (centrosymmetric).</p>
       ) : (
         <dl className="text-sm space-y-1.5">
           <div className="flex flex-wrap items-baseline gap-x-2">
             <dt className="text-xs uppercase tracking-widest text-ink/50">Polar axes</dt>
             <dd className="font-mono text-ink/80">
-              {row.polarAxes.length === 0 ? (
-                <span className="font-sans italic text-ink/60">
-                  {row.allDirectionsNote ? 'None (every direction is polar)' : 'None'}
-                </span>
+              {directions.axes.length === 0 ? (
+                <span className="font-sans italic text-ink/60">{noAxis}</span>
               ) : (
-                row.polarAxes.map((d, i) => (
-                  <span key={d}>
-                    {i > 0 ? ', ' : ''}
-                    {d.startsWith('[') ? fmtDir(d) : <span className="font-sans italic">{d}</span>}
-                  </span>
-                ))
+                directions.axes.map(fmtDir).join(' ')
               )}
             </dd>
           </div>
           <div className="flex flex-wrap items-baseline gap-x-2">
             <dt className="text-xs uppercase tracking-widest text-ink/50">Nonpolar</dt>
             <dd className="flex flex-col gap-0.5">
-              {row.nonpolar.length === 0 ? (
+              {directions.nonpolar.length === 0 ? (
                 <span className="font-sans italic text-ink/60">None</span>
               ) : (
-                row.nonpolar.map((set, i) => (
-                  <span key={i}>
-                    <span className="font-mono text-ink/80">{set.directions.map(fmtDir).join(' ')}</span>
-                    <span className="text-xs text-ink/45 ml-2">{SYM_DIR_LABEL[set.cls]}</span>
+                directions.nonpolar.map((set) => (
+                  <span key={set.join()} className="font-mono text-ink/80">
+                    {set.map(fmtDir).join(' ')}
                   </span>
                 ))
               )}
@@ -106,52 +95,48 @@ function PolarDirections({ group }: { group: PointGroupData }) {
         </dl>
       )}
 
-      {row && hexNote && <p className="text-[11px] text-ink/45">Crystallographic (hexagonal/cubic) indices.</p>}
+      {directions && hasIndexNote && (
+        <p className="text-[11px] text-ink/45">Crystallographic (hexagonal/cubic) indices.</p>
+      )}
 
-      {isMagnetic && (
+      {group.type !== 'I' && (
         <p className="text-[11px] text-ink/50 leading-relaxed">
-          Spatial directions: primes act spatially like their unprimed operations, so the polar/nonpolar directions
-          equal those of{' '}
-          <span className="font-serif italic">
-            <FormatPointGroup name={skeleton} />
-          </span>
-          .
+          Time reversal leaves a direction as it is: the group has the polar directions of its crystal class.
         </p>
       )}
 
-      {row?.frameDivergent && (
+      {crystalClass === '622' && (
         <p className="text-[11px] text-ink/50 italic leading-relaxed flex items-start gap-1.5">
           <BookOpen className="w-3 h-3 mt-0.5 shrink-0 opacity-60" />
           <span>
-            Directions given in the app's Birss frame; ITC's positional reading of this symbol is rotated 30°
-            (documented trigonal orientation divergence).
+            ITC Table 3.2.2.2 leaves out [uv0] for 622, although by its own header the directions normal to an evenfold
+            axis are nonpolar.
           </span>
-        </p>
-      )}
-
-      {row?.printOmission && (
-        <p className="text-[11px] text-ink/50 italic leading-relaxed flex items-start gap-1.5">
-          <BookOpen className="w-3 h-3 mt-0.5 shrink-0 opacity-60" />
-          <span>{row.printOmission}</span>
         </p>
       )}
     </div>
   );
 }
 
-/** Whose generators the dialog lists, and in which setting: always the one of the operations. */
+/** Whose generators the dialog lists. */
 function GeneratorSource({
   group,
   convention,
+  setting,
   generators,
 }: {
   group: PointGroupData;
   convention: Convention;
+  setting: number;
   generators: readonly string[];
 }) {
   return (
     <p className="mt-2 text-[11px] text-ink/70 leading-relaxed">
-      {convention === 'itc' ? <ItcSource group={group} /> : <BirssSource group={group} generators={generators} />}
+      {convention === 'itc' ? (
+        <ItcSource group={group} setting={setting} />
+      ) : (
+        <BirssSource group={group} generators={generators} />
+      )}
     </p>
   );
 }
@@ -170,10 +155,9 @@ function BirssSource({ group, generators }: { group: PointGroupData; generators:
   );
 }
 
-function ItcSource({ group }: { group: PointGroupData }) {
-  const setting = getItcClassSetting(group.name);
-  if (!setting) return null;
-  const { symbol, isStandard } = setting;
+function ItcSource({ group, setting }: { group: PointGroupData; setting: number }) {
+  const symbol = getItcClassSymbol(group.name, setting);
+  if (!symbol) return null;
   // The monoclinic symbols are the same for either unique axis.
   const isMonoclinic = group.crystalSystem === 'Monoclinic';
   return (
@@ -187,10 +171,9 @@ function ItcSource({ group }: { group: PointGroupData }) {
           in the axes of <FormatPointGroup name="2mm" />
         </>
       )}
-      {isMonoclinic && ' with the unique axis c'}
+      {isMonoclinic && ' with the unique axis b'}
       {group.type === 'II' && ', and time reversal'}
       {group.type === 'III' && ', each with time reversal where the group has it'}.
-      {!isStandard && ' This is the setting of the operations below, not the standard one of ITC.'}
     </>
   );
 }
@@ -212,18 +195,23 @@ export const OperationsModal = ({
   onOpenInSimulator,
   onOpenInTables,
 }: OperationsModalProps) => {
-  const operations = getSymmetryOperations(group.name);
-  const generators = convention === 'itc' ? getItcGeneratorSymbols(group.name) : BIRSS_GENERATORS[group.name];
+  // Everything below is in the frame that the title names.
+  const setting = getDefaultSetting(group.name, convention);
+  const operations = getSymmetryOperations(group.name, setting);
+  const generators = convention === 'itc' ? getItcGeneratorSymbols(group.name, setting) : BIRSS_GENERATORS[group.name];
   const altSettings = getAlternateSettings(group.name);
   const groupTitle = getGroupDisplayName(group.name, convention);
 
   const shubnikov = SHUBNIKOV[group.name];
-  const fullHM = FULL_HM[group.name];
+  const fullHM = getFullSymbol(group.name, convention);
   const showFullHM = fullHM !== undefined;
   const parent = getParentGroup(group.name);
-  const halvingOps = getHalvingSubgroup(group.name);
-  const referenceAxes = REFERENCE_AXES[getFamilyClass(group.name)];
-  const systemInfo = CRYSTAL_SYSTEMS[group.crystalSystem];
+  const halvingOps = getHalvingSubgroup(group.name, setting);
+  const referenceAxes = getReferenceAxes(group.name, setting);
+  const systemInfo =
+    group.crystalSystem === 'Monoclinic' && convention === 'itc'
+      ? MONOCLINIC_B_UNIQUE
+      : CRYSTAL_SYSTEMS[group.crystalSystem];
   const settingLabels = altSettings ? getSettingLabels(group.name, convention) : [];
   const birssStandard = getStandardSetting(group.name, 'birss');
   const itcStandard = getStandardSetting(group.name, 'itc');
@@ -464,7 +452,7 @@ export const OperationsModal = ({
                 );
               })}
             </div>
-            <PolarDirections group={group} />
+            <PolarDirections group={group} setting={setting} />
           </div>
 
           {generators.length > 0 && (
@@ -475,7 +463,7 @@ export const OperationsModal = ({
                   <SymmetryOperation key={idx} symbol={gen} />
                 ))}
               </div>
-              <GeneratorSource group={group} convention={convention} generators={generators} />
+              <GeneratorSource group={group} convention={convention} setting={setting} generators={generators} />
             </div>
           )}
           <div>

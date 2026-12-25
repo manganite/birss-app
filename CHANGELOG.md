@@ -14,23 +14,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The operations dialog lists the **generators of the convention chosen** and says where they are from:
-  Birss's (Table 6, with its one misprint corrected, in `6'/m'mm'`) or those that ITC select (Vol. A,
-  Table 1.4.3.1). Before, the lists were a choice of the app; for 102 of the 122 groups they were not
-  Birss's (`222`: `2_z`, `2_x`, where Birss has `2_y`, `2_z`).
+  Birss's (Table 6, with the one misprint among its generators corrected, in `6'/m'mm'`) or those that ITC
+  select (Vol. A, Table 1.4.3.1). Before, the lists were a choice of the app: for 87 of the 122 groups not
+  Birss's (`222`: `2_z`, `2_x`, where Birss has `2_y`, `2_z`), and for 15 more in another order.
 - The symmetry groups, tensor forms and property flags are computed by the npm package
   [`symcrys`](https://github.com/manganite/symcrys) instead of the app's own group table and
   projection. Every operation, tensor form, relation and flag is the same for all 122 groups in every
   setting.
 - **Data flag, display only: odd multiples of 1/16 are shown as fractions** in the source terms and in the
-  formulas of the Simulator, `3/16` instead of 0.187 or 0.188. They occur at special angles and lie midway between two values of three decimals, so
-  that the last digit depended on the rounding error of the computed value.
+  formulas of the Simulator, `3/16` instead of 0.187 or 0.188. They occur at special angles and lie midway
+  between two values of three decimals, so that the last digit depended on the rounding error of the computed
+  value.
 - The first visit loads about 1.2 MB more (compressed), the WebAssembly module of `symcrys`; after that
   the app starts from its offline copy as before. It needs a browser with WebAssembly, and at least
   Chrome or Edge 111, Firefox 128 or Safari 16.4. While the app loads, and where a browser cannot run it,
   the page says so.
+- The full symbols of the operations dialog are written with their positions separated, `4 2 2` instead of
+  `422`.
 
 ### Fixed
 
+- In ITC mode the operations dialog showed the symmetry **operations in Birss's frame** under the ITC symbol,
+  in every version from v0.16.0, for the 31 groups whose standard frame differs between the conventions. For
+  `3m` it listed the mirror planes `m_y`, `m_30°`, `m_150°` of `31m`; now `m_x`, `m_60°`, `m_120°` of `3m1`. The
+  same held, from the versions that first showed them, for the halving subgroup, the reference axes, the polar
+  and nonpolar directions, and the cell of the monoclinic groups. The full symbol of the monoclinic groups,
+  `m'm'm` and `6'/mm'm` was Birss's too: `1 1 2` for `2`, now `1 2 1`. The tensors were right in both modes.
+- The header of a group in the Calculator, the Simulator and the Tables showed the operations of the **halving
+  subgroup** in the first setting, whichever was selected, in every version from v0.12.0. The tensors followed
+  the setting.
+- The **reference axes and polar directions of `2'm'm`, `-4'm2'` and `-6'2m'`** did not fit their operations,
+  in either mode: they were those of the class in its standard axes, to which the book does not refer these
+  groups. The polar axis of `2'm'm` is `[100]`, not `[001]`.
 - The operations dialog shows the **parent group and the halving subgroup** of `-1'`, `2'm'm`, `-4'm2'` and
   `-6'2m'`; it did not show them before. The operations of a halving subgroup are listed in the order of the
   operations list.

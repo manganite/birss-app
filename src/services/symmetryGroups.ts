@@ -259,9 +259,9 @@ export function getParentGroup(groupName: string): string | null {
 
 /** The symbols of the operations of the unitary subgroup of a black-and-white group, in the order
  * of `getSymmetryOperations`; null for a white or grey group and for an unknown key. */
-export function getHalvingSubgroup(groupName: string): string[] | null {
+export function getHalvingSubgroup(groupName: string, setting = 1): string[] | null {
   if (magneticGroup(groupName)?.kind !== 'BlackWhite') return null;
-  const group = getGroup(groupName);
+  const group = getGroup(groupName, setting);
   if (!group) return null;
   return sortSymbols(group.filter((m) => !m.isAntiUnitary).map(formatMatrixSymbol));
 }
@@ -558,12 +558,12 @@ export function getSymmetryOperations(groupName: string, setting?: number): stri
 
 /**
  * The generators that ITC select for the crystal class of a group (Vol. A, Table 1.4.3.1) in the frame of
- * the default setting, as symbols of `getSymmetryOperations`: each with the time reversal that the group
+ * a setting, as symbols of `getSymmetryOperations`: each with the time reversal that the group
  * combines with it, and time reversal itself last in a grey group. For `1` the identity.
  */
-export function getItcGeneratorSymbols(groupName: string): string[] {
-  const itc = itcSetting(groupName);
-  const group = getGroup(groupName);
+export function getItcGeneratorSymbols(groupName: string, setting = 1): string[] {
+  const itc = itcSetting(groupName, setting);
+  const group = getGroup(groupName, setting);
   if (!itc || !group) return [];
   // The package gives the generators in the lattice basis only; their Cartesian matrices are those of
   // the same operations in `cartesianOperations()`, which is in the order of `operations()`.
@@ -575,9 +575,7 @@ export function getItcGeneratorSymbols(groupName: string): string[] {
   return symbols.length > 0 ? symbols : group.map(formatMatrixSymbol);
 }
 
-/** The ITC setting of the crystal class in which the default frame of a group lies: its symbol (`31m`,
- * `2`), and whether it is the standard one of ITC. */
-export function getItcClassSetting(groupName: string): { symbol: string; isStandard: boolean } | null {
-  const setting = itcSetting(groupName)?.familyGroupMap().setting();
-  return setting ? { symbol: setting.symbol(), isStandard: setting.isStandard() } : null;
+/** The symbol of the ITC setting of the crystal class in which a frame of a group lies (`31m`, `2`). */
+export function getItcClassSymbol(groupName: string, setting = 1): string | null {
+  return itcSetting(groupName, setting)?.familyGroupMap().setting().symbol() ?? null;
 }
