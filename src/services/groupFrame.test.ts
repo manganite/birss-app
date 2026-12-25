@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { POINT_GROUPS } from '../data/pointGroups';
 import { getDefaultSetting, type Convention } from './conventionMapping';
-import { getPolarDirections, getReferenceAxes } from './groupFrame';
+import { getFullSymbol, getPolarDirections, getReferenceAxes } from './groupFrame';
 import { getGroup, getSymmetryOperations } from './symmetryGroups';
 
 /**
@@ -75,6 +75,40 @@ function isPolarByOps(ops: { m: number[][] }[], d: number[]): boolean {
   return true;
 }
 
+/** Vectors that span the directions of a set: `[u0w]` gives a and c. */
+const spanOf = (system: string, dir: string) =>
+  [
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+  ]
+    .map(([u, v, w]) => toCartesian(system, toIndexTriple(dir, u, v, w)))
+    .filter((v) => Math.hypot(...v) > 1e-9);
+
+const cross = (a: number[], b: number[]) => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
+
+/** Whether v lies in the line or the plane that the vectors span. */
+function isInSpan(span: number[][], v: number[]): boolean {
+  const normal = span.map((s) => cross(span[0], s)).find((n) => Math.hypot(...n) > 1e-9);
+  if (!normal) return Math.hypot(...cross(span[0], v)) < 1e-9;
+  return Math.abs(normal[0] * v[0] + normal[1] * v[1] + normal[2] * v[2]) < 1e-9;
+}
+
+/** The part of v that the matrix reverses: the mean of (-m)^k v over a period of 12. */
+function reversedPart(m: number[][], v: number[]): number[] {
+  let term = v;
+  const sum = [0, 0, 0];
+  for (let k = 0; k < 12; k++) {
+    term.forEach((x, i) => (sum[i] += x / 12));
+    term = applyMat(m, term).map((x) => -x);
+  }
+  return sum;
+}
+
 const FRAMES = POINT_GROUPS.flatMap(({ name, crystalSystem }) =>
   (['birss', 'itc'] as Convention[]).map((convention) => ({
     name,
@@ -120,6 +154,31 @@ describe('the frame of the operations dialog', () => {
     if (!directions) return;
     for (const dir of directions.axes) expect(isPolarByOps(ops, cart(dir)), dir).toBe(true);
     for (const dir of directions.nonpolar.flat()) expect(isPolarByOps(ops, cart(dir)), dir).toBe(false);
+    // Complete: what an operation reverses lies in one of the sets listed.
+    const sets = directions.nonpolar.flat().map((dir) => spanOf(frame.crystalSystem, dir));
+    for (const g of ops) {
+      const v = reversedPart(g.m, [0.31, 0.47, 0.83]);
+      if (Math.hypot(...v) < 1e-9) continue;
+      expect(
+        sets.some((set) => isInSpan(set, v)),
+        `${v}`,
+      ).toBe(true);
+    }
+  });
+
+  it("the full symbol is that of the frame shown: 2, m'm'm and 6'/mm'm", () => {
+    expect(getFullSymbol('2', 'birss')).toBe('112');
+    expect(getFullSymbol('2', 'itc')).toBe('1 2 1');
+    expect(getFullSymbol("m'm'm", 'birss')).toBe("2'/m' 2'/m' 2/m");
+    expect(getFullSymbol("m'm'm", 'itc')).toBe("2/m 2'/m' 2'/m'");
+    expect(getFullSymbol("6'/mm'm", 'itc')).toBe("6'/m 2'/m 2/m'");
+    // For the other groups the two sources agree, each in its own frame.
+    const differing = POINT_GROUPS.filter(
+      ({ name }) => getFullSymbol(name, 'birss')!.replace(/ /g, '') !== getFullSymbol(name, 'itc')!.replace(/ /g, ''),
+    );
+    expect(differing.map((g) => g.name).filter((name) => !["m'm'm", "6'/mm'm"].includes(name))).toEqual(
+      POINT_GROUPS.filter((g) => g.crystalSystem === 'Monoclinic').map((g) => g.name),
+    );
   });
 
   it("the groups that Birss refers to other axes: 2'm'm, -4'm2', -6'2m'", () => {

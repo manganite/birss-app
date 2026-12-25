@@ -194,7 +194,7 @@ src/
   types.ts                       # Shared prop interfaces (TensorConfig, OrientationState, SimulationState), domain unions (CrystalSystem, Parity, TimeParity, GroupType, GroupKey) and TENSOR_META
   domainTypes.ts                 # Dependency-free domain unions (R2), imported by types.ts and the data modules
   data/pointGroups.ts            # Static registry of all 122 magnetic point groups
-  services/                      # 17 non-test modules; the dependency direction is spelled out below
+  services/                      # 18 non-test modules; the dependency direction is spelled out below
     tensorCalculator.ts          # Thin barrel re-exporting the public API below
     tolerances.ts                # Shared numeric epsilons (COEFF_EPSILON, ROOT_MATCH_EPSILON, …)
     symmetryGroups.ts            # The groups from the symcrys package (ITC_SETTINGS), matrix algebra, getSymmetryOperations
@@ -204,6 +204,7 @@ src/
     nyeScheme.ts                 # Dot-diagram view model over the Q0 constraint partition
     propertyFlags.ts             # isPolar / isChiral / isFerromagnetic / isMagnetoelectric
     conventionMapping.ts         # App ↔ Birss ↔ ITC group-symbol mapping and display names
+    groupFrame.ts                # What the operations dialog says of a frame: full symbol, reference axes, polar directions
     orientation.ts               # Miller index → preset angles (hklToPresetAngles), azimuth-zero convention
     orientationScene.ts          # Scene model for the Simulator's sample-orientation widget (slab, triads, anchor corner)
     trigPoly.ts                  # Trigonometric polynomial algebra for symbolic rotation angles (phiX, phiY, psi)
@@ -253,6 +254,7 @@ are both consequences of that layering rather than separate conventions.
 | 3 | `orientation` | `tensorProjection` |
 | 3 | `orientationScene` | `tensorProjection`, `tolerances` |
 | 3 | `groupSearch` | `conventionMapping`, `data/` |
+| 3 | `groupFrame` | `symmetryGroups`, `conventionMapping`, `data/` |
 | 4 | `nyeScheme` | `tensorForms` (type-only), `tensorProjection` |
 | 4 | `trigPolyFormat` | `trigPoly`, `tensorProjection`, `symbolicProjection` (type-only), `tolerances` |
 | 5 | `tensorCalculator` | the barrel — re-exports from seven of the above |
@@ -288,6 +290,8 @@ What each module is for, and the constraints that are not visible in the graph:
   plus the form signatures behind the sharing partitions.
 - **`nyeScheme.ts`** — the dot-diagram view model. A view over `reducedPartition`, deliberately
   not a second derivation of it, so the diagram and the relation list cannot disagree.
+- **`groupFrame.ts`** — what the operations dialog says of a group that depends on the frame shown: the
+  full symbol, the reference axes, and the polar directions (from the package).
 - **`trigPoly.ts`** — trigonometric polynomial representation (`TrigPoly`) and algebra
   (`trigAdd`, `trigMul`, `trigEval`, `trigSimplify`) for three rotation angles.
 - **`symbolicProjection.ts`** — `calculateSymbolicSHGExpressions`: builds a symbolic rotation

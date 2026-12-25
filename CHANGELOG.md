@@ -35,8 +35,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In ITC mode the operations dialog showed the symmetry **operations in Birss's frame** under the ITC symbol,
   in every version from v0.16.0, for the 31 groups whose standard frame differs between the conventions. For
   `3m` it listed the mirror planes `m_y`, `m_30°`, `m_150°` of `31m`; now `m_x`, `m_60°`, `m_120°` of `3m1`. The
-  same holds for the operations of the halving subgroup, the reference axes, the polar and nonpolar directions
-  and the cell of the monoclinic groups. The tensors were right in both modes.
+  same held, from the versions that first showed them, for the halving subgroup, the reference axes, the polar
+  and nonpolar directions, and the cell of the monoclinic groups. The full symbol of the monoclinic groups,
+  `m'm'm` and `6'/mm'm` was Birss's too: `112` for `2`, now `1 2 1`. The tensors were right in both modes.
 - The header of a group in the Calculator, the Simulator and the Tables showed the operations of the **halving
   subgroup** in the first setting, whichever was selected, in every version from v0.12.0. The tensors followed
   the setting.

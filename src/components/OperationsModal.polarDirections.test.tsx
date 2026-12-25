@@ -49,6 +49,14 @@ describe('OperationsModal -- the frame of the convention', () => {
     expect(render("2'/m", 'itc')).toContain('α = γ = 90° (b-unique setting)');
   });
 
+  it("6'/mm'm: the full symbol fits the title", () => {
+    const full = (convention: Convention) =>
+      formulas(part(render("6'/mm'm", convention), 'Full HM', 'Shubnikov'))
+        .join(' ')
+        .replace(/[{}^]/g, '');
+    expect(full('birss')).not.toBe(full('itc'));
+  });
+
   it("2'm'm: the twofold axis along x is the polar axis, in both modes", () => {
     for (const convention of ['birss', 'itc'] as const) {
       const html = render("2'm'm", convention);

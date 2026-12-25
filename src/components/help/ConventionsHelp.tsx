@@ -112,8 +112,10 @@ export function ConventionsHelp() {
         <p className="text-sm opacity-70 leading-relaxed">
           <strong>Convention</strong> is a separate choice from <strong>setting</strong> above: setting picks{' '}
           <em>which</em> physical frame is selected; convention only picks <em>which naming rule</em> labels that frame.
-          Switching convention never changes the selected frame or any computed tensor value — only which symbol is
-          displayed, and whose generators the dialog of a group lists.
+          Switching convention never changes a frame selected in the Calculator, the Simulator or the Tables, nor any
+          computed tensor value there — only which symbol is displayed. The dialog of a group in the Explorer has no
+          setting to select: it shows the group in the standard frame of the chosen convention, with the generators of
+          that source.
         </p>
         <p className="text-sm opacity-70 leading-relaxed">
           The convention is a single global toggle (<strong>BIRSS | ITC</strong>) in the app header. It relabels group

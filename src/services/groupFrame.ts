@@ -2,11 +2,19 @@
  * groupFrame.ts
  *
  * What the operations dialog says about a group that depends on its frame, for the setting shown: the
- * orientation of the reference axes, and the polar and nonpolar directions.
+ * full Hermann-Mauguin symbol, the orientation of the reference axes, and the polar and nonpolar directions.
  */
 
-import { REFERENCE_AXES, getFamilyClass } from '../data/groupNotation';
+import { FULL_HM, REFERENCE_AXES, getFamilyClass } from '../data/groupNotation';
+import { getDefaultSetting, type Convention } from './conventionMapping';
 import { itcSetting } from './symmetryGroups';
+
+/** The full Hermann-Mauguin symbol of a group in the standard frame of a convention: Birss's by the
+ * vendored table, ITC's (`1 2 1`) by the package. */
+export function getFullSymbol(groupName: string, convention: Convention): string | undefined {
+  if (convention === 'birss') return FULL_HM[groupName];
+  return itcSetting(groupName, getDefaultSetting(groupName, convention))?.fullSymbol();
+}
 
 /**
  * The reference axes of the classes in frames that are not Birss's, in the notation of `REFERENCE_AXES`,
