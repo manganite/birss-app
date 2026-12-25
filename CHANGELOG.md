@@ -30,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `1` that fixes the orientation: `321` and `312` instead of `32` and `312`, likewise for the families of `3m`
   and `-3m` and for their magnetic groups (`32'1`, `3211'`). The names of the groups in lists and headings
   stay as they were. Display only.
+- The **search finds a group also by the symbols of its settings**, those shown in the chosen convention: `2mm`
+  finds `mm2`, `312` finds `32`, and so does `321` in ITC mode. The list goes on showing the names of the groups.
 - The first visit loads about 1.2 MB more (compressed), the WebAssembly module of `symcrys`; after that
   the app starts from its offline copy as before. It needs a browser with WebAssembly, and at least
   Chrome or Edge 111, Firefox 128 or Safari 16.4. While the app loads, and where a browser cannot run it,
