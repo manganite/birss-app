@@ -414,9 +414,8 @@ tensors are additionally classified by their behaviour under the **time-reversal
   $d_{ijk\ldots} \xrightarrow{R} +\,d_{ijk\ldots}$. Examples: electric permittivity, elastic
   stiffness, thermal conductivity.
 - A **c-tensor** ("**c**hange of sign"): components *all flip sign* under R,
-  $d_{ijk\ldots} \xrightarrow{R} -\,d_{ijk\ldots}$. Examples: piezomagnetic tensor, magnetic
-  susceptibility (as a property relating magnetic field to magnetisation in a magnetically ordered
-  material).
+  $d_{ijk\ldots} \xrightarrow{R} -\,d_{ijk\ldots}$. Examples: piezomagnetic tensor,
+  magnetoelectric tensor.
 
 Birss uses **m** for even rank (m ∈ {0, 2, 4} → Tables 4b, 4d, 4f) and **n** for odd
 rank (n ∈ {1, 3} → Tables 4c, 4e) throughout Tables 4a–4f and Table 7.
@@ -435,10 +434,13 @@ each with its own Table 7 column (columns 5–12):
 | 11 | c-tensor, polar, odd rank *n* |
 | 12 | c-tensor, axial, odd rank *n* |
 
-The i-/c-tensor distinction is only meaningful for magnetically ordered crystals. For **classical
-point groups** (𝒢, type I) and **grey groups** (𝒢′, type II — time-reversal itself a symmetry),
-all c-tensors vanish identically. The full treatment — how to read i-/c-tensor symbol classes from
-Table 7, and the nullity rules (a)–(e) governing when specific tensor types vanish — is in §11
+For the **non-magnetic groups** (𝒢′, grey, type II — time-reversal itself a symmetry) all c-tensors of
+static properties vanish identically, so that for these the distinction matters only in magnetically ordered
+crystals, which are described by the
+**magnetic groups**: the classical groups without time-reversal (𝒢, type I) and the additional ones (𝓜,
+type III). For 𝒢, too, c-tensors need not vanish: without an operation that contains `R` they have the form of
+the i-tensors (Birss pp. 122–123; Table 7, rows of 𝒢). The full treatment — how to read i-/c-tensor symbol
+classes from Table 7, and the nullity rules (a)–(e) governing when specific tensor types vanish — is in §11
 and §13.
 
 ---
@@ -988,8 +990,8 @@ For a magnetic point group, every property tensor is classified (§5) as an
 or a **c-tensor** (Table 7 columns 9–12, derived from the "Associated classical
 groups" A and B). For *static* properties, Birss gives five nullity rules:
 
-- **(a)** For materials with **no magnetic order** (described by the 32 classical
-  point groups `𝒢′`, for which time-reversal `1'` is an exact symmetry operation),
+- **(a)** For materials with **no magnetic order** (described by the 32 non-magnetic
+  groups `𝒢′`, for which time-reversal `1'` is an exact symmetry operation),
   **all c-tensors vanish identically** — it is the *magnetically ordered* crystal's
   magnetic point group, not `𝒢′`, that determines via rules (b)–(e) below whether a
   c-tensor is null.
@@ -1035,3 +1037,6 @@ materials).
 - **2026-11-20** (PR #4): Added the sixth documented book error, the operator
   ±4̲_z printed for `4/m'mm` in Table 6 (correct: `±-4'_z`).
 - **2026-12-25** (issue #6): The entry of `-3m` in Table 4a quoted as printed, `3//z, 2//y`.
+- **2026-12-26** (PR #11): §5 said that all c-tensors vanish for the classical groups 𝒢 (type I) as well; by
+  Birss pp. 122–123 that holds for the non-magnetic groups 𝒢′ only, and for static properties. The magnetic susceptibility was given as an
+  example of a c-tensor; it relates two quantities that both change sign, so that it is an i-tensor.

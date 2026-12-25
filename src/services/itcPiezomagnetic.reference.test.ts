@@ -95,7 +95,7 @@ function extractGroupKeysFromEntry(entry: string): GroupKey[] {
       const altCandidates = bracketMatch[2].split(/[;,]/).map((s) => s.trim());
       const candidates = [primary, ...altCandidates];
       // Resolve by ITC_SETTINGS membership, not bracket position: ITC's own primary-listed form
-      // is not always an app key (see Block 5's `m'2m [2'm'm]`, documented in the reference file).
+      // is not always an app key (see Block 5's `m'2'm [2'm'm]`, documented in the reference file).
       const resolved = candidates.filter((c) => ITC_SETTINGS[c]);
       const pick = resolved.includes(primary) ? primary : resolved[0];
       keys.push({ key: pick ?? primary, uncertain: uncertain || resolved.length === 0 });

@@ -178,7 +178,7 @@ frozen identifier for each of the 90 rows and was never edited in this pass.
   coincide for classical groups).
 - For the **58 black-and-white (BW, primed) rows**:
   - **i-tensor columns (5-8)** = Table 4a's entry for `G = unprime(column 2)`, the parent classical
-    (grey) group. This is unchanged from the prior pass — i-tensor depends only on G, which is
+    group. This is unchanged from the prior pass — i-tensor depends only on G, which is
     determined purely by column 2.
   - **"Associated classical group A" (column 3)** is the group `A = H ∪ (−c₁)H`, where `H` is the
     subgroup of spatial operations *not* paired with time reversal in M (i.e. Table 6's "Classical
@@ -274,3 +274,4 @@ to a case where three independent book-internal signals (the printed generator, 
   (verified against all 58 BW rows at rank 3). Documented two book-misprint findings from that
   audit as notes (rows `(-6'2m')` and `-6m'2'`); cells left as printed (faithful transcription of
   the book's own errors, not app or transcription faults).
+- **2026-12-26** (PR #11): The parent G of the black-and-white rows is a classical group, not a grey one.
