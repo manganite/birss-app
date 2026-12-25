@@ -78,14 +78,14 @@ Groups: D2 (`222`); C2v (`mm2 [2mm; m2m]`); D2h (`mmm`)
 ```
 
 ## Block 5 -- orthorhombic, black-white
-Groups: D2(C2) (`2'2'2`); C2v(C2) (`m'm'2`); C2v(Cs) (`m'2m [2'm'm]`); D2h(C2h) (`m'm'm`)
+Groups: D2(C2) (`2'2'2`); C2v(C2) (`m'm'2`); C2v(Cs) (`m'2'm [2'm'm]`); D2h(C2h) (`m'm'm`)
 ```
 0   0   0   0   L15 0
 0   0   0   L24 0   0
 L31 L32 L33 0   0   0
 ```
 > Note on C2v(Cs): unlike this file's other bracketed entries (where the app key precedes the
-> bracket, e.g. `-42m [-4m2]`), here **`m'2m` is ITC's own primary-listed form and does not exist
+> bracket, e.g. `-42m [-4m2]`), here **`m'2'm` is ITC's own primary-listed form and does not exist
 > in the app's `ITC_SETTINGS`; `2'm'm` (in brackets) is both ITC's same-form alternative and the
 > app's actual key** -- confirmed against the ITC p. 135 scan (maintainer, 2026-07-04). Bracket
 > order is left exactly as ITC prints it (not normalised) so this file stays a faithful
@@ -191,12 +191,15 @@ Groups: T, Th (`23`, `m-3`); O(T) (`4'32'`); Td(T) (`-4'3m'`); Oh(Th) (`m-3m'`)
 
 ## Changelog
 
+- **2026-12-26**: The first orientation of C2v(Cs) in Block 5 corrected against print (p. 135): `m'2'm`, not
+  `m'2m`, here and in the notes that quote it. With a single prime the three elements form no group, since
+  the product of 2 and m is the m without prime that `m'` excludes.
 - **2026-07-04** (later same day): Removed the `(?)` uncertainty marker from Block 16's Oh(Th)
   entry (`m-3m'`). The Phase-1 reference audit computes the app's MD-c projection for `m-3m'`
   (no `ALTERNATE_SETTINGS` entry, setting 1 only) and it matches this block's `L14` family
   cleanly with zero deviation, resolving the transcription doubt empirically.
 - **2026-07-04** (later same day): Added a note to Block 5's C2v(Cs) entry clarifying that
-  `m'2m [2'm'm]` is not a bracket-order slip: ITC's own primary-listed form (`m'2m`) is not an
+  `m'2'm [2'm'm]` is not a bracket-order slip: ITC's own primary-listed form (`m'2'm`) is not an
   app key, while the bracketed same-form alternative (`2'm'm`) is -- confirmed against the ITC
   p. 135 scan. Bracket order left as printed; the reference test resolves app keys by
   `ITC_SETTINGS` membership rather than position relative to the bracket.

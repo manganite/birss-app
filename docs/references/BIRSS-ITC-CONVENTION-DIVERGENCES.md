@@ -280,7 +280,7 @@ against the print-verified table, brackets included. The grey derivatives of the
   label is internal to his derivation (relative to the parent frame), not an ITC divergence.
   *Footnote (verified 2026-07-04): ITC's two tables print different **primary** settings for this
   one group. Table 1.5.2.3 (magnetic point groups) lists `2'm'm` -- the app key, operators
-  {1, m_z, 2'_x, m'_y}. Table 1.5.7.1 (piezomagnetic) lists `m'2m [2'm'm]` -- primary `m'2m`, with
+  {1, m_z, 2'_x, m'_y}. Table 1.5.7.1 (piezomagnetic) lists `m'2'm [2'm'm]` -- primary `m'2'm`, with
   the app key `2'm'm` as the bracketed same-form alternative. Both give the same tensor form; only
   ITC's primary-label choice differs between its tables, so the "not divergent" conclusion is
   unaffected. (This is why the ITC-1.5.7.1 companion data file resolves app keys by Schoenflies,
@@ -388,10 +388,11 @@ D3d(D3) form.
 
 - **2026-12-25 (Revision 3):** Sec. 3 says where "x along a" comes from (Birss, Fig. 1.1b and p. 6) and how
   the symmetry `-6m2` of the cell of that figure (p. 32) goes with it. Sec. 7C: the labels of the trigonal
-  settings in ITC mode. ITC Vol. A cited by the section numbers of the 2016 edition. Sec. 10: `birss-itc-comparison.md`
-  no longer has the superseded reading.
+  settings in ITC mode, and `m'2'm`, not `m'2m`, as ITC Table 1.5.7.1 prints for C2v(Cs). ITC Vol. A cited
+  by the section numbers of the 2016 edition. Sec. 10: `birss-itc-comparison.md` no longer has the
+  superseded reading.
 - **2026-07-04 (Revision 2b):** Added a C2v(Cs) footnote in Sec. 7C recording that ITC Table
-  1.5.2.3 (`2'm'm`) and Table 1.5.7.1 (`m'2m [2'm'm]`) use different primary settings for this group
+  1.5.2.3 (`2'm'm`) and Table 1.5.7.1 (`m'2'm [2'm'm]`) use different primary settings for this group
   (same tensor form) -- both symbols scan/text-verified; surfaced during the ITC-1.5.7.1
   piezomagnetic anchor work. Also normalized the whole file to pure ASCII (subscripts, arrows,
   box-drawing, Greek) to make it immune to encoding round-trips on Windows/WSL transfer.
