@@ -7,7 +7,7 @@ import type { Convention } from '../services/conventionMapping';
 /**
  * The generators in the operations dialog (#161): Birss's in Birss mode, those that ITC select in ITC
  * mode, each with its source. The lists themselves are held against print in
- * `operatorSet.reference.test.ts` and checked in `symmetryGroups.test.ts`.
+ * `operatorSet.reference.test.ts` (Birss) and `itcGenerators.reference.test.ts` (ITC).
  */
 const section = (name: string, convention: Convention) => {
   const group = POINT_GROUPS.find((p) => p.name === name)!;
@@ -17,36 +17,49 @@ const section = (name: string, convention: Convention) => {
 };
 const tex = (html: string) => [...html.matchAll(/<annotation[^>]*>([^<]*)</g)].map((m) => m[1]);
 
+/** The line below the generators, as plain text; a formula by its LaTeX source. */
+const source = (name: string, convention: Convention) => {
+  const html = section(name, convention);
+  const line = html.slice(html.indexOf('text-[11px]'));
+  return line
+    .slice(line.indexOf('>') + 1, line.indexOf('</p>'))
+    .replace(/<span class="katex">[\s\S]*?<annotation[^>]*>([^<]*)<[\s\S]*?<\/span><\/span><\/span>/g, '$1')
+    .replace(/&#x27;/g, "'");
+};
+
 describe('OperationsModal -- generators by convention', () => {
   it("222: Birss's 2_y, 2_z; in ITC mode 2_z, 2_y", () => {
     expect(tex(section('222', 'birss'))).toEqual(['2_{y}', '2_{z}']);
-    expect(section('222', 'birss')).toContain('Birss, Table 6');
-    expect(tex(section('222', 'itc'))).toEqual(['2_{z}', '2_{y}']);
-    expect(section('222', 'itc')).toContain('ITC Vol. A');
+    expect(tex(section('222', 'itc')).slice(0, 2)).toEqual(['2_{z}', '2_{y}']);
   });
 
-  it("2': Birss's identity is explained, and ITC mode has none", () => {
-    expect(section("2'", 'birss')).toContain('Generators (2)');
-    expect(section("2'", 'birss')).toContain('The identity generates');
-    expect(section("2'", 'itc')).toContain('Generators (1)');
+  it("Birss's source: Table 6, with a word where the reader needs one", () => {
+    expect(source('222', 'birss')).toBe('Birss, Table 6.');
+    expect(source('6mm', 'birss')).toBe('Birss, Table 6. The sense of a rotation is not given.');
+    expect(source('23', 'birss')).toContain('The sense of a rotation is not given.');
+    expect(source("6'/m'mm'", 'birss')).toContain('a misprint');
+    for (const { name } of POINT_GROUPS) {
+      expect(source(name, 'birss').includes('misprint'), name).toBe(name === "6'/m'mm'");
+      expect(source(name, 'birss').includes('The identity'), name).toBe(["11'", "-1'", "2'", "m'"].includes(name));
+    }
+    expect(source("2221'", 'birss')).toBe('Birss, Table 6, for the group without time reversal, and time reversal.');
   });
 
-  it('6mm: the misprint of the book is corrected (2_z, not m_y twice), and 3_z has no sense', () => {
-    expect(tex(section('6mm', 'birss'))).toEqual(['2_{z}', 'm_{y}', '3_{z}']);
-    expect(section('6mm', 'birss')).toContain('leave out the sense');
-    expect(section('6mm', 'itc')).not.toContain('leave out the sense');
+  it("ITC's source names the setting of the operations", () => {
+    expect(source('222', 'itc')).toContain('ITC Vol. A, Table 1.4.3.1, for ');
+    expect(source('222', 'itc')).not.toContain('setting');
+    expect(source('3m', 'itc')).toContain('31m');
+    expect(source('3m', 'itc')).toContain('This is the setting of the operations below, not the standard one of ITC.');
+    expect(source('2', 'itc')).toContain('with the unique axis c');
+    expect(source("2'2'2", 'itc')).toContain('each with time reversal where the group has it');
+    expect(source("2221'", 'itc')).toContain(', and time reversal');
+    expect(source("2'm'm", 'itc')).toContain('in the axes of');
   });
 
   it('1: the identity in both modes', () => {
     for (const convention of ['birss', 'itc'] as const) {
       expect(section('1', convention)).toContain('Generators (1)');
-      expect(section('1', convention)).not.toContain('The identity generates');
+      expect(source('1', convention)).not.toContain('The identity');
     }
-  });
-
-  it('a grey group: time reversal with the generators of the group without it', () => {
-    expect(section("2221'", 'birss')).toContain('and time reversal');
-    expect(section("2221'", 'birss')).toContain('Generators (3)');
-    expect(section("2221'", 'itc')).toContain('Generators (3)');
   });
 });

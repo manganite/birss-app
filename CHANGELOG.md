@@ -14,9 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The operations dialog lists the **generators of the convention chosen** and says where they are from:
-  in Birss mode those of Birss's Table 6, with the misprints of the book corrected, in ITC mode those that
-  ITC Vol. A selects. Before, the lists were a choice of the app; for 102 of the 122 groups they were
-  neither (`222`: `2_z`, `2_x`, where Birss has `2_y`, `2_z`).
+  Birss's (Table 6, with its one misprint corrected, in `6'/m'mm'`) or those that ITC select (Vol. A,
+  Table 1.4.3.1). Before, the lists were a choice of the app; for 102 of the 122 groups they were not
+  Birss's (`222`: `2_z`, `2_x`, where Birss has `2_y`, `2_z`).
 - The symmetry groups, tensor forms and property flags are computed by the npm package
   [`symcrys`](https://github.com/manganite/symcrys) instead of the app's own group table and
   projection. Every operation, tensor form, relation and flag is the same for all 122 groups in every

@@ -21,6 +21,7 @@ them at test time. Change these only to correct a transcription against print.
 
 | file |
 | --- |
+| [`ITC-table-1.4.3.1-generators.md`](ITC-table-1.4.3.1-generators.md) |
 | [`ITC-table-1.5.2.4-ferromagnetic.md`](ITC-table-1.5.2.4-ferromagnetic.md) |
 | [`ITC-table-1.5.7.1-piezomagnetic.md`](ITC-table-1.5.7.1-piezomagnetic.md) |
 | [`ITC-table-1.5.8.1-magnetoelectric-groups.md`](ITC-table-1.5.8.1-magnetoelectric-groups.md) |

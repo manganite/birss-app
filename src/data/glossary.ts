@@ -52,7 +52,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     id: 'convention',
     term: 'Symbol Convention (Birss vs ITC)',
     brief:
-      'Which source’s Hermann-Mauguin naming rule labels the current frame. Never changes the physics or the selected setting -- only which symbol is shown.',
+      'Which source’s Hermann-Mauguin naming rule labels the current frame. Never changes the physics or the selected setting -- only which symbol is shown, and whose generators the group dialog lists.',
     helpTab: 'conventions',
   },
   {

@@ -5,6 +5,7 @@ import { X, Calculator, Activity, Table2, Check, Minus, BookOpen } from 'lucide-
 import {
   getSymmetryOperations,
   getItcGeneratorSymbols,
+  getItcClassSetting,
   getAlternateSettings,
   getParentGroup,
   getHalvingSubgroup,
@@ -138,7 +139,7 @@ function PolarDirections({ group }: { group: PointGroupData }) {
   );
 }
 
-/** Whose generators the dialog lists. */
+/** Whose generators the dialog lists, and in which setting: always the one of the operations. */
 function GeneratorSource({
   group,
   convention,
@@ -148,24 +149,50 @@ function GeneratorSource({
   convention: Convention;
   generators: readonly string[];
 }) {
-  let text: string;
-  if (convention === 'itc') {
-    text =
-      group.type === 'I'
-        ? 'Selected in ITC Vol. A for this setting.'
-        : 'Selected in ITC Vol. A for the crystal class in this setting, with the time reversal of the group.';
-  } else if (group.type === 'II') {
-    text = "Birss's generators of the group without time reversal (Table 6), and time reversal.";
-  } else {
-    text = 'Birss, Table 6, with the misprints of the book corrected.';
-    if (generators.length > 1 && generators[0] === '1') {
-      text += ' The identity generates the operations without time reversal, which here is itself alone.';
-    }
-  }
-  if (convention === 'birss' && generators.some((symbol) => /^-?[346]_/.test(symbol))) {
-    text += ' The symbols of the book leave out the sense of a rotation.';
-  }
-  return <p className="mt-2 text-[11px] text-ink/50 leading-relaxed">{text}</p>;
+  return (
+    <p className="mt-2 text-[11px] text-ink/70 leading-relaxed">
+      {convention === 'itc' ? <ItcSource group={group} /> : <BirssSource group={group} generators={generators} />}
+    </p>
+  );
+}
+
+function BirssSource({ group, generators }: { group: PointGroupData; generators: readonly string[] }) {
+  const hasIdentity = generators.length > 1 && generators[0] === '1';
+  return (
+    <>
+      {group.type === 'II'
+        ? 'Birss, Table 6, for the group without time reversal, and time reversal.'
+        : 'Birss, Table 6.'}
+      {group.name === "6'/m'mm'" && ' The book has 2′ about y for 2′ about z, a misprint.'}
+      {hasIdentity && ' The identity generates the operations without time reversal, here itself alone.'}
+      {generators.some((symbol) => /^-?[346]_/.test(symbol)) && ' The sense of a rotation is not given.'}
+    </>
+  );
+}
+
+function ItcSource({ group }: { group: PointGroupData }) {
+  const setting = getItcClassSetting(group.name);
+  if (!setting) return null;
+  const { symbol, isStandard } = setting;
+  // The monoclinic symbols are the same for either unique axis.
+  const isMonoclinic = group.crystalSystem === 'Monoclinic';
+  return (
+    <>
+      ITC Vol. A, Table 1.4.3.1, for {group.type === 'I' ? '' : 'the crystal class '}
+      {/* ITC select no generators for 2mm, the frame of 2'm'm. */}
+      <FormatPointGroup name={symbol === '2mm' ? 'mm2' : symbol} />
+      {symbol === '2mm' && (
+        <>
+          {' '}
+          in the axes of <FormatPointGroup name="2mm" />
+        </>
+      )}
+      {isMonoclinic && ' with the unique axis c'}
+      {group.type === 'II' && ', and time reversal'}
+      {group.type === 'III' && ', each with time reversal where the group has it'}.
+      {!isStandard && ' This is the setting of the operations below, not the standard one of ITC.'}
+    </>
+  );
 }
 
 interface OperationsModalProps {

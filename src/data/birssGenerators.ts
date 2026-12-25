@@ -1,11 +1,11 @@
 /**
  * The generators of each group as Birss prints them, in the printed order: Table 6 (pp. 91-98), first those of
  * the subgroup without time reversal, then the additional ones; for a grey group, which the table leaves
- * out, those of its parent and time reversal. The misprints of the book are corrected as the vendored
- * tables document them (`birss-tables/conventions-reference.md`, `table-6.md`).
+ * out, those of its parent and time reversal. One entry of the book is a misprint and corrected:
+ * `6'/m'mm'` has σ'(2) for σ'(3) (`birss-tables/table-6.md`).
  *
- * As symbols of `getSymmetryOperations`, in the default setting, but without the sense of a rotation, as
- * Birss names them (`3_z`, `4_z`). `operatorSet.reference.test.ts` holds them against `birss-tables/table-nomenclature.md`, Tables B and C, and the matrices σ(0)-σ(9).
+ * As symbols of `getSymmetryOperations`, in the default setting, but without the sense of a rotation:
+ * the matrices can be read as rotations of the axes or of the crystal. `operatorSet.reference.test.ts` holds them against `birss-tables/table-nomenclature.md`, Tables B and C, and the matrices σ(0)-σ(9).
  */
 export const BIRSS_GENERATORS: Record<string, readonly string[]> = {
   '1': ['1'],

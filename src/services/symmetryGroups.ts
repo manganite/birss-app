@@ -557,9 +557,9 @@ export function getSymmetryOperations(groupName: string, setting?: number): stri
 }
 
 /**
- * The generators that ITC select for the default setting of a group (Vol. A, "Generators selected"), as
- * symbols of `getSymmetryOperations`: those of the crystal class, each with the time reversal that the
- * group combines with it, and time reversal itself last in a grey group. For `1` the identity.
+ * The generators that ITC select for the crystal class of a group (Vol. A, Table 1.4.3.1) in the frame of
+ * the default setting, as symbols of `getSymmetryOperations`: each with the time reversal that the group
+ * combines with it, and time reversal itself last in a grey group. For `1` the identity.
  */
 export function getItcGeneratorSymbols(groupName: string): string[] {
   const itc = itcSetting(groupName);
@@ -573,4 +573,11 @@ export function getItcGeneratorSymbols(groupName: string): string[] {
     .map((generator) => formatMatrixSymbol(group[operations.findIndex((op) => op.equals(generator))]));
   // `1` has no generator but its only operation.
   return symbols.length > 0 ? symbols : group.map(formatMatrixSymbol);
+}
+
+/** The ITC setting of the crystal class in which the default frame of a group lies: its symbol (`31m`,
+ * `2`), and whether it is the standard one of ITC. */
+export function getItcClassSetting(groupName: string): { symbol: string; isStandard: boolean } | null {
+  const setting = itcSetting(groupName)?.familyGroupMap().setting();
+  return setting ? { symbol: setting.symbol(), isStandard: setting.isStandard() } : null;
 }
