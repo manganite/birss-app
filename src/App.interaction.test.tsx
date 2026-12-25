@@ -152,8 +152,13 @@ describe('App — group search combobox (jsdom)', () => {
       await choose();
       await user.keyboard('{ArrowDown}');
       expect(expanded()).toBe('true');
+      const highlighted = () => combobox.getAttribute('aria-activedescendant');
       const first = within(screen.getByRole('listbox')).getAllByRole('option')[0];
-      expect(combobox.getAttribute('aria-activedescendant')).toBe(first.id);
+      expect(highlighted()).toBe(first.id);
+      // A choice by the keyboard leaves no row highlighted, which Enter would choose with the list closed.
+      await user.keyboard('{Enter}');
+      expect(expanded()).toBe('false');
+      expect(highlighted()).toBeNull();
     },
     TIMEOUT_MS,
   );
