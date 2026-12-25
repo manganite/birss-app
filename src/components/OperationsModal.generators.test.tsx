@@ -3,11 +3,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { OperationsModal } from './OperationsModal';
 import { POINT_GROUPS } from '../data/pointGroups';
 import type { Convention } from '../services/conventionMapping';
+import { getItcGeneratorSymbols } from '../services/symmetryGroups';
 
 /**
  * The generators in the operations dialog (#161): Birss's in Birss mode, those that ITC select in ITC
- * mode, each with its source. The lists themselves are held against print in
- * `operatorSet.reference.test.ts` (Birss) and `itcGenerators.reference.test.ts` (ITC).
+ * mode, each with its source. Birss's lists are held against print in `operatorSet.reference.test.ts`;
+ * ITC's come from `symcrys`, which holds them against print itself, so that only their way into the
+ * dialog is tested here.
  */
 const section = (name: string, convention: Convention) => {
   const group = POINT_GROUPS.find((p) => p.name === name)!;
@@ -54,6 +56,14 @@ describe('OperationsModal -- generators by convention', () => {
     expect(source("2'2'2", 'itc')).toContain('each with time reversal where the group has it');
     expect(source("2221'", 'itc')).toContain(', and time reversal');
     expect(source("2'm'm", 'itc')).toContain('in the axes of');
+  });
+
+  it("ITC's generators in the frame of the dialog, in their order, with the time reversal of the group", () => {
+    expect(getItcGeneratorSymbols('3m')).toEqual(['3_z⁺', 'm_150°']);
+    expect(getItcGeneratorSymbols('m-3m')).toEqual(['2_z', '2_y', '3_[111]⁺', '2_45°', '-1']);
+    expect(getItcGeneratorSymbols("4'mm'")).toEqual(['2_z', "4_z⁺'", 'm_y']);
+    expect(getItcGeneratorSymbols("2'm'm")).toEqual(["2_x'", 'm_z']);
+    expect(getItcGeneratorSymbols("41'")).toEqual(['2_z', '4_z⁺', "1'"]);
   });
 
   it('1: the identity in both modes', () => {
