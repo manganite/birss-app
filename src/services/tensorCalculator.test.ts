@@ -117,6 +117,13 @@ describe('formatCoeff', () => {
     [1 / Math.sqrt(6), '\\frac{1}{\\sqrt{6}}'],
     [2 / Math.sqrt(6), '\\frac{2}{\\sqrt{6}}'],
     [0.123456, '0.123'],
+    // An odd multiple of 1/16 does not depend on the rounding error of the number.
+    [3 / 16, '\\frac{3}{16}'],
+    [0.18749999999999994, '\\frac{3}{16}'],
+    [-1 / 16, '\\frac{1}{16}'],
+    [21 / 16, '\\frac{21}{16}'],
+    [0.1874963, '0.187'],
+    [0.8124934, '0.812'],
   ])('formatCoeff(%p) === %p', (input, expected) => {
     expect(formatCoeff(input)).toBe(expected);
   });

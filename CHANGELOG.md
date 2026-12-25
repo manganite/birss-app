@@ -21,10 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [`symcrys`](https://github.com/manganite/symcrys) instead of the app's own group table and
   projection. Every operation, tensor form, relation and flag is the same for all 122 groups in every
   setting.
-- **Data flag, display only: the last shown digit of some coefficients of source terms can change, in either
-  direction.** A coefficient that is exactly an odd multiple of 1/16, as at special angles, lies between two
-  values of three decimals: 3/16 = 0.1875 is shown as 0.187 or 0.188, by the last binary digit of the computed
-  value, which can be another one now. The numbers themselves are the same to 9·10⁻¹⁶.
+- **Data flag, display only: odd multiples of 1/16 are shown as fractions** in the source terms and in the
+  formulas of the Simulator, `3/16` instead of 0.187 or 0.188. They occur at special angles and lie midway between two values of three decimals, so
+  that the last digit depended on the rounding error of the computed value.
 - The first visit loads about 1.2 MB more (compressed), the WebAssembly module of `symcrys`; after that
   the app starts from its offline copy as before. It needs a browser with WebAssembly, and at least
   Chrome or Edge 111, Firefox 128 or Safari 16.4. While the app loads, and where a browser cannot run it,

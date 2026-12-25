@@ -30,6 +30,8 @@ export interface LabFrameFixture {
  * independent guard of this path. Regenerate only by re-capturing from a
  * known-good base; never edit to turn a red pin green (AGENTS.md, "Safety net
  * first"). Same labeling class as shgUnification.pins.test.ts.
+ *
+ * R7 re-captured 2026-12-25: odd multiples of 1/16 are written as fractions.
  */
 export const ROTATED_SHG_FIXTURES: RotatedSHGFixture[] = [
   // R1: mm2 ED i-type at k||x (0, -90)
@@ -175,7 +177,7 @@ export const ROTATED_SHG_FIXTURES: RotatedSHGFixture[] = [
       {
         component: 'S_Y',
         expression:
-          '\\chi_{yyz}(\\frac{3}{8}E_X^2 + \\frac{\\sqrt{6}}{4}E_X E_Y - \\frac{3}{4}E_Y^2) - \\frac{1}{4}\\chi_{zxx}E_X^2 + \\chi_{zyy}(-0.062E_X^2 - 0.306E_X E_Y - \\frac{3}{8}E_Y^2) + \\chi_{zzz}(-0.187E_X^2 + 0.306E_X E_Y - \\frac{1}{8}E_Y^2)',
+          '\\chi_{yyz}(\\frac{3}{8}E_X^2 + \\frac{\\sqrt{6}}{4}E_X E_Y - \\frac{3}{4}E_Y^2) - \\frac{1}{4}\\chi_{zxx}E_X^2 + \\chi_{zyy}(-\\frac{1}{16}E_X^2 - 0.306E_X E_Y - \\frac{3}{8}E_Y^2) + \\chi_{zzz}(-\\frac{3}{16}E_X^2 + 0.306E_X E_Y - \\frac{1}{8}E_Y^2)',
       },
       {
         component: 'S_Z',
