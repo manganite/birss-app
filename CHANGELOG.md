@@ -49,6 +49,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The operations dialog shows the **parent group and the halving subgroup** of `-1'`, `2'm'm`, `-4'm2'` and
   `-6'2m'`; it did not show them before. The operations of a halving subgroup are listed in the order of the
   operations list.
+- The **reference axes of `-3m` and `-6`** have `3//z`, as Birss prints them (Table 4a, p. 57), not `-3//z`; so
+  have those of their magnetic groups. `-6` has no rotoinversion -3. Display only, in the operations dialog and
+  on the Tables page.
 
 ## [0.25.1] - 2026-11-21
 

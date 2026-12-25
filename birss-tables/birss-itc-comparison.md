@@ -49,18 +49,17 @@ Birss's z plays the role of ITC's b.
 
 ---
 
-## 2. The 90 Magnetic Point Groups (Types II and III)
+## 2. The 90 Magnetic Point Groups (Types I and III)
 
 ### 2.1 Hermann–Mauguin symbols
 
-All 90 short HM symbols match between Birss Table 6 and ITC Table 1.5.2.3,
-**except one**:
+Apart from the bar of the cubic symbols (§1.1), all short HM symbols match between Birss Table 6 and
+ITC Table 1.5.2.3 **except two**:
 
-| Magnetic group | ITC (Table 1.5.2.3) | Birss (Table 6) |
-|---|---|---|
-| D<sub>6h</sub>(D<sub>3h</sub>) | 6'/mmm' | 6'/mm'm |
-
-This discrepancy arises from the axis-convention difference explained in §3.
+| Magnetic group | ITC (Table 1.5.2.3) | Birss (Table 6) | Reason |
+|---|---|---|---|
+| D<sub>2h</sub>(C<sub>2h</sub>) | mm'm' | m'm'm | different axes: the unprimed 2-fold axis is x in ITC, z in Birss |
+| D<sub>6h</sub>(D<sub>3h</sub>) | 6'/mmm' | 6'/mm'm | same axes, different reading of the symbol (§3.3) |
 
 ### 2.2 The 6/mmm family in detail
 
@@ -74,8 +73,8 @@ The 6/mmm family has 5 BW (type III) members. Four match; the fifth differs:
 | D<sub>6h</sub>(C<sub>6v</sub>) | 6/m'mm | 6/m'mm | 6mm | ✓ |
 | D<sub>6h</sub>(D<sub>3h</sub>) | **6'/mmm'** | **6'/mm'm** | -6m2 | ✗ |
 
-The discrepancy is in which of the two non-equivalent lateral mirror sets carries
-the prime — see §3.2.5.
+A match of the symbol does not mean the same orientation: 6'/m'mm' stands for two orientations 30°
+apart, and the one group whose symbols differ has the same orientation in both sources (§3.3).
 
 ### 2.3 Parenthesized entries in Birss Table 7
 
@@ -98,266 +97,71 @@ ITC Table 1.5.2.3 writes the same short HM symbols without parentheses.
 
 ## 3. The Axis-Convention Difference (Main Finding)
 
-The single most important difference between Birss and ITC is how HM symbol
-positions map to physical directions in the **trigonal and hexagonal** crystal
-systems.
+In the **trigonal and hexagonal** systems the second and the third position of an HM symbol refer to
+different directions in Birss and in ITC. With x along **a** in both, the same symbol stands for two
+orientations, 30° apart about z, in 15 of the 90 groups, and the tensor forms in Cartesian axes differ
+(§3.3).
 
 ### 3.1 The rule
 
-Birss's rule is stated explicitly in his Table 4a ("Orientation of reference axes"
-column) and in `conventions-reference.md` §5: *"The second symbol in the HM name
-therefore always refers to y."* The generating matrices σ(2) = [2_y] (2-fold
-about y) and σ(4) = [-2_y] (mirror ⊥ y) encode this — whichever of these
-appears as a generator, it defines y, and y is always position 2.
+Birss fixes the Cartesian axes by the symmetry elements: z is the main axis, and y a 2-fold axis or the
+normal of a mirror plane (p. 35; Table 4a, "Orientation of reference axes"). How they lie to the axes of
+the lattice the book shows by one example, Fig. 1.1b (p. 5, a hexagonal close-packed metal): x is along an
+a axis, antiparallel to **a**<sub>2</sub>. The text to it recommends to relate the coordinate axes to the
+crystallographic axes "in some simple way" (p. 6).
 
-| | HM position 2 | HM position 3 |
+ITC name the directions of the lattice. A 2-fold axis is named by its direction, a mirror plane by its
+**normal** (ITC Vol. A, §2.1.3.4 and Table 2.1.3.1).
+
+**This comparison takes the example as the rule for all trigonal and hexagonal groups**, as birss-app does:
+x along **a** (= **a**<sub>1</sub>) and z along **c**, for Birss as for ITC; y is then the direction [120].
+The book does not state it for the single groups.
+
+| Position | Birss | ITC |
 |---|---|---|
-| **Birss** | y-axis (mirror normal or 2-fold direction) | "diagonal" directions |
-| **ITC** | [100] symmetry direction (a-axis family) | [110] symmetry direction (between a-axes) |
+| 2 | **y** = [120], and the directions at 120° to it | **x** = [100], and [010], [-1-10] |
+| 3 | **x** = [100], and the directions at 120° to it | [1-10], **[120]** = y, [-2-10] |
 
-For **tetragonal** groups, both conventions agree: Birss's y is along [010],
-which is [100]-type in ITC, and both assign position 2 to this direction.
+The generating matrices follow Birss's rule: σ(2) = [2_y] and σ(4) = [-2_y] put the element of the
+second position at y (`conventions-reference.md`, §2). With x along **a** the two rules exchange the
+second and the third position.
 
-For **trigonal and hexagonal** groups, the conventions diverge. The difference is
-not about where the symmetry elements sit in space — both conventions describe the
-same physical group in the same orientation — but about **which representative
-operation** from the set of three equivalent ones is named by position 2 vs.
-position 3.
+### 3.2 Example: -6m2 (D<sub>3h</sub>)
 
-### 3.2 Worked example: -6m2 (D<sub>3h</sub>) on a trigonal prism
+| | Mirror planes | Normals at | 2-fold axes at | Rank 3, polar i-tensor |
+|---|---|---|---|---|
+| **Birss** -6m2 | σ(4) = [-2_y]: normal to y, **containing** the a axes | 30°, 90°, 150° | 0°, 60°, 120° (a axes) | xxx = -yyx = -yxy = -xyy (Table 4e, R3) |
+| **ITC** -6m2 | -x+y,y,z (Vol. A, Table 3.2.3.2, p. 762): **normal** to the a axes | 0°, 60°, 120° (a axes) | 30°, 90°, 150° | yyy = -xxy = -xyx = -yxx |
+| **ITC** -62m | x-y,-y,z (p. 763): normal to y | 30°, 90°, 150° | 0°, 60°, 120° (a axes) | as Birss -6m2 |
 
-#### 3.2.1 The group
+(Angles from x; a mirror plane and its normal are the same for opposite directions.)
 
-Point group -6m2 (D<sub>3h</sub>) is the symmetry of a trigonal prism — or
-equivalently, of an equilateral triangle with an additional horizontal mirror.
-It has order 12 and contains:
+Birss's -6m2 is therefore the -62m of ITC, and the -6m2 of ITC is Birss's (-62m).
 
-- 1 three-fold axis along z (the prism axis)
-- 3 vertical mirror planes (each containing z and one basal-plane direction)
-- 3 two-fold axes in the basal plane
-- 1 horizontal mirror (⊥ z)
-- 2 roto-inversions (-6 = S<sub>3</sub>)
+### 3.3 The groups concerned
 
-A crucial property of the triangle is that **each mirror plane contains the
-same basal-plane direction as one of the two-fold axes**. A mirror plane passes
-through a vertex and the midpoint of the opposite edge; the two-fold axis runs
-along that same line. There are three such lines, spaced 60° apart, and each
-carries *both* a mirror plane and a two-fold axis.
+What the exchange of the two positions does depends on whether a rotation by 30° about z leaves the group
+as it is:
 
-This is different from a regular hexagon, where mirrors through vertices and
-mirrors through edge midpoints form two distinct sets rotated 30° relative to
-each other. For the triangle, these two descriptions collapse into one: a line
-through a vertex necessarily passes through the opposite edge midpoint.
+1. **It does.** The orientation is no question. These are the groups without lateral elements (3, -3, 6,
+   -6, 6/m and their magnetic groups), and those whose lateral elements at 30° are alike: 622, 6mm,
+   6/mmm, 62'2', 6m'm', 6/mm'm', 6/m'm'm', 6/m'mm.
+2. **It does not, and both sources print the same symbol.** The orientations are 30° apart. These are 15
+   of the 90 groups; the unprimed part of each has a 3-fold and no 6-fold rotation axis:
+   - 32, 3m, -3m, -6m2;
+   - 32', 3m', -3m', -3'm', -3'm;
+   - 6'22', 6'mm', -6'2m', -6'm2', -6m'2', 6'/m'mm'.
 
-#### 3.2.2 The geometry
+   The grey groups of the first four have the same difference. ITC distinguish the two orientations of
+   the trigonal groups in the full symbol: with x along **a**, Birss's 3m is ITC's 31m, not 3m1.
+3. **It does not, and the symbols differ.** The orientations are the same. This is the case of one group,
+   6'/mm'm (Birss) = 6'/mmm' (ITC): the mirror planes normal to the a axes are without a prime in both.
+   They are named in the third position by Birss, in the second by ITC.
 
-In the hexagonal lattice, the three mirror/two-fold directions of D<sub>3h</sub>
-are at 0°, 60°, and 120°. These happen to include directions from *both*
-crystallographic families — [100]-type (a-axes, at 0° and 120°) and [110]-type
-(between a-axes, at 60°) — because the 3-fold rotation mixes the two families:
+### 3.4 Tetragonal: no difference
 
-```
-                a₂ [010]                  Plan view of basal plane,
-               ╱                          looking down the z-axis.
-              ╱  120°
-             V₂                           Triangle vertices V₁, V₂, V₃
-            ╱  ╲                          on a-axes (0°, 120°, 240°).
-           ╱    ╲
-          ╱      ╲                        Three solid lines through
-    ─────V₃──────V₁───── a₁ [100]        the origin are the mirror
-     240°  ╲    ╱   0°                    planes (= 2-fold axes).
-            ╲  ╱                          Each passes through a vertex
-             ╲╱                           AND the opposite edge midpoint.
-              ╲
-               ╲   [110] at 60°           The three lines are at 0°, 60°,
-                                          120° from the a₁ axis.
-```
-
-At each of the three directions (0°, 60°, 120°), there is **both** a mirror
-plane (containing that direction and the z-axis) and a C₂' axis (running along
-that direction in the basal plane). The mirror *normals* — perpendicular to the
-planes in the Cartesian sense — point at 90°, 150°, and 30° respectively.
-
-#### 3.2.3 Birss's labeling
-
-Birss defines an orthonormal Cartesian frame with **x** along a<sub>1</sub> (at
-0°) and **y** perpendicular to a<sub>1</sub> (at 90°), and names HM positions by
-these Cartesian axes. For -6m2, the generator σ(4) = [-2_y] = diag(1, -1, 1) is
-a mirror with normal along y:
-
-- σ(4) defines a mirror whose normal is along y (90°), so the mirror *plane*
-  contains the 0° direction (x = a<sub>1</sub>).
-- The product σ(4)·σ(5) (vertical mirror × horizontal mirror) yields a 2-fold
-  about x, i.e. along 0° (a<sub>1</sub>).
-- By the 3-fold σ(6): two more mirrors (normals at 210°, 330°) and two more
-  2-folds (at 120°, 60°).
-
-Birss names the mirror by its *normal direction* y → **position 2 = "m"**.
-He names one of the 2-folds (the one along x = a<sub>1</sub>) as the
-representative → **position 3 = "2"**. Symbol: **-6m2**.
-
-```
-               y   ← mirror normal (σ(4) = [-2_y])
-               ↑
-          ╲    |    ╱ 
-           ╲   |   ╱  
-            V₃─┼──V₁───→ x = a₁     ← 2-fold axis, and
-           ╱   |   ╲                    mirror plane contains
-          ╱    |    ╲                   this direction too
-               V₂
-
-    Birss: "m" = mirror with normal at y (pos.2)
-           "2" = 2-fold along x = a₁  (pos.3)
-```
-
-#### 3.2.4 ITC's labeling
-
-ITC names HM positions by crystallographic direction families:
-position 2 = [100] (a-axis family), position 3 = [110] (between a-axes).
-
-Looking at the *same* three mirror/two-fold directions {0°, 60°, 120°}, ITC
-picks representatives differently:
-
-- The direction at 0° (= [100] = a<sub>1</sub>) is in the [100] family →
-  ITC assigns the *mirror* at this direction to position 2 → **"m" at [100]**.
-- The direction at 60° (= [110] = a<sub>1</sub>+a<sub>2</sub>) is in the [110]
-  family → ITC assigns the *2-fold* at this direction to position 3 →
-  **"2" at [110]**.
-
-Symbol: **-6m2** — the same symbol as Birss.
-
-```
-               y
-               ↑
-          ╲    |    ╱ 
-           ╲   |   ╱  
-            V₃─┼──V₁───→ x = a₁ = [100]  ← "m at [100]": mirror
-           ╱   |  ╱╲                         plane containing a₁
-          ╱    | ╱   ╲
-               V₂
-                 [110] at 60°              ← "2 at [110]": 2-fold
-                                              along a₁+a₂
-
-    ITC:  "m" = mirror containing [100] (pos.2)
-          "2" = 2-fold along [110]        (pos.3)
-```
-
-#### 3.2.5 Comparison: same group, different labeling
-
-Both Birss and ITC describe the **same physical group in the same orientation**
-— the three mirror planes and three 2-fold axes are at the same angular
-positions {0°, 60°, 120°}. The symbol is "-6m2" in both.
-
-The difference is purely in which *representative* direction each convention
-assigns to position 2:
-
-| | Position 2 representative | Position 3 representative |
-|---|---|---|
-| **Birss** | mirror *normal* at y = 90° (→ plane at 0°) | 2-fold along x = 0° |
-| **ITC** | mirror *containing* [100] = 0° | 2-fold along [110] = 60° |
-
-Both pick the mirror at 0° for "m" (Birss via its normal at y, ITC via its
-containing direction at [100]). But they pick **different** 2-folds for "2":
-Birss names the one at 0° (same direction as the mirror), ITC names the one at
-60° (a different member of the orbit of three).
-
-For the pure point group -6m2, this is just a bookkeeping difference — it doesn't
-change the symmetry or the tensor forms. But it becomes consequential in the
-supergroup 6/mmm:
-
-#### 3.2.6 Why it matters: 6'/mm'm vs 6'/mmm'
-
-In 6/mmm (D<sub>6h</sub>), the 6-fold axis forces the six basal-plane directions
-to separate into two **non-equivalent** sets of three:
-
-- **Set A** = {0°, 120°, 240°} = [100]-type (a-axes)
-- **Set B** = {60°, 180°, 300°} = [110]-type (between a-axes)
-
-Each set carries 3 two-fold axes and 3 mirror planes (12 lateral operations
-total). When we form the magnetic subgroup D<sub>6h</sub>(D<sub>3h</sub>), the
-D<sub>3h</sub> subgroup occupies **one** of these sets. The other set's
-operations get primed.
-
-The D<sub>3h</sub> subgroup takes its 3 mirrors and 3 two-folds from a single
-set (say Set A). The operations in Set B then get primed. Which HM position
-carries the prime depends on which set is labeled position 2:
-
-- **ITC**: position 2 = [100] = Set A. D<sub>3h</sub>'s mirrors are in Set A →
-  the "m" at position 2 stays **unprimed**. The mirror at position 3 (Set B) is
-  primed → "m'". Result: **6'/mmm'**.
-
-- **Birss**: position 2 = y-axis. Birss's position 2 labels the mirror at Set A
-  by its *normal direction* (y), but Birss's position 3 labels a 2-fold that is
-  also in Set A (the one at x = 0°). The 2-fold at [110] = 60° (Set B) is *not*
-  the named representative. This different bookkeeping assignment results in the
-  prime landing on position 2 instead of position 3. Result: **6'/mm'm**.
-
-Both symbols describe the same abstract magnetic group. The difference is purely
-one of the HM position labeling convention.
-
-### 3.3 Summary of affected groups
-
-The position-labeling difference between Birss (pos.2 = y) and ITC
-(pos.2 = [100]) affects all trigonal and hexagonal groups with lateral operations.
-
-For the **unprimed classical groups**, both conventions produce the **same short
-symbol** — e.g. both write "32", "3m", "-6m2" — because the short form does not
-encode which representative direction is assigned to which position. (The ITC
-full forms 321/312, 3m1/31m, -6m2/-62m *do* encode this, but Birss uses short
-forms throughout.)
-
-For **magnetic groups**, the convention difference produces **one visible symbol
-discrepancy**: 6'/mm'm (Birss) vs 6'/mmm' (ITC).
-
-### 3.4 Why only one discrepancy: three necessary conditions
-
-Given that the axis convention affects all trigonal and hexagonal groups, it may
-seem surprising that only a single naming discrepancy results. The reason is that
-three conditions must hold **simultaneously** for the convention difference to
-produce a visible change in the HM symbol:
-
-**Condition 1 — Identical letters in both HM positions.** When the 2nd and 3rd
-positions contain *different* letters (e.g. `m` and `2` in `-6m2`), swapping which
-set of directions maps to which position changes the symbol visibly: `-6m2`
-becomes `-62m`. This is precisely what the parenthesized entries in Table 7
-handle — `(-62m)`, `(-4m2)`, `(m2m)` flag the alternate setting. The three
-parenthesized magnetic groups in Table 7 column 2 — `(-6'2m')`, `(-4'm2')`,
-`(2'm'm)` — all have different letters in the two positions, so the swapped
-convention is encoded in the symbol itself and does not produce a naming
-discrepancy (just a parenthesization flag).
-
-In `6/mmm`, both positions contain `m` — the same letter. Swapping which set of
-directions maps to which position produces the **same parent symbol** `6/mmm`.
-The swap becomes visible only through **prime placement** on BW derivatives.
-
-**Condition 2 — A BW derivative that breaks the equivalence.** In the unprimed
-parent `6/mmm`, both positions are `m` with no primes, so the swap is invisible.
-The time-reversal primes of a BW derivative can break the symmetry between the
-two positions — one `m` becomes `m'` while the other stays `m`. But this only
-happens if the two sets of mirrors have different priming.
-
-**Condition 3 — A subgroup H with only 3-fold symmetry.** Whether the two sets
-of mirrors get different priming depends on the subgroup H. If H has 6-fold
-symmetry (H = C₆ₕ, D₆, or C₆ᵥ), the 6-fold rotation maps Set A onto Set B,
-making them equivalent — both sets are either entirely primed or entirely
-unprimed, so the prime pattern is symmetric and the swap has no effect. Only
-when H has 3-fold symmetry (H = D₃d or D₃ₕ) does H contain mirrors from one set
-but not the other, producing an asymmetric prime pattern whose representation
-depends on the axis convention.
-
-**Result:** Of the 5 BW members of the 6/mmm family, only groups 75 (H = D₃d)
-and 79 (H = D₃ₕ) satisfy all three conditions. For group 75, the additional
-prime on the horizontal mirror (`m'` after `/`) makes the two symbols
-distinguishable regardless of which vertical mirror carries the prime — both
-conventions agree on `6'/m'mm'`. For group 79, the horizontal mirror is unprimed,
-leaving the vertical mirror prime as the only distinguishing mark — and here the
-conventions disagree: `6'/mmm'` (ITC) vs `6'/mm'm` (Birss).
-
-### 3.5 Tetragonal: no discrepancy
-
-For tetragonal groups, Birss's y is along [010], which belongs to the [100]-type
-family. Both conventions assign pos.2 to this direction. The groups -42m, 4mm,
-422, 4/mmm, and all their BW derivatives have identical symbols in Birss and ITC.
+In the tetragonal system y is the direction [010], which belongs to the second position in ITC as in
+Birss. The symbols and the orientations of 422, 4mm, -42m, 4/mmm and of their magnetic groups agree.
 
 ---
 
@@ -400,8 +204,8 @@ for trigonal groups carry a trailing "1" to specify the setting:
 
 | Short (both sources) | ITC full | Meaning of "1" |
 |---|---|---|
-| 32 | 321 | 2-fold labeling at [100], nothing at [110] |
-| 3m | 3m1 | mirror labeling at [100], nothing at [110] |
+| 32 | 321 | 2-fold labeling at [100], nothing at [120] |
+| 3m | 3m1 | mirror labeling at [100], nothing at [120] |
 | -3m | -3 2/m 1 | same |
 
 Birss uses short forms exclusively, which do not encode the setting.
@@ -426,8 +230,8 @@ ITC itself uses different settings for D<sub>3h</sub> in different volumes:
 | ITC Vol. D, Table 1.5.2.3 (magnetic groups) | **-6m2** | m in pos.2, 2 in pos.3 |
 | Birss, Tables 3/6/7 | **-6m2** | m in pos.2, 2 in pos.3 |
 
-Birss agrees with ITC Vol. D. The ITC Vol. A primary listing prefers the other
-setting. Both are valid representations of the same abstract group.
+Birss prints the symbol of ITC Vol. D, for the orientation that ITC call -62m (§3.2), which is the one of
+the primary listing of ITC Vol. A. Both are valid representations of the same abstract group.
 
 ---
 
@@ -437,17 +241,37 @@ When using Birss's tensor forms (Tables 4b–4f) with ITC crystallographic data:
 
 1. **Monoclinic**: Birss z = ITC b. Relabel tensor components accordingly.
 
-2. **Trigonal/Hexagonal tensor components**: Birss's Cartesian frame has x along
-   a<sub>1</sub> and y perpendicular to a<sub>1</sub> in the basal plane. Tensor
-   components x, y in Birss refer to these directions. The symmetry operations
-   and tensor forms are the same in both conventions; only the mapping from HM
-   position labels to Cartesian directions differs.
+2. **Trigonal/Hexagonal tensor components**: For a crystal of one of the groups of
+   §3.3, point 2, in the setting of ITC Vol. D, Table 1.5.2.3 (321, 3m1, -6m2, ...), a
+   form in Birss's axes can be used in two ways:
+   - Keep the form, and take y along the element that the second position names, a
+     2-fold axis or the normal of a mirror plane. In this setting it is an a axis.
+   - Keep x along **a**, and turn the form by 90° about z, which brings the group into
+     the same orientation as a turn by 30°: x becomes y, and y becomes -x.
 
-3. **Magnetic group 6'/mm'm**: This is the same group as ITC's 6'/mmm'. The
-   prime is on the second m in Birss and the third m in ITC, reflecting the
-   different position labeling conventions.
+   A cell of Table 7 in parentheses, such as (R_n), is not in the axes of its group: the
+   row of Table 4 holds in axes turned by 30° (`table-7.md`, "Meaning of the brackets").
+   For these groups that row is already the form of the second way. The same goes for the
+   four cells whose parentheses the book omits, in the rows (-6'2m') and -6m'2'
+   (`table-7.md`, book errors).
+
+3. **Magnetic group 6'/mm'm**: This is ITC's 6'/mmm', in the same orientation.
+   The components agree, only the symbol differs. Its cells (R_m) and (R_n) in Table 7
+   are in turned axes too: turn the row of Table 4 by 90° to have x along **a**.
 
 4. **Mirror notation**: Translate ITC m<sub>x</sub> ↔ Birss -2<sub>x</sub>, etc.
 
 5. **Tetragonal and cubic**: No convention differences. Symbols and tensor
    forms are directly compatible.
+
+6. **Magnetic group m'm'm**: ITC's mm'm' has its unprimed 2-fold axis along x,
+   Birss's m'm'm along z. Permute the axes accordingly.
+
+---
+
+## Changelog
+
+- **2026-12-25** (issue #7): §3 rewritten. It said that Birss and ITC describe -6m2 and the
+  trigonal groups in the same orientation; with x along **a** in both they are 30° apart, as the
+  operations printed in ITC Vol. A, Table 3.2.3.2, show. §2.1 lists the second symbol that differs,
+  mm'm' for m'm'm. §2.2, §4.4, §4.6 and §5 follow.
