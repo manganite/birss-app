@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { POINT_GROUPS, PointGroupData } from '../data/pointGroups';
 import {
   computeTensorForm,
+  getCanonicalFormSignature,
   type TensorSpec,
   type TensorRank,
   type TensorParity,
@@ -10,7 +11,6 @@ import {
   type TensorIntrinsic,
 } from '../services/tensorForms';
 import { INTRINSIC_BY_RANK, specKeyOf } from '../data/uiTensorSpecs';
-import { SHARING_PARTITIONS } from '../data/sharingPartitions';
 import { formatCoeff } from '../services/tensorCalculator';
 import { GroupIdentityHeader } from './MathComponents';
 import {
@@ -143,18 +143,15 @@ export function TablesPage({ selectedGroup, tensorConfig, onNavigate, effectId, 
     [selectedGroup, setting, specKey],
   );
 
-  // The class of groups sharing this form (frame-canonical signature). O(1) lookup into the
-  // precomputed partition (src/data/sharingPartitions.ts, `npm run sharingdata`) -- the 122-group
-  // signature sweep is static per spec, so it is generated at build time rather than run on the main
-  // thread. See findings §9.
+  // The groups sharing this form: those with the same frame-canonical signature. Computed only while the
+  // list is open, the signatures are cached per group and spec. See findings §9.
   const groupName = selectedGroup?.name;
   const sharing = useMemo(() => {
     if (!sharingOpen || !groupName) return null;
-    const partition = SHARING_PARTITIONS[specKey];
-    const cls = partition?.find((c) => c.includes(groupName));
-    if (!cls) return null;
-    const byName = new Map<string, PointGroupData>(POINT_GROUPS.map((g) => [g.name, g]));
-    return cls.map((n) => byName.get(n)).filter((g): g is PointGroupData => g !== undefined);
+    const signature = getCanonicalFormSignature(groupName, spec);
+    return POINT_GROUPS.filter((g) => getCanonicalFormSignature(g.name, spec) === signature);
+    // specKey stands for spec, as above.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sharingOpen, groupName, specKey]);
 
   if (!selectedGroup) {

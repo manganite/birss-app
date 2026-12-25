@@ -140,8 +140,7 @@ through a filter gap.
   (this class contains the heaviest sweeps).
 
 Known naming impurities, documented rather than renamed: `groupNotation.test.ts` and
-`pointGroups.test.ts` are drift guards by content (they parse `table-nomenclature.md`) despite
-plain names; `sharingPartitions.reference.test.ts` guards GENERATED data rather than literature;
+`pointGroups.test.ts` are drift guards by content (the first parses `table-4a.md`) despite plain names;
 `handBirss.e2e.test.ts` is a named acceptance checkpoint, not a browser E2E test.
 
 ### The gates
@@ -267,7 +266,7 @@ What each module is for, and the constraints that are not visible in the graph:
   `ITC_SETTINGS` names, for each app key and setting, the ITC setting with the same Cartesian
   operations (`itcSetting`, `getGroup`), so that the Birss frames need no rotation of their own;
   `Matrix3x3`, matrix algebra (`multiply`/`det`), `isCentrosymmetric`, the parent and halving
-  subgroups, `getSymmetryOperations`, and the re-exported
+  subgroups, the Shubnikov symbol, `getSymmetryOperations`, and the re-exported
   `EPSILON`/`AXIS_EPSILON` (kept re-exported so the many existing import sites stay unchanged —
   the definitions moved to `tolerances`).
 - **`linalg.ts`** — the numeric 3×3 rotations and the symbolic `TrigMat3` helpers. The `trigPoly` dependency comes from that last
@@ -286,11 +285,11 @@ What each module is for, and the constraints that are not visible in the graph:
   here, so `latexFormatting` can depend on `tensorProjection` without a reverse edge.
 - **`tensorForms.ts`** — `computeTensorForm`, the form of any rank, parity, time parity and
   intrinsic symmetry from the package (`Setting.tensorForm`), with the app's relation strings,
-  plus the form signatures behind the sharing partitions.
+  plus the form signatures behind the list "Groups sharing this form".
 - **`nyeScheme.ts`** — the dot-diagram view model. A view over the partition of the form, deliberately
   not a second derivation of it, so the diagram and the relation list cannot disagree.
 - **`groupFrame.ts`** — what the operations dialog says of a group that depends on the frame shown: the
-  full symbol, the reference axes, and the polar directions (from the package).
+  full symbol and the polar directions (from the package), and the reference axes.
 - **`trigPoly.ts`** — trigonometric polynomial representation (`TrigPoly`) and algebra
   (`trigAdd`, `trigMul`, `trigEval`, `trigSimplify`) for three rotation angles.
 - **`symbolicProjection.ts`** — `calculateSymbolicSHGExpressions`: builds a symbolic rotation

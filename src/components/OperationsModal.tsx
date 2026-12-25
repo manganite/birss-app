@@ -26,9 +26,10 @@ import { ConventionNote } from './axisConventions';
 import { TermInfo } from './TermInfo';
 import { PointGroupData } from '../data/pointGroups';
 import { BIRSS_GENERATORS } from '../data/birssGenerators';
-import { SHUBNIKOV, getFamilyClass } from '../data/groupNotation';
+import { getFamilyClass } from '../data/groupNotation';
 import { CHIP_TO_EFFECT } from '../data/tensorEffects';
 import { getFullSymbol, getPolarDirections, getReferenceAxes } from '../services/groupFrame';
+import { getShubnikovSymbol } from '../services/symmetryGroups';
 import { CRYSTAL_SYSTEMS, MONOCLINIC_B_UNIQUE } from '../data/crystalSystems';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 
@@ -202,7 +203,7 @@ export const OperationsModal = ({
   const altSettings = getAlternateSettings(group.name);
   const groupTitle = getGroupDisplayName(group.name, convention);
 
-  const shubnikov = SHUBNIKOV[group.name];
+  const shubnikov = getShubnikovSymbol(group.name);
   const fullHM = getFullSymbol(group.name, convention);
   const showFullHM = fullHM !== undefined;
   const parent = getParentGroup(group.name);

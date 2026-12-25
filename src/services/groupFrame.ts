@@ -5,18 +5,23 @@
  * full Hermann-Mauguin symbol, the orientation of the reference axes, and the polar and nonpolar directions.
  */
 
-import { FULL_HM, REFERENCE_AXES, getFamilyClass } from '../data/groupNotation';
+import { REFERENCE_AXES, getFamilyClass } from '../data/groupNotation';
 import { getDefaultSetting, type Convention } from './conventionMapping';
 import { itcSetting } from './symmetryGroups';
 
-/** One position of a full symbol: `2`, `-3'`, `2'/m'`, `m`; the `1'` of a grey group counts as one. */
-const POSITION = /-?\d'?(?:\/m'?)?|m'?/g;
+/** The three positions of a trigonal or hexagonal full symbol (`-3 1 2/m`); the main axis comes first,
+ * in a cubic symbol the 3 comes second. */
+const HEXAGONAL_POSITIONS = /^(-?[36]\S*) (\S+) (\S+)/;
 
-/** The full Hermann-Mauguin symbol of a group in the standard frame of a convention, its positions
- * separated (`1 2 1`): Birss's by the vendored table, ITC's by the package. */
+/**
+ * The full Hermann-Mauguin symbol of a group in the standard frame of a convention, its positions
+ * separated (`1 2 1`). The package names a frame as ITC do. Birss refers the second position of a trigonal
+ * or hexagonal symbol to y and the third to x, where ITC have x, along a, second: the two change places
+ * (`birss-tables/birss-itc-comparison.md`, Sec. 3.1).
+ */
 export function getFullSymbol(groupName: string, convention: Convention): string | undefined {
-  if (convention === 'birss') return FULL_HM[groupName]?.match(POSITION)?.join(' ');
-  return itcSetting(groupName, getDefaultSetting(groupName, convention))?.fullSymbol();
+  const symbol = itcSetting(groupName, getDefaultSetting(groupName, convention))?.fullSymbol();
+  return convention === 'birss' ? symbol?.replace(HEXAGONAL_POSITIONS, '$1 $3 $2') : symbol;
 }
 
 /**

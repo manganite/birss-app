@@ -65,3 +65,9 @@ mechanical; the notation maps are small, stable, and fully guarded.
 In any of those cases, generating `groupNotation.ts` from the vendored
 markdown (mirroring `table7Data.ts` via a `tools/` script, informed by
 `GROUP_KEYS`) becomes worth the tooling cost.
+
+## Addendum, 2026-12-25
+
+The maps `SHUBNIKOV` and `FULL_HM` and the generated `sharingPartitions.ts` no longer exist: the symbols
+and the tensor forms come from the package `symcrys`. The decision holds for the maps that remain in
+`groupNotation.ts`, those of Birss's Table 4a (`REFERENCE_AXES`, `TABLE_4A_CLASS_LETTERS`).

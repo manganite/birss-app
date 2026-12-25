@@ -257,6 +257,21 @@ export function getParentGroup(groupName: string): string | null {
   return g?.kind === 'BlackWhite' ? g.crystalClass().toString() : null;
 }
 
+/**
+ * The Shubnikov symbol of a group in the app's spelling (`m.4':m`, `-6'/2`), or undefined for an
+ * unknown key: the package's, with the bar in front and a prime for the underline that marks time
+ * reversal. The `1'` of a grey group follows without a dot, as ITC Vol. D, Table 1.5.2.1, prints it
+ * (`4:21'`).
+ */
+export function getShubnikovSymbol(groupName: string): string | undefined {
+  return magneticGroup(groupName)
+    ?.shubnikovSymbol()
+    .replace(/(.\u0332?)\u0305/gu, '-$1')
+    .replaceAll('\u0332', "'")
+    .replace(/·1'$/, "1'")
+    .replaceAll('·', '.');
+}
+
 /** The symbols of the operations of the unitary subgroup of a black-and-white group, in the order
  * of `getSymmetryOperations`; null for a white or grey group and for an unknown key. */
 export function getHalvingSubgroup(groupName: string, setting = 1): string[] | null {

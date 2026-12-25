@@ -3,14 +3,17 @@ import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
 import { POINT_GROUPS } from './pointGroups';
+import { getFullSymbol } from '../services/groupFrame';
+import { getShubnikovSymbol } from '../services/symmetryGroups';
 import { tableRows } from '../services/testUtils/birssTableParsers';
 
 /**
  * Step 1 of BIRSS-APP-CONVENTIONS-REFERENCE.md: the app's key set, per-group `type`,
- * and `schoenflies` must equal birss-tables/table-nomenclature.md (Table A = 90
+ * `schoenflies`, full Hermann-Mauguin symbol (in Birss's reading) and Shubnikov symbol must equal birss-tables/table-nomenclature.md (Table A = 90
  * non-grey, Table C = 32 grey), parsed here at test time rather than hand-copied, so
  * the reference doc stays the single source of truth. Anti-circular: expected values
- * come from the doc, never from POINT_GROUPS itself.
+ * come from the doc, never from POINT_GROUPS itself. The last two are symbols of the package in the app's
+ * spelling: what is held here is that spelling.
  */
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -46,7 +49,15 @@ interface ReferenceGroup {
   key: string;
   schoenflies: string;
   type: 'I' | 'II' | 'III';
+  /** Without spaces: the table separates the positions in part of the symbols only (`11'`, `2/m -31'`). */
+  full: string;
+  shubnikov: string;
 }
+
+const symbolsOf = (cells: string[]) => ({
+  full: cells[3].replaceAll(' ', ''),
+  shubnikov: stripBackticks(cells[4]),
+});
 
 function parseTableWithType(
   startHeading: string,
@@ -64,6 +75,7 @@ function parseTableWithType(
     key: stripBackticks(cells[2]),
     schoenflies: stripSub(cells[1]),
     type: typeFromText(cells[5]),
+    ...symbolsOf(cells),
   }));
 }
 
@@ -79,6 +91,7 @@ function parseGreyTable(startHeading: string, expectedHeader: string[]): Referen
     key: stripBackticks(cells[2]),
     schoenflies: stripSub(cells[1]),
     type: 'II' as const,
+    ...symbolsOf(cells),
   }));
 }
 
@@ -123,6 +136,11 @@ describe('nomenclature.reference — POINT_GROUPS matches birss-tables/table-nom
 
     it(`${ref.key}: schoenflies matches reference (${ref.schoenflies})`, () => {
       expect(appGroup?.schoenflies).toBe(ref.schoenflies);
+    });
+
+    it(`${ref.key}: full and Shubnikov symbols match reference (${ref.full}, ${ref.shubnikov})`, () => {
+      expect(getFullSymbol(ref.key, 'birss')?.replaceAll(' ', '')).toBe(ref.full);
+      expect(getShubnikovSymbol(ref.key)).toBe(ref.shubnikov);
     });
   }
 });
