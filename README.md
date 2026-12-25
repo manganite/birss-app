@@ -65,7 +65,7 @@ These are the same tables the app is built on — see [`birss-tables/README.md`]
 for the full index and how to use them.
 
 ## Validation & Testing
-The tensor-calculation engine (`src/services/`) is covered by a Vitest suite of 2,200+ tests. Filename suffixes encode the test classes (`*.reference` — re-parse the vendored tables at test time; `*.audit` — exhaustive coverage contracts; `*.pins` — engine-derived regression pins; `*.interaction` — jsdom UI layer), on top of the tiered scientific checks:
+The tensor-calculation engine (`src/services/`) is covered by a Vitest suite of 3,500+ tests. Filename suffixes encode the test classes (`*.reference` — re-parse the vendored tables at test time; `*.audit` — exhaustive coverage contracts; `*.pins` — engine-derived regression pins; `*.interaction` — jsdom UI layer), on top of the tiered scientific checks:
 - **Tier 1 — group order**: for all 122 magnetic point groups, `getSymmetryOperations` returns a group of the expected order.
 - **Tier 1b — true closure**: for all 122 groups, every pairwise product of elements in the closed group is itself a member, as the groups come from [`symcrys`](https://github.com/manganite/symcrys).
 - **Tier 2 — parity invariants**: for all 122 groups, structural invariants such as "ED vanishes for centrosymmetric groups", "EQ never vanishes", and "grey groups `G1'` reproduce `G` for i-type tensors".

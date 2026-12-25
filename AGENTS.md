@@ -11,8 +11,8 @@ Scientific React SPA that calculates non-zero susceptibility tensor components (
 Open work, ideas, bugs and questions are [GitHub issues](https://github.com/manganite/birss-app/issues);
 larger work is an issue labelled `epic`. **An issue labelled `idea` is not commissioned: implement it
 only on the maintainer's word.** **Before changing code, behaviour or process, read
-[`docs/STANDING-DECISIONS.md`](docs/STANDING-DECISIONS.md)** - among them: the calculations move onto
-the shared core, the npm package `symcrys` (#138), and what it can calculate is not calculated here.
+[`docs/STANDING-DECISIONS.md`](docs/STANDING-DECISIONS.md)** - among them: the calculations come from
+the shared core, the npm package `symcrys`, and what it can calculate is not calculated here.
 
 Working rules:
 
