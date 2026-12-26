@@ -46,8 +46,10 @@ export function CrystalSettingControl({
               type="button"
               aria-pressed={value === setting}
               onClick={() => onChange(setting)}
-              className={`px-4 py-2 text-xs transition-all border border-ink ${
-                value === setting ? 'bg-ink text-paper' : 'hover:bg-ink hover:text-paper text-ink/70 border-opacity-20'
+              className={`px-4 py-2 text-xs transition-all border ${
+                value === setting
+                  ? 'bg-ink text-paper border-ink'
+                  : 'hover:bg-ink hover:text-paper text-ink/70 border-ink/20'
               }`}
             >
               {axisWord && <span className="normal-case tracking-normal">{axisWord} </span>}
@@ -95,7 +97,7 @@ export function GroupIdentityHeader({
           aria-expanded={expanded}
           aria-controls={panelId}
           onClick={() => setExpanded((prev) => !prev)}
-          className="flex items-center justify-between w-full p-4 border border-ink border-opacity-10 bg-white/30"
+          className="flex items-center justify-between w-full p-4 border border-ink/10 bg-white/30"
         >
           <div className="flex items-center gap-3">
             {getCrystalIcon(group.crystalSystem)}
@@ -123,7 +125,7 @@ export function GroupIdentityHeader({
         </button>
 
         {expanded && (
-          <section id={panelId} className="border border-ink border-opacity-10 border-t-0 p-6 space-y-4">
+          <section id={panelId} className="border border-ink/10 border-t-0 p-6 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
                 <h2 className="text-4xl font-serif italic">
@@ -139,14 +141,14 @@ export function GroupIdentityHeader({
                   <TermInfo id={`type-${group.type.toLowerCase()}`} onNavigate={onNavigate} />
                 </p>
               </div>
-              <div className="p-4 border border-ink border-opacity-10 space-y-2">
+              <div className="p-4 border border-ink/10 space-y-2">
                 <div className="text-xs uppercase tracking-widest text-ink/70 flex items-center gap-1.5">
                   {getCrystalIcon(group.crystalSystem)}
                   Crystal System
                 </div>
                 <p className="text-sm font-medium">{group.crystalSystem}</p>
               </div>
-              <div className={`p-4 border border-ink space-y-2 ${centro ? 'bg-ink text-paper' : 'border-opacity-10'}`}>
+              <div className={`p-4 border space-y-2 ${centro ? 'bg-ink text-paper border-ink' : 'border-ink/10'}`}>
                 <div className="text-xs uppercase tracking-widest opacity-70 flex items-center gap-1.5">
                   <FlipHorizontal2 className="w-3 h-3" />
                   Symmetry Type

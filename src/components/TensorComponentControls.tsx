@@ -205,7 +205,7 @@ export function TensorComponentControls({
             groupName={selectedGroup.name}
             groupType={selectedGroup.type}
             outerClassName="py-6 space-y-4"
-            infoClassName="flex items-start gap-3 p-4 border border-ink border-opacity-10 bg-ink/5"
+            infoClassName="flex items-start gap-3 p-4 border border-ink/10 bg-ink/5"
             buttonsClassName="flex flex-wrap gap-2"
           />
         ) : (
@@ -354,7 +354,7 @@ export function TensorComponentControls({
       </div>
 
       {(selectedGroup.crystalSystem === 'Triclinic' || selectedGroup.crystalSystem === 'Monoclinic') && (
-        <div className="hidden md:block p-3 border border-ink border-opacity-10 bg-ink/5 text-xs opacity-70 leading-relaxed">
+        <div className="hidden md:block p-3 border border-ink/10 bg-ink/5 text-xs opacity-70 leading-relaxed">
           Component values and polarimetry orientations depend on the in-plane Cartesian convention (see Help).
           Different unit-cell angles (beta for monoclinic; alpha, beta, gamma for triclinic) are represented by
           adjusting component values, not a separate control. Birefringence is not modeled.

@@ -69,7 +69,7 @@ export const SymmetryOperation = ({ symbol }: { symbol: string }) => {
   const match = symbol.match(/^(-?\d|m)(?:_([a-z[\]0-9-°]+))?([⁺⁻])?(')?$/);
   if (!match)
     return (
-      <span className="inline-flex items-center text-xs bg-white/50 px-2 py-1 border border-ink border-opacity-10 rounded-sm">
+      <span className="inline-flex items-center text-xs bg-white/50 px-2 py-1 border border-ink/10 rounded-sm">
         <InlineMath math={symbol} />
       </span>
     );
@@ -99,7 +99,7 @@ export const SymmetryOperation = ({ symbol }: { symbol: string }) => {
   }
 
   return (
-    <span className="inline-flex items-center text-xs bg-white/50 px-2 py-1 border border-ink border-opacity-10 rounded-sm">
+    <span className="inline-flex items-center text-xs bg-white/50 px-2 py-1 border border-ink/10 rounded-sm">
       <InlineMath math={latex} />
     </span>
   );

@@ -47,7 +47,7 @@ export function OverviewHelp() {
     <section className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {FEATURES.map((feature) => (
-          <div key={feature.title} className="p-6 border border-ink border-opacity-10 space-y-3">
+          <div key={feature.title} className="p-6 border border-ink/10 space-y-3">
             <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest">
               <feature.icon className="w-4 h-4" />
               {feature.title}

@@ -141,7 +141,7 @@ export default function App() {
           {/* Left: Title & Tagline */}
           <div className="flex items-center">
             <h1 className="text-2xl font-serif italic tracking-tight leading-none">The Birss App</h1>
-            <span className="hidden md:inline-block lg:hidden xl:inline-block text-xs text-ink/70 ml-4 border-l border-ink border-opacity-20 pl-4">
+            <span className="hidden md:inline-block lg:hidden xl:inline-block text-xs text-ink/70 ml-4 border-l border-ink/20 pl-4">
               Nonlinear optical tensors for magnetic point groups
             </span>
           </div>
@@ -149,7 +149,7 @@ export default function App() {
           {/* Center: Navigation Pills */}
           <nav
             aria-label="Main"
-            className="flex items-center bg-white/40 border border-ink border-opacity-10 rounded-full p-1 w-full sm:w-auto self-start lg:self-auto"
+            className="flex items-center bg-white/40 border border-ink/10 rounded-full p-1 w-full sm:w-auto self-start lg:self-auto"
           >
             <button
               onClick={() => setCurrentView('explorer')}
@@ -194,7 +194,7 @@ export default function App() {
           {/* Right: Convention, Search & GitHub */}
           <div className="flex items-center gap-4 self-start lg:self-auto w-full lg:w-auto">
             <div
-              className="flex items-center gap-1 bg-white/40 border border-ink border-opacity-10 rounded-full p-1 shrink-0"
+              className="flex items-center gap-1 bg-white/40 border border-ink/10 rounded-full p-1 shrink-0"
               role="group"
               aria-label="Symbol convention"
             >
@@ -214,7 +214,7 @@ export default function App() {
               </span>
             </div>
             <div className="relative w-full lg:w-56 xl:w-64">
-              <div className="flex items-center bg-white/50 border border-ink border-opacity-20 rounded-full px-3 py-1.5 focus-within:border-opacity-100 focus-within:bg-white transition-all">
+              <div className="flex items-center bg-white/50 border border-ink/20 rounded-full px-3 py-1.5 focus-within:border-ink focus-within:bg-white transition-all">
                 <Search className="w-3.5 h-3.5 opacity-50" />
                 <input
                   type="text"
@@ -268,7 +268,7 @@ export default function App() {
                     exit={{ opacity: 0, y: 5 }}
                     className="absolute top-[calc(100%+8px)] right-0 w-full lg:w-80 bg-paper border border-ink rounded-lg z-50 shadow-xl flex flex-col max-h-[400px] overflow-hidden"
                   >
-                    <div className="p-3 border-b border-ink border-opacity-10 bg-white/30 text-xs text-ink/70 leading-tight">
+                    <div className="p-3 border-b border-ink/10 bg-white/30 text-xs text-ink/70 leading-tight">
                       Use an apostrophe (') for time-reversed elements (Black & White) and append 1' for Gray groups.
                     </div>
 

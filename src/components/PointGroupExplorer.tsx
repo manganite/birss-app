@@ -70,10 +70,10 @@ export const PointGroupExplorer = ({
           <button
             key={system}
             onClick={() => setActiveSystem(system)}
-            className={`flex items-center gap-2 px-4 py-2.5 text-xs uppercase tracking-[0.15em] whitespace-nowrap border border-ink transition-all flex-1 justify-center ${
+            className={`flex items-center gap-2 px-4 py-2.5 text-xs uppercase tracking-[0.15em] whitespace-nowrap border transition-all flex-1 justify-center ${
               activeSystem === system
-                ? 'bg-ink text-paper'
-                : 'hover:bg-ink hover:text-paper text-ink/70 border-opacity-20'
+                ? 'bg-ink text-paper border-ink'
+                : 'hover:bg-ink hover:text-paper text-ink/70 border-ink/20'
             }`}
           >
             {getCrystalIcon(system)}

@@ -15,7 +15,7 @@ export function ConventionsHelp() {
           of these axes relative to the crystallographic axes (a, b, c) depends on the crystal system:
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 border border-ink border-opacity-10 space-y-2">
+          <div className="p-4 border border-ink/10 space-y-2">
             <h4 className="font-medium">Triclinic</h4>
             <p className="text-xs opacity-70 leading-relaxed">
               <InlineMath math="z \parallel c" />, <InlineMath math="y \parallel (c \times a) \parallel b^*" />,{' '}
@@ -24,7 +24,7 @@ export function ConventionsHelp() {
               ).
             </p>
           </div>
-          <div className="p-4 border border-ink border-opacity-10 space-y-2">
+          <div className="p-4 border border-ink/10 space-y-2">
             <h4 className="font-medium">Monoclinic</h4>
             <p className="text-xs opacity-70 leading-relaxed">
               Two frames, following the selected setting.
@@ -35,14 +35,14 @@ export function ConventionsHelp() {
               <InlineMath math="z \parallel c" />, <InlineMath math="x \parallel a^*" />.
             </p>
           </div>
-          <div className="p-4 border border-ink border-opacity-10 space-y-2">
+          <div className="p-4 border border-ink/10 space-y-2">
             <h4 className="font-medium">Orthorhombic, Tetragonal, Cubic</h4>
             <p className="text-xs opacity-70 leading-relaxed">
               <InlineMath math="x \parallel [100]" />, <InlineMath math="y \parallel [010]" />,{' '}
               <InlineMath math="z \parallel [001]" />.
             </p>
           </div>
-          <div className="p-4 border border-ink border-opacity-10 space-y-2">
+          <div className="p-4 border border-ink/10 space-y-2">
             <h4 className="font-medium">Trigonal & Hexagonal</h4>
             <p className="text-xs opacity-70 leading-relaxed">
               The Cartesian axes are orthogonal, while the crystallographic axes (<InlineMath math="a_1, a_2" />) are
@@ -80,7 +80,7 @@ export function ConventionsHelp() {
         </p>
       </div>
 
-      <div className="space-y-3 pt-4 border-t border-ink border-opacity-10">
+      <div className="space-y-3 pt-4 border-t border-ink/10">
         <h3 className="text-sm font-bold uppercase tracking-widest">Settings</h3>
         <p className="text-sm opacity-70 leading-relaxed">
           Some magnetic point groups admit more than one valid orientation of their symmetry elements relative to the
@@ -107,7 +107,7 @@ export function ConventionsHelp() {
         </p>
       </div>
 
-      <div className="space-y-4 pt-4 border-t border-ink border-opacity-10">
+      <div className="space-y-4 pt-4 border-t border-ink/10">
         <h3 className="text-sm font-bold uppercase tracking-widest">Symbol Conventions: Birss vs ITC</h3>
         <p className="text-sm opacity-70 leading-relaxed">
           <strong>Convention</strong> is a separate choice from <strong>setting</strong> above: setting picks{' '}
@@ -176,7 +176,7 @@ export function ConventionsHelp() {
         </p>
       </div>
 
-      <div className="space-y-3 pt-4 border-t border-ink border-opacity-10">
+      <div className="space-y-3 pt-4 border-t border-ink/10">
         <h3 className="text-sm font-bold uppercase tracking-widest">The Birss lookup chain</h3>
         <p className="text-sm opacity-70 leading-relaxed">
           Birss's tables answer tensor-form questions in two steps: a group is first mapped to its classical family
@@ -190,7 +190,7 @@ export function ConventionsHelp() {
         </p>
       </div>
 
-      <div className="space-y-3 pt-4 border-t border-ink border-opacity-10">
+      <div className="space-y-3 pt-4 border-t border-ink/10">
         <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2">
           <Info className="w-4 h-4" />
           Symmetry Operations
@@ -199,7 +199,7 @@ export function ConventionsHelp() {
           Symmetry operations are denoted using standard Hermann-Mauguin notation:
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 border border-ink border-opacity-10 space-y-2">
+          <div className="p-4 border border-ink/10 space-y-2">
             <h4 className="font-medium">
               <InlineMath math="\bar{1}, \bar{4}" /> — Overbar
             </h4>
@@ -207,7 +207,7 @@ export function ConventionsHelp() {
               Indicates a roto-inversion axis (a rotation combined with spatial inversion).
             </p>
           </div>
-          <div className="p-4 border border-ink border-opacity-10 space-y-2">
+          <div className="p-4 border border-ink/10 space-y-2">
             <h4 className="font-medium">
               <InlineMath math="2', m'" /> — Prime
             </h4>
@@ -215,7 +215,7 @@ export function ConventionsHelp() {
               Indicates an operation combined with time-reversal (anti-symmetry).
             </p>
           </div>
-          <div className="p-4 border border-ink border-opacity-10 space-y-2">
+          <div className="p-4 border border-ink/10 space-y-2">
             <h4 className="font-medium">
               <InlineMath math="3_z^+, m_y" /> — Subscript
             </h4>
@@ -226,7 +226,7 @@ export function ConventionsHelp() {
               lies in the basal plane at 150° from x.
             </p>
           </div>
-          <div className="p-4 border border-ink border-opacity-10 space-y-2">
+          <div className="p-4 border border-ink/10 space-y-2">
             <h4 className="font-medium">
               <InlineMath math="3^+ / 3^-" /> — Superscript
             </h4>

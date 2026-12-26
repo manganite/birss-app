@@ -8,9 +8,9 @@ import { TENSOR_EFFECTS } from '../../data/tensorEffects';
 import { intrinsicLabel, INTRINSIC_TOOLTIP } from '../../data/intrinsicLabels';
 import { TermInfo } from '../TermInfo';
 
-const chipBase = 'px-3 py-1.5 text-xs tracking-[0.05em] transition-all border border-ink';
-const chipOn = 'bg-ink text-paper';
-const chipOff = 'hover:bg-ink hover:text-paper text-ink/70 border-opacity-20';
+const chipBase = 'px-3 py-1.5 text-xs tracking-[0.05em] transition-all border';
+const chipOn = 'bg-ink text-paper border-ink';
+const chipOff = 'hover:bg-ink hover:text-paper text-ink/70 border-ink/20';
 
 interface LookupControlsProps {
   mode: 'type' | 'effect';
@@ -47,7 +47,7 @@ export function LookupControls({
   onNavigate,
 }: LookupControlsProps) {
   return (
-    <div className="flex flex-col gap-5 border-b border-ink border-opacity-10 pb-8">
+    <div className="flex flex-col gap-5 border-b border-ink/10 pb-8">
       <div className="space-y-2">
         <span className="text-[10px] uppercase tracking-[0.2em] text-ink/50 block">Lookup</span>
         <div className="flex gap-2">

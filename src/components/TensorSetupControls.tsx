@@ -26,8 +26,10 @@ export function TensorClassificationControl({
               type="button"
               aria-pressed={value === type}
               onClick={() => onChange(type)}
-              className={`px-4 py-2 text-xs font-medium transition-colors border border-ink ${
-                value === type ? 'bg-ink text-paper' : 'hover:bg-ink/5 text-ink/70 hover:text-ink border-opacity-20'
+              className={`px-4 py-2 text-xs font-medium transition-colors border ${
+                value === type
+                  ? 'bg-ink text-paper border-ink'
+                  : 'hover:bg-ink/5 text-ink/70 hover:text-ink border-ink/20'
               }`}
             >
               {TENSOR_META[type].label}
@@ -58,8 +60,10 @@ export function TimeReversalControl({
               type="button"
               aria-pressed={value === tr}
               onClick={() => onChange(tr)}
-              className={`px-4 py-2 text-xs font-medium transition-colors border border-ink ${
-                value === tr ? 'bg-ink text-paper' : 'hover:bg-ink/5 text-ink/70 hover:text-ink border-opacity-20'
+              className={`px-4 py-2 text-xs font-medium transition-colors border ${
+                value === tr
+                  ? 'bg-ink text-paper border-ink'
+                  : 'hover:bg-ink/5 text-ink/70 hover:text-ink border-ink/20'
               }`}
             >
               {tr === 'i' ? 'i-type (Time-Even)' : 'c-type (Time-Odd)'}

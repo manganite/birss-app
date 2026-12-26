@@ -128,7 +128,7 @@ export function AxisOrientationInfo({
   const tooltipId = getAxisTooltipId(crystalSystem);
 
   return (
-    <div className="p-4 border border-ink border-opacity-10 space-y-2 bg-ink/5">
+    <div className="p-4 border border-ink/10 space-y-2 bg-ink/5">
       <div className="text-xs uppercase tracking-widest text-ink/70 flex items-center gap-1.5">
         <Compass className="w-3 h-3" />
         Axis Orientation

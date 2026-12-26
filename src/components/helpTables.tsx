@@ -204,7 +204,7 @@ export function TablesHelp() {
         </Prose>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {MODES.map((m) => (
-            <div key={m.title} className="p-4 border border-ink border-opacity-10 space-y-2">
+            <div key={m.title} className="p-4 border border-ink/10 space-y-2">
               <h4 className="font-medium">{m.title}</h4>
               <p className="text-xs opacity-70 leading-relaxed">{m.body}</p>
             </div>
@@ -213,7 +213,7 @@ export function TablesHelp() {
         <p className="text-xs uppercase tracking-widest text-ink/50 pt-2">What you get</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {RESULTS.map((r) => (
-            <div key={r.title} className="p-4 border border-ink border-opacity-10 space-y-2">
+            <div key={r.title} className="p-4 border border-ink/10 space-y-2">
               <h4 className="font-medium">{r.title}</h4>
               <p className="text-xs opacity-70 leading-relaxed">{r.body}</p>
             </div>
@@ -231,9 +231,9 @@ export function TablesHelp() {
       </div>
 
       {/* ---- Section (b): Choosing a tensor ---- */}
-      <div className="space-y-4 pt-4 border-t border-ink border-opacity-10">
+      <div className="space-y-4 pt-4 border-t border-ink/10">
         <H3>Choosing a tensor</H3>
-        <div className="p-6 bg-ink/5 border border-ink border-opacity-10 space-y-3">
+        <div className="p-6 bg-ink/5 border border-ink/10 space-y-3">
           <Prose>
             Every selector on the Tables page answers one question about the physical quantity you are interested in. A
             property tensor <em>connects</em> physical quantities (a response to a field, a moment to a temperature
@@ -249,7 +249,7 @@ export function TablesHelp() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {SELECTORS.map((s) => (
-            <div key={s.title} className="p-4 border border-ink border-opacity-10 space-y-2">
+            <div key={s.title} className="p-4 border border-ink/10 space-y-2">
               <h4 className="font-medium">{s.title}</h4>
               <p className="text-xs opacity-70 leading-relaxed">{s.body}</p>
             </div>
@@ -294,7 +294,7 @@ export function TablesHelp() {
       </div>
 
       {/* ---- Section (c): The classical lookup chain (Table 4a) ---- */}
-      <div className="space-y-4 pt-4 border-t border-ink border-opacity-10">
+      <div className="space-y-4 pt-4 border-t border-ink/10">
         <H3>The classical lookup chain (Table 4a)</H3>
         <Prose>
           For classical (colourless) groups, Birss's tables answer every tensor-form question in two steps. The Tables
@@ -302,7 +302,7 @@ export function TablesHelp() {
           manual book lookup are recognizably the same procedure.
         </Prose>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 border border-ink border-opacity-10 space-y-2">
+          <div className="p-4 border border-ink/10 space-y-2">
             <h4 className="font-medium">Step 1: group → class letter</h4>
             <p className="text-xs opacity-70 leading-relaxed">
               Table 4a sorts the 32 classical point groups into symbol classes named by letters A to U. Groups in one
@@ -316,7 +316,7 @@ export function TablesHelp() {
               <strong>reference axes</strong>: the tabulated forms are written in one specific orientation of the group.
             </p>
           </div>
-          <div className="p-4 border border-ink border-opacity-10 space-y-2">
+          <div className="p-4 border border-ink/10 space-y-2">
             <h4 className="font-medium">Step 2: class letter + rank → table row</h4>
             <p className="text-xs opacity-70 leading-relaxed">
               The rank picks the form table — 4b (rank 0), 4c (rank 1), 4d (rank 2), 4e (rank 3), 4f (rank 4) — and the
@@ -326,7 +326,7 @@ export function TablesHelp() {
             </p>
           </div>
         </div>
-        <div className="space-y-3 pl-4 border-l-2 border-ink border-opacity-20 my-2">
+        <div className="space-y-3 pl-4 border-l-2 border-ink/20 my-2">
           <p className="text-sm opacity-70 leading-relaxed">
             <strong>Worked example.</strong> Quartz, point group <InlineMath math="32" />, piezoelectricity (rank 3,
             polar, i-type, jk-symmetric). Step 1: Table 4a puts <InlineMath math="32" /> in class L. Step 2: rank 3
@@ -347,7 +347,7 @@ export function TablesHelp() {
       </div>
 
       {/* ---- Section (d): Magnetic c-tensors -- the Table 7 route ---- */}
-      <div className="space-y-4 pt-4 border-t border-ink border-opacity-10">
+      <div className="space-y-4 pt-4 border-t border-ink/10">
         <H3>Magnetic c-tensors — the Table 7 route</H3>
         <Prose>
           For colourless groups — and for i-type tensors of any group — the app looks a tensor form up through the
@@ -361,7 +361,7 @@ export function TablesHelp() {
           makes the parity crossover visible and needs the source symbol for the rotation step.
         </p>
 
-        <div className="p-6 bg-ink/5 border border-ink border-opacity-10 space-y-3">
+        <div className="p-6 bg-ink/5 border border-ink/10 space-y-3">
           <p className="text-xs uppercase tracking-widest text-ink/60">The recipe</p>
           <ol className="text-sm opacity-70 leading-relaxed list-decimal list-inside space-y-2">
             <li>Find the magnetic group's row in Table 7 and read off its two associated classical groups A and B.</li>
@@ -483,10 +483,10 @@ export function TablesHelp() {
       </div>
 
       {/* ---- Section (e): Reading the results ---- */}
-      <div className="space-y-4 pt-4 border-t border-ink border-opacity-10">
+      <div className="space-y-4 pt-4 border-t border-ink/10">
         <H3>Reading the results</H3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 border border-ink border-opacity-10 space-y-2">
+          <div className="p-4 border border-ink/10 space-y-2">
             <h4 className="font-medium">The reduced form</h4>
             <p className="text-xs opacity-70 leading-relaxed">
               Whatever the rank-specific rendering, every reduced form encodes the same three things: which components{' '}
@@ -494,7 +494,7 @@ export function TablesHelp() {
               <strong>free</strong>.
             </p>
           </div>
-          <div className="p-4 border border-ink border-opacity-10 space-y-2">
+          <div className="p-4 border border-ink/10 space-y-2">
             <h4 className="font-medium">Independent components</h4>
             <p className="text-xs opacity-70 leading-relaxed">
               <strong>Symmetry fixes the pattern — the zeros, equalities and signs — but never the values.</strong> The
@@ -502,7 +502,7 @@ export function TablesHelp() {
               crystals in the same point group share the pattern, not the numbers.
             </p>
           </div>
-          <div className="p-4 border border-ink border-opacity-10 space-y-2">
+          <div className="p-4 border border-ink/10 space-y-2">
             <h4 className="font-medium">Vanishes identically / forbidden</h4>
             <p className="text-xs opacity-70 leading-relaxed">
               <strong>Exactly zero by symmetry, not merely small.</strong> Measuring a clearly nonzero response where
@@ -511,7 +511,7 @@ export function TablesHelp() {
               from higher-order contributions with their own, less restrictive tensor forms.
             </p>
           </div>
-          <div className="p-4 border border-ink border-opacity-10 space-y-2">
+          <div className="p-4 border border-ink/10 space-y-2">
             <h4 className="font-medium">Groups sharing this form</h4>
             <p className="text-xs opacity-70 leading-relaxed">
               <strong>A measurement of this tensor alone cannot distinguish the groups in the list.</strong> Forms are

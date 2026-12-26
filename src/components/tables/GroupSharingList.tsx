@@ -35,7 +35,7 @@ export function GroupSharingList({
   onNavigate,
 }: GroupSharingListProps) {
   return (
-    <div className="border-t border-ink border-opacity-10 pt-4">
+    <div className="border-t border-ink/10 pt-4">
       <div className="flex items-center gap-1">
         <button
           type="button"

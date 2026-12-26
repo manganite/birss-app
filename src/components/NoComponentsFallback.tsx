@@ -66,7 +66,7 @@ export function NoComponentsFallback({
         {timeReversal === 'i' && (
           <button
             onClick={() => setTimeReversal('c')}
-            className="px-3 py-1.5 text-xs border border-ink border-opacity-20 hover:bg-ink hover:text-paper transition-colors"
+            className="px-3 py-1.5 text-xs border border-ink/20 hover:bg-ink hover:text-paper transition-colors"
           >
             Try c-type
           </button>
@@ -74,7 +74,7 @@ export function NoComponentsFallback({
         {timeReversal === 'c' && (
           <button
             onClick={() => setTimeReversal('i')}
-            className="px-3 py-1.5 text-xs border border-ink border-opacity-20 hover:bg-ink hover:text-paper transition-colors"
+            className="px-3 py-1.5 text-xs border border-ink/20 hover:bg-ink hover:text-paper transition-colors"
           >
             Try i-type
           </button>
@@ -82,7 +82,7 @@ export function NoComponentsFallback({
         {tensorType !== 'EQ' && (
           <button
             onClick={() => setTensorType('EQ')}
-            className="px-3 py-1.5 text-xs border border-ink border-opacity-20 hover:bg-ink hover:text-paper transition-colors"
+            className="px-3 py-1.5 text-xs border border-ink/20 hover:bg-ink hover:text-paper transition-colors"
           >
             Try EQ
           </button>
@@ -90,7 +90,7 @@ export function NoComponentsFallback({
         {tensorType !== 'MD' && (
           <button
             onClick={() => setTensorType('MD')}
-            className="px-3 py-1.5 text-xs border border-ink border-opacity-20 hover:bg-ink hover:text-paper transition-colors"
+            className="px-3 py-1.5 text-xs border border-ink/20 hover:bg-ink hover:text-paper transition-colors"
           >
             Try MD
           </button>

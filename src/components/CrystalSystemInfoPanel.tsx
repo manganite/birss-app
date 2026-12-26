@@ -7,7 +7,7 @@ import type { Convention } from '../services/conventionMapping';
 
 function InfoBox({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="p-4 border border-ink border-opacity-10 space-y-2">
+    <div className="p-4 border border-ink/10 space-y-2">
       <h4 className="text-xs uppercase tracking-widest text-ink/70">{title}</h4>
       <p className="text-xs leading-relaxed opacity-70">{children}</p>
     </div>

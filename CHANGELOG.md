@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The calculations use version 0.20.0 of [`symcrys`](https://github.com/manganite/symcrys) (0.19.0 before). All results
   are the same.
+- **Finer lines**: boxes, separators and buttons that are not selected have light lines, as intended from the start;
+  strong lines are left for what is selected and for the frames of the main parts. The search field shows a strong
+  line while it has the focus (#183). Display only.
 
 ### Fixed
 

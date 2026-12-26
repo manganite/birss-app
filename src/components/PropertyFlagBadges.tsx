@@ -36,7 +36,7 @@ export function PropertyFlagBadges({
       {admitted.map((flag) => (
         <li
           key={flag.id}
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs border border-ink border-opacity-20 text-ink/70"
+          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs border border-ink/20 text-ink/70"
         >
           {flag.label}
           <TermInfo id={flag.id} onNavigate={onNavigate} />

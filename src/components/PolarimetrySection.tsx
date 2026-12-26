@@ -168,7 +168,7 @@ export function PolarimetrySection({
           role="tablist"
           aria-label="Polarimetry configuration"
           onKeyDown={onTablistKeyDown}
-          className="flex flex-wrap border-b border-ink border-opacity-20 bg-white/30"
+          className="flex flex-wrap border-b border-ink/20 bg-white/30"
         >
           <div className={`flex items-center ${activePolarimetryTab === 'anisotropy' ? 'bg-ink text-paper' : ''}`}>
             <button
@@ -188,7 +188,7 @@ export function PolarimetrySection({
             </span>
           </div>
           <div
-            className={`flex items-center border-l border-ink border-opacity-10 ${activePolarimetryTab === 'polarizer' ? 'bg-ink text-paper' : ''}`}
+            className={`flex items-center border-l border-ink/10 ${activePolarimetryTab === 'polarizer' ? 'bg-ink text-paper' : ''}`}
           >
             <button
               role="tab"
@@ -207,7 +207,7 @@ export function PolarimetrySection({
             </span>
           </div>
           <div
-            className={`flex items-center border-l border-ink border-opacity-10 ${activePolarimetryTab === 'analyzer' ? 'bg-ink text-paper' : ''}`}
+            className={`flex items-center border-l border-ink/10 ${activePolarimetryTab === 'analyzer' ? 'bg-ink text-paper' : ''}`}
           >
             <button
               role="tab"
