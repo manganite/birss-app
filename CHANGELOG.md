@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The calculations use version 0.20.0 of [`symcrys`](https://github.com/manganite/symcrys) (0.19.0 before). All results
+  are the same.
+
 ## [0.26.0] - 2026-12-26
 
 ### Changed
