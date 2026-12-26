@@ -354,7 +354,7 @@ export function TensorComponentControls({
       </div>
 
       {(selectedGroup.crystalSystem === 'Triclinic' || selectedGroup.crystalSystem === 'Monoclinic') && (
-        <div className="hidden md:block p-3 border border-ink/10 bg-ink/5 text-xs opacity-70 leading-relaxed">
+        <div className="hidden md:block p-3 border border-ink/10 bg-ink/5 text-xs text-ink/70 leading-relaxed">
           Component values and polarimetry orientations depend on the in-plane Cartesian convention (see Help).
           Different unit-cell angles (beta for monoclinic; alpha, beta, gamma for triclinic) are represented by
           adjusting component values, not a separate control. Birefringence is not modeled.

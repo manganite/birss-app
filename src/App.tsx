@@ -214,7 +214,7 @@ export default function App() {
               </span>
             </div>
             <div className="relative w-full lg:w-56 xl:w-64">
-              <div className="flex items-center bg-white/50 border border-ink/20 rounded-full px-3 py-1.5 focus-within:border-ink focus-within:bg-white transition-all">
+              <div className="flex items-center bg-white/50 border border-ink/50 rounded-full px-3 py-1.5 focus-within:border-ink focus-within:bg-white transition-all">
                 <Search className="w-3.5 h-3.5 opacity-50" />
                 <input
                   type="text"

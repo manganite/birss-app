@@ -246,7 +246,7 @@ export function CalculatorPage({ selectedGroup, tensorConfig, presetAngles, onNa
             {/* Induced */}
             <div className={activeResultTab !== 'induced' ? 'md:hidden' : ''}>
               <div className="space-y-6">
-                <div className="flex justify-between items-center border-b border-ink/10 pb-4 pt-4 md:pt-0 border-t md:border-t-0 border-ink/10">
+                <div className="flex justify-between items-center border-b border-ink/10 pb-4 pt-4 md:pt-0 border-t md:border-t-0">
                   <div className="text-xs uppercase tracking-[0.2em] text-ink/70 font-semibold flex items-center gap-2">
                     <Compass className="w-3 h-3" />
                     {selectedTensorType === 'ED'
