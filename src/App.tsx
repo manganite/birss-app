@@ -136,12 +136,12 @@ export default function App() {
   return (
     <div className="min-h-screen bg-paper text-ink font-sans selection:bg-ink selection:text-paper">
       {/* Header */}
-      <header className="border-b border-ink bg-paper px-6 py-4 sticky top-0 z-40">
+      <header className="border-b border-ink bg-paper px-4 sm:px-6 py-4 sticky top-0 z-40">
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* Left: Title & Tagline */}
           <div className="flex items-center">
             <h1 className="text-2xl font-serif italic tracking-tight leading-none">The Birss App</h1>
-            <span className="hidden md:inline-block text-xs text-ink/70 ml-4 border-l border-ink border-opacity-20 pl-4">
+            <span className="hidden md:inline-block lg:hidden xl:inline-block text-xs text-ink/70 ml-4 border-l border-ink border-opacity-20 pl-4">
               Nonlinear optical tensors for magnetic point groups
             </span>
           </div>
@@ -149,26 +149,26 @@ export default function App() {
           {/* Center: Navigation Pills */}
           <nav
             aria-label="Main"
-            className="flex items-center bg-white/40 border border-ink border-opacity-10 rounded-full p-1 self-start lg:self-auto"
+            className="flex items-center bg-white/40 border border-ink border-opacity-10 rounded-full p-1 w-full sm:w-auto self-start lg:self-auto"
           >
             <button
               onClick={() => setCurrentView('explorer')}
               aria-current={currentView === 'explorer' ? 'page' : undefined}
-              className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${currentView === 'explorer' ? 'bg-ink text-paper' : 'hover:bg-ink/5 text-ink/70'}`}
+              className={`flex-1 sm:flex-none px-1 sm:px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${currentView === 'explorer' ? 'bg-ink text-paper' : 'hover:bg-ink/5 text-ink/70'}`}
             >
               Explorer
             </button>
             <button
               onClick={() => setCurrentView('calculator')}
               aria-current={currentView === 'calculator' ? 'page' : undefined}
-              className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${currentView === 'calculator' ? 'bg-ink text-paper' : 'hover:bg-ink/5 text-ink/70'}`}
+              className={`flex-1 sm:flex-none px-1 sm:px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${currentView === 'calculator' ? 'bg-ink text-paper' : 'hover:bg-ink/5 text-ink/70'}`}
             >
               Calculator
             </button>
             <button
               onClick={() => setCurrentView('simulator')}
               aria-current={currentView === 'simulator' ? 'page' : undefined}
-              className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${currentView === 'simulator' ? 'bg-ink text-paper' : 'hover:bg-ink/5 text-ink/70'}`}
+              className={`flex-1 sm:flex-none px-1 sm:px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${currentView === 'simulator' ? 'bg-ink text-paper' : 'hover:bg-ink/5 text-ink/70'}`}
             >
               Simulator
             </button>
@@ -178,14 +178,14 @@ export default function App() {
                 setCurrentView('tables');
               }}
               aria-current={currentView === 'tables' ? 'page' : undefined}
-              className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${currentView === 'tables' ? 'bg-ink text-paper' : 'hover:bg-ink/5 text-ink/70'}`}
+              className={`flex-1 sm:flex-none px-1 sm:px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${currentView === 'tables' ? 'bg-ink text-paper' : 'hover:bg-ink/5 text-ink/70'}`}
             >
               Tables
             </button>
             <button
               onClick={() => setCurrentView('help')}
               aria-current={currentView === 'help' ? 'page' : undefined}
-              className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${currentView === 'help' ? 'bg-ink text-paper' : 'hover:bg-ink/5 text-ink/70'}`}
+              className={`flex-1 sm:flex-none px-1 sm:px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${currentView === 'help' ? 'bg-ink text-paper' : 'hover:bg-ink/5 text-ink/70'}`}
             >
               Help
             </button>
@@ -213,7 +213,7 @@ export default function App() {
                 <TermInfo id="convention" onNavigate={handleNavigate} />
               </span>
             </div>
-            <div className="relative w-full lg:w-64">
+            <div className="relative w-full lg:w-56 xl:w-64">
               <div className="flex items-center bg-white/50 border border-ink border-opacity-20 rounded-full px-3 py-1.5 focus-within:border-opacity-100 focus-within:bg-white transition-all">
                 <Search className="w-3.5 h-3.5 opacity-50" />
                 <input

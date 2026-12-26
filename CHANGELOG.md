@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Narrow screens**: no page is wider than the screen any more, from 320 px on; the tabs, the note on the axes and
+  the head of the tensor form used to run past the right edge. The buttons at the foot of the operations dialog are
+  no longer cut off. Between 1024 and 1280 px the header fits as well; it leaves out the line beside the name of the
+  app there (#158).
+
 ## [0.26.0] - 2026-12-26
 
 ### Changed

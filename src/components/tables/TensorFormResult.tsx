@@ -156,12 +156,12 @@ export function TensorFormResult({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-baseline justify-between">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
         <h2 className="text-sm uppercase tracking-[0.2em] text-ink/70 flex items-center gap-1">
           Tensor form
           {!form.isZero && !usesMatrix && aRank >= 3 && <TermInfo id="tbl-relations" onNavigate={onNavigate} />}
         </h2>
-        <div className="flex items-baseline gap-4">
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
           {canDiagram && (
             <div className="flex gap-1" role="group" aria-label="Tensor form representation">
               {(['symbolic', 'diagram'] as const).map((v) => (
