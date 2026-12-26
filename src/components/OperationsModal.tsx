@@ -260,7 +260,7 @@ export const OperationsModal = ({
             <h2 id="operations-modal-title" className="text-xl font-medium tracking-tight">
               <FormatPointGroup name={groupTitle} />
             </h2>
-            <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-ink/70 hidden sm:flex">
+            <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-ink/70 hidden sm:flex sm:flex-wrap">
               {group.schoenflies && (
                 <>
                   <span className="normal-case">
@@ -278,7 +278,7 @@ export const OperationsModal = ({
               <span>{convention === 'birss' ? 'Birss' : 'ITC'}</span>
             </div>
           </div>
-          <button onClick={onClose} aria-label="Close" className="p-2 hover:bg-ink/10 transition-colors">
+          <button onClick={onClose} aria-label="Close" className="p-2 shrink-0 hover:bg-ink/10 transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -480,7 +480,7 @@ export const OperationsModal = ({
         </div>
 
         {(onOpenInCalculator || onOpenInSimulator || onOpenInTables) && (
-          <div className="p-4 border-t border-ink bg-ink/5 flex justify-end gap-2 shrink-0">
+          <div className="p-4 border-t border-ink bg-ink/5 flex flex-wrap justify-end gap-2 shrink-0">
             {onOpenInCalculator && (
               <button
                 onClick={() => {

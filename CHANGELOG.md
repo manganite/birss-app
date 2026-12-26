@@ -16,6 +16,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The calculations use version 0.20.0 of [`symcrys`](https://github.com/manganite/symcrys) (0.19.0 before). All results
   are the same.
 
+### Fixed
+
+- **Narrow screens**: no page is wider than the screen any more, from 320 px on; the tabs, the note on the axes and
+  the head of the tensor form used to run past the right edge. The buttons at the foot of the operations dialog are
+  no longer cut off. Between 1024 and 1280 px the header fits as well; it leaves out the line beside the name of the
+  app there (#158).
+- **Offline, the formulas are shown in their own fonts**: the offline copy of the app now holds the fonts of the
+  formulas as well (#176).
+
 ## [0.26.0] - 2026-12-26
 
 ### Changed
