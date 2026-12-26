@@ -218,7 +218,7 @@ export default function App() {
                 <Search className="w-3.5 h-3.5 opacity-50" />
                 <input
                   type="text"
-                  placeholder="Search groups (e.g., 4/m, 4'/m, 11')"
+                  placeholder="Search groups (4/m, 4'/m, 11')"
                   className="bg-transparent border-none outline-none w-full text-xs ml-2 placeholder:opacity-70"
                   value={searchQuery}
                   onChange={(e) => {
