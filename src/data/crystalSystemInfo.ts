@@ -15,7 +15,8 @@ export interface CrystalSystemInfo {
 
 export const CRYSTAL_SYSTEM_INFO: Record<string, CrystalSystemInfo> = {
   Triclinic: {
-    lattice: 'a \\neq b \\neq c;\\ \\alpha, \\beta, \\gamma\\ \\text{unrestricted -- no metric conditions.}',
+    lattice:
+      'a \\neq b \\neq c;\\ \\alpha, \\beta, \\gamma\\ \\text{unrestricted}\\ \\allowbreak\\text{-- no metric conditions.}',
     definingSymmetry: 'At most an inversion centre: only 1 and -1. No rotation axis, no mirror.',
     hmPositions: 'A single position; there are no symmetry directions.',
     settings: null,
