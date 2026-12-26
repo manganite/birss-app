@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Offline, the formulas are shown in their own fonts**: the offline copy of the app now holds the fonts of the
+  formulas as well (#176).
+
 ## [0.26.0] - 2026-12-26
 
 ### Changed
