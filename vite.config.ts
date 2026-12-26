@@ -36,8 +36,12 @@ export default defineConfig({
           },
         ],
       },
-      // The WebAssembly module of symcrys has 3.5 MB; the default limit of 2 MiB fails the build.
-      workbox: { maximumFileSizeToCacheInBytes: 4 * 1024 * 1024 },
+      workbox: {
+        // The default without woff2 leaves out the fonts of KaTeX. Browsers take woff2, not woff or ttf.
+        globPatterns: ['**/*.{js,wasm,css,html,woff2}'],
+        // The WebAssembly module of symcrys has 3.5 MB; the default limit of 2 MiB fails the build.
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+      },
     }),
   ],
   resolve: {
