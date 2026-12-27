@@ -30,7 +30,7 @@ export function SimulationHelp() {
         </ol>
       </div>
 
-      <div className="p-4 border border-ink border-opacity-10 space-y-2">
+      <div className="p-4 border border-ink/10 space-y-2">
         <h4 className="font-medium">Components & phases</h4>
         <p className="text-xs opacity-70 leading-relaxed">
           Each independent tensor component enters with an adjustable relative amplitude and phase. The measured pattern
@@ -78,7 +78,7 @@ export function SimulationHelp() {
         </ul>
       </div>
 
-      <div className="space-y-3 pt-4 border-t border-ink border-opacity-10">
+      <div className="space-y-3 pt-4 border-t border-ink/10">
         <h3 className="text-sm font-bold uppercase tracking-widest">Crystal Cut</h3>
         <p className="text-sm opacity-70 leading-relaxed">
           <strong>
@@ -93,12 +93,12 @@ export function SimulationHelp() {
         </p>
       </div>
 
-      <div className="space-y-4 pt-4 border-t border-ink border-opacity-10">
+      <div className="space-y-4 pt-4 border-t border-ink/10">
         <h3 className="text-sm font-bold uppercase tracking-widest">Crystal Rotation (Lab Frame)</h3>
         <p className="text-sm opacity-70 leading-relaxed">
           The crystal orientation in the lab frame is controlled by a preset plus three continuous rotation angles:
         </p>
-        <div className="space-y-3 pl-4 border-l-2 border-ink border-opacity-20 my-4">
+        <div className="space-y-3 pl-4 border-l-2 border-ink/20 my-4">
           <p className="text-sm opacity-70 leading-relaxed">
             <strong>
               Preset (<InlineMath math="k \parallel [hkl]" />
@@ -131,7 +131,7 @@ export function SimulationHelp() {
         </p>
       </div>
 
-      <div className="p-6 bg-ink/5 border border-ink border-opacity-10 space-y-4">
+      <div className="p-6 bg-ink/5 border border-ink/10 space-y-4">
         <h3 className="text-sm font-bold uppercase tracking-widest">Calculating the Intensity</h3>
         <p className="text-sm opacity-70 leading-relaxed">
           The polarizer sets the incident field direction (angle <InlineMath math="\theta_{pol}" />
@@ -169,7 +169,7 @@ export function SimulationHelp() {
             </p>
           </div>
 
-          <div className="pt-4 border-t border-ink border-opacity-10">
+          <div className="pt-4 border-t border-ink/10">
             <h4 className="font-medium text-sm">Crossed Configuration</h4>
             <div className="text-center overflow-x-auto py-2">
               <BlockMath math="I_{\perp} \propto |{-S_X\sin\theta + S_Y\cos\theta}|^2" />
@@ -178,7 +178,7 @@ export function SimulationHelp() {
               with <InlineMath math="\theta_{ana} = \theta + 90^\circ" />.
             </p>
           </div>
-          <div className="pt-4 border-t border-ink border-opacity-10">
+          <div className="pt-4 border-t border-ink/10">
             <h4 className="font-medium text-sm">Formula Simplification</h4>
             <p className="text-sm opacity-70 leading-relaxed mt-1">
               The expanded intensity formulas displayed in the simulator are mathematically simplified using power

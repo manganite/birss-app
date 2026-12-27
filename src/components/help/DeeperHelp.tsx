@@ -89,9 +89,9 @@ export function DeeperHelp() {
         </p>
       </div>
 
-      <div className="space-y-4 pt-4 border-t border-ink border-opacity-10">
+      <div className="space-y-4 pt-4 border-t border-ink/10">
         <h3 className="text-sm font-bold uppercase tracking-widest">Why settings exist: the three mechanisms</h3>
-        <div className="space-y-3 pl-4 border-l-2 border-ink border-opacity-20 my-4">
+        <div className="space-y-3 pl-4 border-l-2 border-ink/20 my-4">
           <p className="text-sm opacity-70 leading-relaxed">
             <strong>Mechanism A (classical setting ambiguity):</strong> inherited from the spatial group — the two
             in-plane symmetry-direction sets carry <em>different</em> element types (e.g. 2-folds vs. mirrors in
@@ -128,7 +128,7 @@ export function DeeperHelp() {
         </p>
       </div>
 
-      <div className="space-y-4 pt-4 border-t border-ink border-opacity-10">
+      <div className="space-y-4 pt-4 border-t border-ink/10">
         <h3 className="text-sm font-bold uppercase tracking-widest">Voigt symmetry and Voigt notation</h3>
         <p className="text-sm opacity-70 leading-relaxed">
           <strong>Voigt symmetry</strong> is the full set of intrinsic symmetries of the elastic tensor:{' '}
@@ -152,7 +152,7 @@ export function DeeperHelp() {
         </p>
       </div>
 
-      <div className="space-y-4 pt-4 border-t border-ink border-opacity-10">
+      <div className="space-y-4 pt-4 border-t border-ink/10">
         <h3 className="text-sm font-bold uppercase tracking-widest">Reading Birss's Parentheses</h3>
         <p className="text-sm opacity-70 leading-relaxed">
           Birss's Table 7 marks some group symbols and tensor-form letters with parentheses -- e.g.{' '}
@@ -170,7 +170,7 @@ export function DeeperHelp() {
         </p>
       </div>
 
-      <div className="space-y-4 pt-4 border-t border-ink border-opacity-10">
+      <div className="space-y-4 pt-4 border-t border-ink/10">
         <h3 className="text-sm font-bold uppercase tracking-widest">Table 7: reading the letter columns directly</h3>
         <p className="text-sm opacity-70 leading-relaxed">
           The printed Table 7 also lists the resulting class letters directly, in its last eight columns — with the book
@@ -181,17 +181,14 @@ export function DeeperHelp() {
         </p>
       </div>
 
-      <div className="space-y-4 pt-4 border-t border-ink border-opacity-10">
+      <div className="space-y-4 pt-4 border-t border-ink/10">
         <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2">
           <BookOpen className="w-4 h-4" />
           References
         </h3>
         <ul className="text-sm opacity-70 space-y-4 list-none">
           {REFERENCES.map((reference) => (
-            <li
-              key={reference.href}
-              className="p-4 border border-ink border-opacity-10 hover:bg-ink/5 transition-colors"
-            >
+            <li key={reference.href} className="p-4 border border-ink/10 hover:bg-ink/5 transition-colors">
               <a href={reference.href} target="_blank" rel="noopener noreferrer" className="block space-y-1">
                 <span className="font-medium underline">
                   {reference.title}

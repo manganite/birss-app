@@ -124,7 +124,7 @@ interface TensorFormResultProps {
 /** Which representation of the reduced form is showing. `symbolic` is the default everywhere. */
 export type FormView = 'symbolic' | 'diagram';
 
-const viewChip = 'px-3 py-1 text-[11px] tracking-[0.05em] transition-all border border-ink';
+const viewChip = 'px-3 py-1 text-[11px] tracking-[0.05em] transition-all border';
 
 /** The reduced tensor form: the vanishes/forbidden note, the native/Voigt matrix, or the relation
  *  list, plus the independent-component count and the vanishing-component tally. */
@@ -171,7 +171,9 @@ export function TensorFormResult({
                   aria-pressed={formView === v}
                   onClick={() => setFormView(v)}
                   className={`${viewChip} ${
-                    formView === v ? 'bg-ink text-paper' : 'hover:bg-ink hover:text-paper text-ink/70 border-opacity-20'
+                    formView === v
+                      ? 'bg-ink text-paper border-ink'
+                      : 'hover:bg-ink hover:text-paper text-ink/70 border-ink/20'
                   }`}
                 >
                   {v === 'symbolic' ? 'Symbolic' : 'Dot diagram'}

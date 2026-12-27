@@ -21,7 +21,7 @@ export function SimulatorEquationPanel({
   const [verboseFormulas, setVerboseFormulas] = useState(false);
 
   return (
-    <div className="mt-12 border-t border-ink border-opacity-10 pt-8">
+    <div className="mt-12 border-t border-ink/10 pt-8">
       <button
         onClick={() => setShowEquations(!showEquations)}
         className="flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-ink/70 hover:text-ink transition-colors mx-auto"

@@ -85,7 +85,7 @@ export function SimulatorSetupPanel({
           />
         </div>
 
-        <div className="border-t border-ink border-opacity-10 pt-6 mt-8">
+        <div className="border-t border-ink/10 pt-6 mt-8">
           <KDirectionSelector
             crystalSystem={selectedGroup.crystalSystem}
             setting={selectedSetting}
@@ -107,7 +107,7 @@ export function SimulatorSetupPanel({
           affordance are untouched — same element, same handlers, same aria-expanded. Column 2 is
           `auto`, so the scene sits hard against the panel's right edge and the slack lands between
           the two columns instead of dead beside the picture. */}
-      <div className="hidden md:block border-t border-ink border-opacity-10 pt-6">
+      <div className="hidden md:block border-t border-ink/10 pt-6">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-7">
           <div className="col-start-1 row-start-1 flex max-w-3xl items-center gap-2">
             <button

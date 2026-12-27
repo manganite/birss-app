@@ -97,7 +97,7 @@ const SHG_MULTIPOLES: { title: string; description: React.ReactNode }[] = [
 export function PhysicsHelp() {
   return (
     <section className="space-y-6">
-      <div className="p-6 bg-ink/5 border border-ink border-opacity-10 space-y-4">
+      <div className="p-6 bg-ink/5 border border-ink/10 space-y-4">
         <h3 className="text-sm font-bold uppercase tracking-widest">Neumann's Principle</h3>
         <p className="text-sm opacity-70 leading-relaxed">
           The fundamental principle underlying this calculator is Neumann's Principle, which states that the symmetry
@@ -128,7 +128,7 @@ export function PhysicsHelp() {
         <h3 className="text-sm font-bold uppercase tracking-widest">Tensor Types</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {TENSOR_TYPES.map((tensorType) => (
-            <div key={tensorType.title} className="p-4 border border-ink border-opacity-10 space-y-2">
+            <div key={tensorType.title} className="p-4 border border-ink/10 space-y-2">
               <h4 className="font-medium">{tensorType.title}</h4>
               <p className="text-xs opacity-70 leading-relaxed">{tensorType.description}</p>
             </div>
@@ -140,7 +140,7 @@ export function PhysicsHelp() {
         <h3 className="text-sm font-bold uppercase tracking-widest">Group Types</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {GROUP_TYPES.map((groupType) => (
-            <div key={groupType.title} className="p-4 border border-ink border-opacity-10 space-y-2">
+            <div key={groupType.title} className="p-4 border border-ink/10 space-y-2">
               <h4 className="font-medium">{groupType.title}</h4>
               <p className="text-xs opacity-70 leading-relaxed">{groupType.description}</p>
             </div>
@@ -151,7 +151,7 @@ export function PhysicsHelp() {
         </p>
       </div>
 
-      <div className="space-y-4 pt-4 border-t border-ink border-opacity-10">
+      <div className="space-y-4 pt-4 border-t border-ink/10">
         <h3 className="text-sm font-bold uppercase tracking-widest">Nonlinear Optics & SHG</h3>
         <p className="text-sm opacity-70 leading-relaxed">
           <strong>Second Harmonic Generation (SHG)</strong> is a nonlinear optical process where two photons of
@@ -161,7 +161,7 @@ export function PhysicsHelp() {
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {SHG_MULTIPOLES.map((multipole) => (
-            <div key={multipole.title} className="p-4 border border-ink border-opacity-10 space-y-2">
+            <div key={multipole.title} className="p-4 border border-ink/10 space-y-2">
               <h4 className="font-medium">{multipole.title}</h4>
               <p className="text-xs opacity-70 leading-relaxed">{multipole.description}</p>
             </div>
@@ -169,14 +169,14 @@ export function PhysicsHelp() {
         </div>
       </div>
 
-      <div className="p-6 bg-ink/5 border border-ink border-opacity-10 space-y-4">
+      <div className="p-6 bg-ink/5 border border-ink/10 space-y-4">
         <h3 className="text-sm font-bold uppercase tracking-widest">Source Terms & Transverse Fields</h3>
         <p className="text-sm opacity-70 leading-relaxed">
           The incident light field induces multipole moments in the material. These induced moments act as the{' '}
           <strong>source terms</strong> (<InlineMath math="S_i" />) that radiate the SHG signal. The effective nonlinear
           source term (or effective polarization) is a combination of these different multipole contributions:
         </p>
-        <div className="space-y-3 pl-4 border-l-2 border-ink border-opacity-20 my-4">
+        <div className="space-y-3 pl-4 border-l-2 border-ink/20 my-4">
           <p className="text-sm opacity-70 leading-relaxed">
             <strong>Electric Dipole:</strong> Contributes directly (linearly) to the source term.
             <br />

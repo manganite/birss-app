@@ -49,7 +49,7 @@ export function HelpPage({ activeTab: externalTab, onTabChange }: HelpPageProps 
           role="tablist"
           aria-label="Help sections"
           onKeyDown={onTablistKeyDown}
-          className="hidden md:flex overflow-x-auto border-b border-ink border-opacity-20 bg-white/30 hide-scrollbar"
+          className="hidden md:flex overflow-x-auto border-b border-ink/20 bg-white/30 hide-scrollbar"
         >
           {TABS.map((tab, i) => (
             <button
@@ -60,7 +60,7 @@ export function HelpPage({ activeTab: externalTab, onTabChange }: HelpPageProps 
               id={`help-tab-${tab.id}`}
               aria-controls="help-panel"
               onClick={() => setActiveTab(tab.id)}
-              className={`px-6 py-4 text-xs font-medium uppercase tracking-wider whitespace-nowrap transition-colors ${i > 0 ? 'border-l border-ink border-opacity-10' : ''} ${
+              className={`px-6 py-4 text-xs font-medium uppercase tracking-wider whitespace-nowrap transition-colors ${i > 0 ? 'border-l border-ink/10' : ''} ${
                 activeTab === tab.id ? 'bg-ink text-paper' : 'hover:bg-ink/5 text-ink/70'
               }`}
             >
@@ -74,7 +74,7 @@ export function HelpPage({ activeTab: externalTab, onTabChange }: HelpPageProps 
           role="tablist"
           aria-label="Help sections"
           onKeyDown={onTablistKeyDown}
-          className="md:hidden flex overflow-x-auto border-b border-ink border-opacity-20 bg-white/30 hide-scrollbar"
+          className="md:hidden flex overflow-x-auto border-b border-ink/20 bg-white/30 hide-scrollbar"
         >
           {TABS.map((tab, i) => (
             <button
@@ -85,7 +85,7 @@ export function HelpPage({ activeTab: externalTab, onTabChange }: HelpPageProps 
               id={`help-tab-m-${tab.id}`}
               aria-controls="help-panel"
               onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-3 text-xs font-medium uppercase tracking-wider whitespace-nowrap transition-colors ${i > 0 ? 'border-l border-ink border-opacity-10' : ''} ${
+              className={`px-4 py-3 text-xs font-medium uppercase tracking-wider whitespace-nowrap transition-colors ${i > 0 ? 'border-l border-ink/10' : ''} ${
                 activeTab === tab.id ? 'bg-ink text-paper' : 'hover:bg-ink/5 text-ink/70'
               }`}
             >

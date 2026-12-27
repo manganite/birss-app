@@ -99,7 +99,7 @@ export function CalculatorPage({ selectedGroup, tensorConfig, presetAngles, onNa
       {/* Main Content: Tensor Components — full width */}
       <div className="space-y-8">
         {/* Tensor Type Selector — collapsible on mobile at defaults */}
-        <div className="flex flex-col gap-6 border-b border-ink border-opacity-10 pb-8">
+        <div className="flex flex-col gap-6 border-b border-ink/10 pb-8">
           {/* Mobile compact indicator when at defaults */}
           {selectedTensorType === 'ED' && selectedTimeReversal === 'i' && !mobileSetupExpanded && (
             <button
@@ -167,7 +167,7 @@ export function CalculatorPage({ selectedGroup, tensorConfig, presetAngles, onNa
 
         <div className="bg-white/50 border border-ink overflow-hidden">
           {/* Tab Menu — desktop only */}
-          <div className="hidden md:flex overflow-x-auto border-b border-ink border-opacity-20 bg-white/30 hide-scrollbar">
+          <div className="hidden md:flex overflow-x-auto border-b border-ink/20 bg-white/30 hide-scrollbar">
             <button
               onClick={() => setActiveResultTab('components')}
               className={`px-6 py-4 text-xs font-medium uppercase tracking-wider whitespace-nowrap transition-colors ${activeResultTab === 'components' ? 'bg-ink text-paper' : 'hover:bg-ink/5 text-ink/70'}`}
@@ -176,13 +176,13 @@ export function CalculatorPage({ selectedGroup, tensorConfig, presetAngles, onNa
             </button>
             <button
               onClick={() => setActiveResultTab('induced')}
-              className={`px-6 py-4 text-xs font-medium uppercase tracking-wider whitespace-nowrap transition-colors border-l border-ink border-opacity-10 ${activeResultTab === 'induced' ? 'bg-ink text-paper' : 'hover:bg-ink/5 text-ink/70'}`}
+              className={`px-6 py-4 text-xs font-medium uppercase tracking-wider whitespace-nowrap transition-colors border-l border-ink/10 ${activeResultTab === 'induced' ? 'bg-ink text-paper' : 'hover:bg-ink/5 text-ink/70'}`}
             >
               Induced Response
             </button>
             <button
               onClick={() => setActiveResultTab('source')}
-              className={`px-6 py-4 text-xs font-medium uppercase tracking-wider whitespace-nowrap transition-colors border-l border-ink border-opacity-10 ${activeResultTab === 'source' ? 'bg-ink text-paper' : 'hover:bg-ink/5 text-ink/70'}`}
+              className={`px-6 py-4 text-xs font-medium uppercase tracking-wider whitespace-nowrap transition-colors border-l border-ink/10 ${activeResultTab === 'source' ? 'bg-ink text-paper' : 'hover:bg-ink/5 text-ink/70'}`}
             >
               Source Terms
             </button>
@@ -193,7 +193,7 @@ export function CalculatorPage({ selectedGroup, tensorConfig, presetAngles, onNa
             {/* Components */}
             <div className={activeResultTab !== 'components' ? 'md:hidden' : ''}>
               <div className="space-y-6">
-                <div className="flex justify-between items-center border-b border-ink border-opacity-10 pb-4">
+                <div className="flex justify-between items-center border-b border-ink/10 pb-4">
                   <div className="text-xs uppercase tracking-[0.2em] text-ink/70 font-semibold flex items-center gap-2">
                     <Zap className="w-3 h-3" />
                     {TENSOR_META[selectedTensorType].label} Tensor ({TENSOR_META[selectedTensorType].type})
@@ -204,10 +204,7 @@ export function CalculatorPage({ selectedGroup, tensorConfig, presetAngles, onNa
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
                   {componentsView.isNull
                     ? componentsView.display.map((comp, i) => (
-                        <div
-                          key={i}
-                          className="group border-b border-ink border-opacity-10 pb-4 hover:border-opacity-100 transition-all"
-                        >
+                        <div key={i} className="group border-b border-ink/10 pb-4 hover:border-ink transition-all">
                           <div className="text-lg font-mono tracking-tighter opacity-30">{comp}</div>
                           <div className="text-xs uppercase tracking-[0.2em] opacity-30 mt-1 group-hover:opacity-100">
                             Null State
@@ -215,10 +212,7 @@ export function CalculatorPage({ selectedGroup, tensorConfig, presetAngles, onNa
                         </div>
                       ))
                     : componentsView.relations.map((rel, i) => (
-                        <div
-                          key={i}
-                          className="group border-b border-ink border-opacity-10 pb-4 hover:border-opacity-100 transition-all"
-                        >
+                        <div key={i} className="group border-b border-ink/10 pb-4 hover:border-ink transition-all">
                           <div className="text-lg font-mono tracking-tighter flex flex-wrap items-baseline gap-2">
                             <TensorTerm term={rel.lhs} isNull={false} />
                             {rel.rhs.map((part, pi) => (
@@ -252,7 +246,7 @@ export function CalculatorPage({ selectedGroup, tensorConfig, presetAngles, onNa
             {/* Induced */}
             <div className={activeResultTab !== 'induced' ? 'md:hidden' : ''}>
               <div className="space-y-6">
-                <div className="flex justify-between items-center border-b border-ink border-opacity-10 pb-4 pt-4 md:pt-0 border-t md:border-t-0 border-ink/10">
+                <div className="flex justify-between items-center border-b border-ink/10 pb-4 pt-4 md:pt-0 border-t md:border-t-0">
                   <div className="text-xs uppercase tracking-[0.2em] text-ink/70 font-semibold flex items-center gap-2">
                     <Compass className="w-3 h-3" />
                     {selectedTensorType === 'ED'
@@ -271,7 +265,7 @@ export function CalculatorPage({ selectedGroup, tensorConfig, presetAngles, onNa
                     return (
                       <div
                         key={i}
-                        className="flex flex-col md:flex-row md:items-center gap-4 border-b border-ink border-opacity-10 pb-4"
+                        className="flex flex-col md:flex-row md:items-center gap-4 border-b border-ink/10 pb-4"
                       >
                         <div className="w-16 font-mono text-xl">
                           <TensorTerm term={expr.component} isNull={isNull} />
@@ -315,7 +309,7 @@ export function CalculatorPage({ selectedGroup, tensorConfig, presetAngles, onNa
 
               <div className={!mobileSourceExpanded ? 'hidden md:block' : ''}>
                 <div className="space-y-6">
-                  <div className="hidden md:flex justify-between items-center border-b border-ink border-opacity-10 pb-4">
+                  <div className="hidden md:flex justify-between items-center border-b border-ink/10 pb-4">
                     <div className="text-xs uppercase tracking-[0.2em] text-ink/70 font-semibold flex items-center gap-2">
                       <Compass className="w-3 h-3" />
                       Source Terms (Lab Frame)
@@ -331,7 +325,7 @@ export function CalculatorPage({ selectedGroup, tensorConfig, presetAngles, onNa
                     </div>
                   </div>
 
-                  <div className="border-b border-ink border-opacity-10 pb-6">
+                  <div className="border-b border-ink/10 pb-6">
                     <KDirectionSelector
                       crystalSystem={selectedGroup.crystalSystem}
                       setting={selectedSetting}
@@ -352,7 +346,7 @@ export function CalculatorPage({ selectedGroup, tensorConfig, presetAngles, onNa
                       return (
                         <div
                           key={i}
-                          className="flex flex-col md:flex-row md:items-center gap-4 border-b border-ink border-opacity-10 pb-4"
+                          className="flex flex-col md:flex-row md:items-center gap-4 border-b border-ink/10 pb-4"
                         >
                           <div className="w-16 font-mono text-xl">
                             <TensorTerm term={expr.component} isNull={isNull} />
@@ -376,7 +370,7 @@ export function CalculatorPage({ selectedGroup, tensorConfig, presetAngles, onNa
                       setTimeReversal={setSelectedTimeReversal}
                       groupName={selectedGroup.name}
                       groupType={selectedGroup.type}
-                      outerClassName="p-6 border border-ink border-opacity-10 bg-ink/5 space-y-4 mt-2"
+                      outerClassName="p-6 border border-ink/10 bg-ink/5 space-y-4 mt-2"
                       infoClassName="flex items-start gap-3"
                       buttonsClassName="flex flex-wrap gap-2 ml-7"
                     />
@@ -392,7 +386,7 @@ export function CalculatorPage({ selectedGroup, tensorConfig, presetAngles, onNa
           </div>
         </div>
 
-        <div className="p-8 border border-ink border-opacity-10 space-y-4">
+        <div className="p-8 border border-ink/10 space-y-4">
           <h4 className="text-xs font-bold uppercase tracking-widest flex items-center gap-2">
             <Info className="w-4 h-4" />
             Tensor Notes

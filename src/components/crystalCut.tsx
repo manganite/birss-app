@@ -203,10 +203,10 @@ export function KDirectionSelector({
               setThetaY(ori.ty);
               setPsi0(ori.psi0);
             }}
-            className={`${compact ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-xs'} tracking-[0.1em] transition-all border border-ink ${
+            className={`${compact ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-xs'} tracking-[0.1em] transition-all border ${
               thetaX === ori.tx && thetaY === ori.ty && psi0 === ori.psi0
-                ? 'bg-ink text-paper'
-                : `${compact ? '' : 'hover:bg-ink hover:text-paper'} text-ink/70 ${compact ? '' : 'hover:text-ink'} border-opacity-20`
+                ? 'bg-ink text-paper border-ink'
+                : `${compact ? '' : 'hover:bg-ink hover:text-paper'} text-ink/70 ${compact ? '' : 'hover:text-ink'} border-ink/20`
             }`}
           >
             <InlineMath math={ori.math} />
