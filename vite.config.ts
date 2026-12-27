@@ -1,7 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import { VitePWA } from 'vite-plugin-pwa';
 import { version } from './package.json';
 
@@ -49,6 +49,8 @@ export default defineConfig({
       '@': path.resolve(__dirname, 'src'),
     },
   },
+  // Node 25 and newer have a localStorage of their own, undefined without a file, which hides that of jsdom.
+  test: { execArgv: ['--no-experimental-webstorage'] },
   // symcrys finds its WebAssembly module next to its own files, so the dev server must not bundle it.
   optimizeDeps: { exclude: ['symcrys'] },
   build: {
