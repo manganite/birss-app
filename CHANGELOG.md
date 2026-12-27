@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.26.1] - 2026-12-27
+
 ### Changed
 
 - The calculations use version 0.20.0 of [`symcrys`](https://github.com/manganite/symcrys) (0.19.0 before). All results
@@ -1009,7 +1011,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Help & Documentation page covering physics background, math derivations, and usage instructions.
 - MIT license, repository description, topics, and homepage link.
 
-[Unreleased]: https://github.com/manganite/birss-app/compare/v0.26.0...HEAD
+[Unreleased]: https://github.com/manganite/birss-app/compare/v0.26.1...HEAD
+[0.26.1]: https://github.com/manganite/birss-app/compare/v0.26.0...v0.26.1
 [0.26.0]: https://github.com/manganite/birss-app/compare/v0.25.1...v0.26.0
 [0.25.1]: https://github.com/manganite/birss-app/compare/v0.25.0...v0.25.1
 [0.25.0]: https://github.com/manganite/birss-app/compare/v0.24.0...v0.25.0
